@@ -1,8 +1,50 @@
-"""Reading and writing the project's files."""
+"""The project's files, the camera records and the final-test guard.
+
+records() is the way to read a camera's photos with their levels. It refuses the
+final-test cameras until unlock_final() has been called.
+"""
 
 import json
 import os
+from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
+
+import numpy as np
+
+from unseen_river.sampling import Sample
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
+SPLIT = ROOT / "rules" / "split.json"
+GROUPS = ("train", "practice", "final", "dropped")
+
+_final_unlocked = False
+
+
+class FinalTestLocked(Exception):
+    """The final-test levels were asked for before the final test."""
+
+
+@dataclass
+class CameraRecord:
+    """One camera. times (UTC), names and levels run in step, oldest first.
+
+    extra holds more photos from the highest and lowest water. It is filled for
+    training cameras only.
+    """
+
+    cam_id: str
+    site: str
+    huc4: str
+    lat: float
+    lon: float
+    state: str
+    tidal: bool
+    times: np.ndarray
+    names: list[str]
+    levels: np.ndarray
+    extra: list[Sample]
 
 
 def write_atomically(path: Path, write) -> None:
@@ -24,3 +66,57 @@ def read_json(path: Path, default):
     """The file's content, or default if there is no file."""
     # Read in one go: Windows can't replace a file that is open elsewhere.
     return json.loads(path.read_bytes()) if path.exists() else default
+
+
+def unlock_final() -> None:
+    """Let this process read the final-test levels. Only for the final-test script."""
+    global _final_unlocked
+    _final_unlocked = True
+
+
+def check_unlocked(group: str) -> None:
+    """Raise FinalTestLocked if the group's levels may not be read yet."""
+    if group == "final" and not _final_unlocked:
+        raise FinalTestLocked("the final-test cameras are read once, by the final-test script")
+
+
+def _samples(cam_id: str) -> dict:
+    return json.loads((DATA / "samples" / f"{cam_id}.json").read_bytes())
+
+
+def records(group: str) -> list[CameraRecord]:
+    """The cameras of "train", "practice" or "final", in camera id order."""
+    if group not in ("train", "practice", "final"):
+        raise ValueError(f"no records for group {group!r}")
+    check_unlocked(group)
+    split = json.loads(SPLIT.read_bytes())
+    sites = {record["site"]: record for record in json.loads((DATA / "sites.json").read_bytes())}
+    cameras = []
+    for cam_id in split[group]:
+        locked = split["cameras"][cam_id]
+        record, saved = sites[locked["site"]], _samples(cam_id)
+        samples = saved["samples"]
+        extra = saved["extremes"] if group == "train" else []
+        cameras.append(CameraRecord(
+            cam_id=cam_id, site=locked["site"], huc4=locked["huc4"], lat=record["lat"], lon=record["lon"],
+            state=locked["state"], tidal=record["tidal"],
+            times=np.array([s["time"] for s in samples], dtype="datetime64[s]"),
+            names=[s["name"] for s in samples],
+            levels=np.array([s["level"] for s in samples], dtype=float),
+            extra=[Sample(datetime.fromisoformat(s["time"]), s["name"], s["level"]) for s in extra]))
+    return cameras
+
+
+def download_list(group: str) -> dict[str, list[str]]:
+    """Photo names to fetch for each camera of any group, and never a level.
+
+    Training cameras' names include those of their extremes. Names are sorted.
+    """
+    if group not in GROUPS:
+        raise ValueError(f"no group {group!r}")
+    wanted = {}
+    for cam_id in json.loads(SPLIT.read_bytes())[group]:
+        saved = _samples(cam_id)
+        photos = saved["samples"] + (saved["extremes"] if group == "train" else [])
+        wanted[cam_id] = sorted(photo["name"] for photo in photos)
+    return wanted
