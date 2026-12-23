@@ -47,9 +47,11 @@ def season_features(times: np.ndarray, lon: float) -> np.ndarray:
 
 
 def check_card() -> None:
-    """Before this process first uses the graphics card: raise unless 12 GB of it are free."""
+    """Raise unless there is a graphics card with 12 GB free before this process first uses it."""
     import torch
 
+    if not torch.cuda.is_available():
+        raise RuntimeError("no graphics card: ask for device='cpu' to do without it")
     if not torch.cuda.memory_reserved() and torch.cuda.mem_get_info()[0] < NEEDED_MEMORY:
         raise RuntimeError("less than 12 GB free on the graphics card: wait for the other job")
 

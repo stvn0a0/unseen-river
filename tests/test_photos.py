@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import threading
+import time
 import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
@@ -212,6 +213,7 @@ def test_bad_photos_are_recorded_and_network_failures_retried(data, capsys):
 
 def test_a_run_stops_after_many_failures_in_a_row(data, monkeypatch, capsys):
     monkeypatch.setattr(photos, "GIVE_UP_AFTER", 3)
+    monkeypatch.setattr(photos, "BATCH", 5)  # or all 62 can be fetched before it stops
     every = {name(cam, day): OSError("network down") for cam in ("tr", "pr", "fi") for day in range(1, 23)}
     client = FakeClient(every)
     assert photos.download(client) == 3
@@ -271,6 +273,83 @@ def test_a_401_is_held_and_recorded_like_a_403(data):
 def test_a_few_refusals_at_the_end_of_a_run_are_recorded(data):
     assert photos.download(FakeClient({name("fi", 20): 403})) == 0
     assert bad_photos(data) == {"fi": {name("fi", 20): "missing (403)"}}
+
+
+def test_a_check_that_is_refused_stops_the_run_and_records_nothing(data, monkeypatch, capsys):
+    monkeypatch.setattr(photos, "GIVE_UP_AFTER", 3)
+    monkeypatch.setattr(photos, "BATCH", 8)
+    monkeypatch.setattr(photos, "as_completed", list)
+    client = NothingTwice({name("tr", day): 403 for day in range(3, 23)})
+    assert photos.download(client) == 3
+    assert bad_photos(data) == {}
+    assert client.asked.count(photos.photo_url("tr", name("tr", 1))) == 2  # the check
+    assert "Stopping after 3 refusals" in capsys.readouterr().out
+
+
+def test_the_run_stops_when_refusals_keep_coming_though_checks_pass(data, monkeypatch, capsys):
+    monkeypatch.setattr(photos, "GIVE_UP_AFTER", 2)
+    monkeypatch.setattr(photos, "MAX_CHECKS", 3)
+    monkeypatch.setattr(photos, "BATCH", 10)
+    monkeypatch.setattr(photos, "as_completed", list)
+    client = FakeClient({name("tr", day): 403 for day in range(2, 23)})
+    assert photos.download(client) == 2
+    assert bad_photos(data) == {"tr": {name("tr", day): "missing (403)" for day in range(2, 8)}}
+    assert client.asked.count(photos.photo_url("tr", name("tr", 1))) == 4  # itself and 3 checks
+    assert name("pr", 1) not in client.names()
+    assert "may be partly blocking us" in capsys.readouterr().out
+
+
+def test_never_more_than_4_requests_at_once_even_during_a_check(data, monkeypatch):
+    monkeypatch.setattr(photos, "GIVE_UP_AFTER", 1)  # a check after every refusal
+    monkeypatch.setattr(photos, "MAX_CHECKS", 1000)
+    store.save_photo(store.photo_path("tr", name("tr", 1), masked=False), PHOTO)
+    lock, now, peak, asked = threading.Lock(), [0], [0], []
+
+    def get(url):
+        with lock:
+            asked.append(url)
+            now[0] += 1
+            peak[0] = max(peak[0], now[0])
+        refused = url.endswith(("2T18-00-00Z.jpg", "7T18-00-00Z.jpg"))
+        time.sleep(0.002 if refused else 0.02)
+        with lock:
+            now[0] -= 1
+        if refused:
+            raise urllib.error.HTTPError(url, 403, "no", {}, None)
+        return PHOTO
+
+    client, stop = photos.stoppable_client(get)
+    assert photos.download(client, stop) == 0
+    assert asked.count(photos.photo_url("tr", name("tr", 1))) > 5  # checks happened
+    assert peak[0] == photos.WORKERS == 4
+
+
+def test_a_request_waiting_to_try_again_holds_no_slot():
+    waiting = threading.Semaphore(0)
+
+    def get(url):
+        if url == "up":
+            return PHOTO
+        waiting.release()
+        raise OSError("network down")
+
+    client, stop = photos.stoppable_client(get)
+
+    def down():
+        with pytest.raises(photos.Stopped):
+            client.download("down")
+
+    threads = [threading.Thread(target=down) for _ in range(photos.WORKERS)]
+    for thread in threads:
+        thread.start()
+    for _ in threads:
+        assert waiting.acquire(timeout=5)
+    started = time.monotonic()
+    assert client.download("up") == PHOTO
+    assert time.monotonic() - started < 1  # their first wait is 3 seconds
+    stop.set()
+    for thread in threads:
+        thread.join()
 
 
 def test_final_photos_can_be_neither_opened_nor_covered(data):

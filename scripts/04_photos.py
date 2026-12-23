@@ -13,7 +13,10 @@ these are held back. One that gets through, or a 404, shows we aren't: those hel
 are recorded and the count starts again. At GIVE_UP_AFTER in a row, and when a run
 ends, they are recorded only if a photo already saved can be fetched again just
 then, which covers a camera whose photos are all refused. If it can't, none of
-them are recorded, and at GIVE_UP_AFTER the run stops.
+them are recorded, and at GIVE_UP_AFTER the run stops. It also stops at
+GIVE_UP_AFTER once MAX_CHECKS such checks have passed in one run, because the
+server may then be refusing part of what we ask for. No more than WORKERS
+requests are ever out at once, that check included.
 
 "cover" saves a copy of every training and practice photo with its writing
 painted over. Final-test photos are covered only by the final-test script.
@@ -33,12 +36,13 @@ from datetime import datetime
 from urllib.parse import quote
 
 from unseen_river import captions, store
-from unseen_river.usgs import NETWORK_ERRORS, BadReply, Client
+from unseen_river.usgs import NETWORK_ERRORS, BadReply, Client, http_get
 
 PHOTO_FILES = "https://usgs-nims-images.s3.amazonaws.com/720"
 WORKERS = 4
 BATCH = 100  # downloads queued at once
 GIVE_UP_AFTER = 20
+MAX_CHECKS = 10  # passed checks in the middle of one run, so 200 refused photos
 BAD_SHARE = 0.10
 PROGRESS_EVERY = 500
 
@@ -51,15 +55,23 @@ class DiskError(Exception):
     """A downloaded photo couldn't be saved."""
 
 
-def stoppable_client() -> tuple[Client, threading.Event]:
-    """A client whose waits end, raising Stopped, once the event is set."""
+def stoppable_client(get=http_get) -> tuple[Client, threading.Event]:
+    """A client whose waits end, raising Stopped, once the event is set.
+
+    It has at most WORKERS requests out at once, however many threads use it.
+    """
     stop = threading.Event()
+    slots = threading.BoundedSemaphore(WORKERS)
+
+    def limited(url: str) -> bytes:
+        with slots:  # held for one request only, never while waiting to try again
+            return get(url)
 
     def pause(seconds: float) -> None:
         if stop.wait(seconds):
             raise Stopped
 
-    return Client(sleep=pause), stop
+    return Client(get=limited, sleep=pause), stop
 
 
 def photo_url(cam_id: str, name: str) -> str:
@@ -124,7 +136,7 @@ def download(client, stop: threading.Event | None = None) -> int:
                and not store.photo_path(cam_id, name, masked=False).exists()]
     print(f"{len(pending)} photos to download.", flush=True)
 
-    failed = in_a_row = refusals = 0
+    failed = in_a_row = refusals = checks_passed = 0
     held = []  # refused with a 401 or 403: bad only if we turn out not to be blocked
     pool = ThreadPoolExecutor(WORKERS)
     try:
@@ -150,7 +162,8 @@ def download(client, stop: threading.Event | None = None) -> int:
                         held, refusals = [], 0
                     if reason:
                         record(bad, [(cam_id, name, reason)])
-            if refusals == GIVE_UP_AFTER and still_works(client, wanted):
+            if refusals == GIVE_UP_AFTER and checks_passed < MAX_CHECKS and still_works(client, wanted):
+                checks_passed += 1
                 print(f"{refusals} refusals in a row, but a saved photo can still be fetched: "
                       "recorded as bad.", flush=True)
                 record(bad, held)
@@ -159,7 +172,12 @@ def download(client, stop: threading.Event | None = None) -> int:
                 what = "refusals (401 or 403)" if refusals == GIVE_UP_AFTER else "failures"
                 print(f"Stopping after {GIVE_UP_AFTER} {what} in a row.", flush=True)
                 if refusals == GIVE_UP_AFTER:
-                    print("The photo storage may be blocking us. None of them were recorded as bad.")
+                    if checks_passed == MAX_CHECKS:
+                        print(f"A saved photo could still be fetched {MAX_CHECKS} times, but refusals "
+                              "keep coming: the server may be partly blocking us.")
+                    else:
+                        print("The photo storage may be blocking us.")
+                    print(f"The last {len(held)} refused photos were not recorded as bad.")
                 failed += len(held)
                 break
             if number % PROGRESS_EVERY == 0:

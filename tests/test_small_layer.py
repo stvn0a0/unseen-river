@@ -1,10 +1,12 @@
 """The small trained layer, on made-up features and photos. No model is loaded."""
 
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
 import torch
+import transformers
 from PIL import Image
 
 from unseen_river import baselines, captions, small_layer, store
@@ -39,7 +41,7 @@ def made_up(monkeypatch):
             rows[name] = row
         return cam
 
-    def features(cam_id, names, backbone, size):
+    def features(cam_id, names, backbone, size, device):
         return np.array([rows[name] for name in names]) + shift.get(cam_id, 0)
 
     monkeypatch.setattr(small_layer, "features", features)
@@ -83,6 +85,13 @@ def test_own_camera_reference_never_scores_a_photo_it_was_fitted_on(made_up, mon
     np.testing.assert_array_equal(small_layer.own_camera_reference(cam, 20, **SETTINGS), pred)
 
 
+def test_own_camera_reference_never_looks_at_the_other_photos_levels(made_up):
+    cam = made_up.camera("a", photos=50)
+    before = small_layer.own_camera_reference(cam, 20, **SETTINGS)
+    cam.levels = np.where(np.isnan(before), cam.levels, -5 * cam.levels)
+    np.testing.assert_array_equal(small_layer.own_camera_reference(cam, 20, **SETTINGS), before)
+
+
 @pytest.mark.parametrize("levels", [np.arange(33), np.full(60, 2.0)], ids=["too few", "all equal"])
 def test_own_camera_reference_gives_no_score_when_it_cannot_learn(made_up, levels):
     cam = made_up.camera("a", photos=len(levels))
@@ -119,7 +128,7 @@ def photos(tmp_path, monkeypatch):
             Image.new("RGB", (32, 18), (number * 100,) * 3).save(path, "JPEG")
     calls = []
 
-    def embed(backbone, size, images):
+    def embed(backbone, size, images, device):
         calls.append((backbone, size, len(images)))
         return np.array([[np.asarray(image).mean(), size] for image in images], dtype=np.float32)
 
@@ -152,6 +161,40 @@ def test_features_are_kept_apart_by_model_revision_size_and_cover_version(photos
     assert ask() == 5
     assert ask() == 5
     assert {path.suffix for path in (tmp_path / "cache").rglob("*") if path.is_file()} == {".npz"}
+
+
+def test_features_are_kept_apart_by_precision_and_how_they_are_made(photos, monkeypatch):
+    def ask(**where):
+        small_layer.features("tr", ["0.jpg"], "siglip2", 224, **where)
+        return len(photos)
+
+    assert ask() == 1
+    assert ask(device="cpu") == 2  # float32 rows are never mixed with half precision ones
+    assert ask(device="cpu") == 2 and ask() == 2
+    monkeypatch.setattr(small_layer, "FEATURES_VERSION", small_layer.FEATURES_VERSION + 1)
+    assert ask() == 3
+
+
+@pytest.mark.parametrize("backbone", list(small_layer.BACKBONES))
+@pytest.mark.parametrize("device, dtype", [("cuda", torch.float16), ("cpu", torch.float32)])
+def test_the_model_is_loaded_pinned_from_safetensors_without_a_token(monkeypatch, backbone, device, dtype):
+    processor, model = MagicMock(), MagicMock()
+    monkeypatch.setattr(transformers.AutoImageProcessor, "from_pretrained", processor)
+    monkeypatch.setattr(transformers.AutoModel, "from_pretrained", model)
+    monkeypatch.setattr(small_layer, "check_card", lambda: None)
+    small_layer._load.__wrapped__(backbone, device)
+    repo, revision = small_layer.BACKBONES[backbone]
+    processor.assert_called_once_with(repo, revision=revision, token=False)
+    model.assert_called_once_with(
+        repo, revision=revision, token=False, use_safetensors=True, dtype=dtype)
+
+
+def test_without_the_graphics_card_nothing_falls_back_to_the_processor(photos, monkeypatch):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(RuntimeError, match="no graphics card"):
+        small_layer._load.__wrapped__("siglip2", "cuda")
+    with pytest.raises(ValueError, match="device"):
+        small_layer.features("tr", ["0.jpg"], "siglip2", 224, device="auto")
 
 
 def test_cached_final_test_features_stay_locked(photos, monkeypatch):

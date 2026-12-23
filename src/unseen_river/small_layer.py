@@ -22,22 +22,29 @@ BACKBONES = {
 }
 SIZES = (224, 448)
 BATCH = 32
+# The precision each device works in. Cached rows of the two are kept apart.
+PRECISIONS = {"cuda": "float16", "cpu": "float32"}
+# Cached features are kept under this number. Raise it whenever how a photo is
+# prepared (_pixels) or how the features are joined (_join) changes.
+FEATURES_VERSION = 1
 
 
 @functools.cache
-def _load(backbone: str):
-    """The model that looks at photos, and the mean and spread it expects of their colors."""
+def _load(backbone: str, device: str):
+    """The model that looks at photos, and the mean and spread it expects of their colors.
+
+    On the graphics card ("cuda") it needs 12 GB free; "cpu" does without the card.
+    """
     import torch
     from transformers import AutoImageProcessor, AutoModel
 
-    device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cuda":
         check_card()
     name, revision = BACKBONES[backbone]
     pinned = dict(revision=revision, token=False)
     processor = AutoImageProcessor.from_pretrained(name, **pinned)
     model = AutoModel.from_pretrained(
-        name, use_safetensors=True, dtype=torch.float16 if device == "cuda" else torch.float32, **pinned)
+        name, use_safetensors=True, dtype=getattr(torch, PRECISIONS[device]), **pinned)
     if backbone == "siglip2":  # it has a text half too
         model = model.vision_model
     return model.to(device).eval(), processor.image_mean, processor.image_std
@@ -62,10 +69,10 @@ def _join(backbone: str, output) -> np.ndarray:
     return torch.cat([torch.nn.functional.normalize(part, dim=1) for part in parts], dim=1).cpu().numpy()
 
 
-def _embed(backbone: str, size: int, images: list[Image.Image]) -> np.ndarray:
+def _embed(backbone: str, size: int, images: list[Image.Image], device: str) -> np.ndarray:
     import torch
 
-    model, mean, std = _load(backbone)
+    model, mean, std = _load(backbone, device)
     weights = next(model.parameters())
     pixels = torch.from_numpy(_pixels(images, size, mean, std)).to(weights.device, weights.dtype)
     # DINOv2 fits its position embeddings to the size by itself. SigLIP2 has to be asked.
@@ -74,12 +81,13 @@ def _embed(backbone: str, size: int, images: list[Image.Image]) -> np.ndarray:
         return _join(backbone, model(pixel_values=pixels, **options))
 
 
-def features(cam_id: str, names: list[str], backbone: str, size: int) -> np.ndarray:
+def features(cam_id: str, names: list[str], backbone: str, size: int, device: str = "cuda") -> np.ndarray:
     """One row of features for each of a camera's masked photos, in the order of names.
 
-    backbone is a key of BACKBONES and size one of SIZES. Rows are kept in
-    data/cache, so each photo is looked at once per model and size. Raises
-    FinalTestLocked for a final-test camera until the final test.
+    backbone is a key of BACKBONES, size one of SIZES and device "cuda" or "cpu",
+    which is used only if asked for. Rows are kept in data/cache, so each photo is
+    looked at once per model, size and precision. Raises FinalTestLocked for a
+    final-test camera until the final test.
     """
     store.check_camera(cam_id)  # before any cached row is read
     if not names:
@@ -88,9 +96,12 @@ def features(cam_id: str, names: list[str], backbone: str, size: int) -> np.ndar
         raise ValueError(f"no backbone {backbone!r}")
     if size not in SIZES:
         raise ValueError(f"size {size} is not one of {SIZES}")
+    if device not in PRECISIONS:
+        raise ValueError(f"no device {device!r}")
     model, revision = BACKBONES[backbone]
     path = (store.DATA / "cache" / "features" / model.replace("/", "--") / revision
-            / f"cover-{captions.COVER_VERSION}" / str(size) / f"{cam_id}.npz")
+            / f"features-{FEATURES_VERSION}" / f"cover-{captions.COVER_VERSION}" / str(size)
+            / PRECISIONS[device] / f"{cam_id}.npz")
     saved = {}
     if path.exists():
         with np.load(path, allow_pickle=False) as file:
@@ -99,7 +110,7 @@ def features(cam_id: str, names: list[str], backbone: str, size: int) -> np.ndar
     for first in range(0, len(missing), BATCH):
         batch = missing[first:first + BATCH]
         images = [store.open_photo(cam_id, name, masked=True) for name in batch]
-        saved.update(zip(batch, _embed(backbone, size, images)))
+        saved.update(zip(batch, _embed(backbone, size, images, device)))
     if missing:
         store.write_atomically(path, lambda file: np.savez(
             file, names=np.array(list(saved)), features=np.stack(list(saved.values()))))
@@ -109,15 +120,15 @@ def features(cam_id: str, names: list[str], backbone: str, size: int) -> np.ndar
 class SmallLayer(_Ranker):
     """A ridge on the features of one backbone at one size."""
 
-    def __init__(self, backbone: str, size: int, penalty: float):
-        self.backbone, self.size, self.penalty = backbone, size, penalty
+    def __init__(self, backbone: str, size: int, penalty: float, device: str = "cuda"):
+        self.backbone, self.size, self.penalty, self.device = backbone, size, penalty, device
 
     def _features(self, cam, times, names):
-        return features(cam.cam_id, names, self.backbone, self.size)
+        return features(cam.cam_id, names, self.backbone, self.size, self.device)
 
 
 def own_camera_reference(cam: store.CameraRecord, n_labeled: int = 32, *,
-                         backbone: str, size: int, penalty: float) -> np.ndarray:
+                         backbone: str, size: int, penalty: float, device: str = "cuda") -> np.ndarray:
     """What the layer can do with a few of the camera's own levels, for comparison.
 
     It is fitted on n_labeled of the camera's photos, chosen at random but the same
@@ -138,7 +149,7 @@ def own_camera_reference(cam: store.CameraRecord, n_labeled: int = 32, *,
         cam, times=cam.times[chosen], names=[cam.names[i] for i in chosen], levels=cam.levels[chosen], extra=[])
     if np.ptp(labeled.levels) == 0:
         return nothing
-    method = SmallLayer(backbone, size, penalty)
+    method = SmallLayer(backbone, size, penalty, device)
     method.fit([labeled])
     predicted = method.predict(cam)
     predicted[chosen] = np.nan
