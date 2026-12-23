@@ -97,18 +97,25 @@ def best(medians: list[float]) -> int:
     return max(range(len(medians)), key=lambda n: -math.inf if math.isnan(medians[n]) else medians[n])
 
 
-def changes(config: Config) -> str:
+def augmentation(config: Config) -> str:
     return "all augmentation" if config.color else "no color changes"
 
 
 def described(config: Config) -> str:
     return (f"{config.backbone} at {config.size}, learning rate {config.lr:g}, {config.trainable_blocks} blocks "
-            f"trained, {config.epochs} epochs, {changes(config)}")
+            f"trained, {config.epochs} epochs, {augmentation(config)}")
 
 
 def plan_line(number: int, config: Config) -> str:
     return (f"{number:2}  {config.backbone} {config.size}  lr {config.lr:g}  {config.trainable_blocks} blocks  "
-            f"{config.epochs} epochs  {changes(config)}")
+            f"{config.epochs} epochs  {augmentation(config)}")
+
+
+def print_unknown(count: int, note: str = "") -> None:
+    """The lines of the round that follows the first count configurations, before its base is known."""
+    base, variations = LATER_ROUNDS[count]
+    for number, variation in enumerate(variations, count + 1):
+        print(f"{number:2}  {base}{note}: {variation}")
 
 
 # Runs and their scores
@@ -300,7 +307,7 @@ through the final test, and both results are published."""
 {methods}
 
 "fine-tuned" is the winning setup, configuration {number}: {winner.backbone} at {winner.size}, learning rate {winner.lr:g}, {winner.trainable_blocks} blocks trained,
-{winner.epochs} epochs, {changes(winner)}. Its score on each camera is the average over seeds 1, 2 and 3.
+{winner.epochs} epochs, {augmentation(winner)}. Its score on each camera is the average over seeds 1, 2 and 3.
 The run that would ship is seed 1, in `{run_folder(winner).relative_to(store.DATA.parent).as_posix()}`.
 All 12 configurations are in `configs.csv`.{repeated}
 
@@ -337,11 +344,8 @@ def print_start(train: list, practice: list) -> None:
     print(f"{len(train)} training cameras, {len(practice)} practice cameras\n")
     for number, config in enumerate(first_round(), 1):
         print(plan_line(number, config))
-    number = 5
-    for base, changes in LATER_ROUNDS.values():
-        for change in changes:
-            print(f"{number:2}  {base}: {change}")
-            number += 1
+    for count in LATER_ROUNDS:
+        print_unknown(count)
     print(f"""
 Then the best of all 12 gets two more runs, with seeds 2 and 3, and the rules are applied.
 Each run is its own process and waits until 12 GB of the graphics card is free.
@@ -422,9 +426,7 @@ def show_plan() -> None:
             for config in next_round(configs[best(medians)]):
                 show(config)
         else:
-            base, changes = LATER_ROUNDS[count]
-            for number, change in enumerate(changes, count + 1):
-                print(f"{number:2}  {base} (not known yet): {change}")
+            print_unknown(count, " (not known yet)")
 
 
 def main(argv: list[str] | None = None) -> None:
