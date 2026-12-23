@@ -361,6 +361,42 @@ def test_both_photos_of_a_pair_get_the_same_crop_but_their_own_light(project, mo
     assert sum((first == plain).all() for first, _ in shown) <= 2  # a crop can round to the whole photo
 
 
+def test_without_color_changes_the_crops_stay(project):
+    config = dataclasses.replace(CONFIG, color=False)
+    pairs = [("t0", 0, 0, True)] * 20
+    batches = finetune._batches(config, project.train, pairs, 1, [0.5] * 3, [0.5] * 3)
+    shown = np.concatenate([np.stack([first, second], axis=1) for first, second, _ in batches])
+    assert (shown[:, 0] == shown[:, 1]).all()  # no light of their own
+    assert len({pair.tobytes() for pair in shown}) == 20  # but still a crop of their own
+    with_color, _ = pair_pixels(project, augment=True)
+    assert not (shown == with_color).all()
+
+
+def test_the_crops_are_the_same_with_and_without_color_changes(project, monkeypatch):
+    pairs = [("t0", 0, 0, True)] * 5
+    crops = []
+    prepare = finetune._prepare
+
+    def seen(cam_id, name, size, mean, std, crop=None, gains=None):
+        crops.append(crop)
+        return prepare(cam_id, name, size, mean, std, crop, gains)
+
+    monkeypatch.setattr(finetune, "_prepare", seen)
+    monkeypatch.setattr(finetune, "LOADERS", 1)
+    for color in (True, False):
+        list(finetune._batches(dataclasses.replace(CONFIG, color=color), project.train, pairs, 1, [0.5] * 3, [0.5] * 3))
+    assert crops[:10] == crops[10:]
+
+
+def test_the_color_switch_is_saved_and_checked_when_a_run_goes_on(project):
+    config = dataclasses.replace(CONFIG, color=False)
+    out = train(config, project.train, project.out, device="cpu")
+    assert json.loads((out / "run.json").read_bytes())["config"]["color"] is False
+    assert FineTuned(out, device="cpu").config == config
+    with pytest.raises(ValueError, match="config"):
+        train(CONFIG, project.train, project.out, device="cpu")
+
+
 # Using it
 
 def test_a_trained_model_reads_an_unseen_camera(project):

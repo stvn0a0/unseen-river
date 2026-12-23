@@ -57,7 +57,11 @@ RUN_FILE = "run.json"
 
 @dataclasses.dataclass(frozen=True)
 class Config:
-    """trainable_blocks is how many of the last transformer blocks are trained; lr is their top learning rate."""
+    """trainable_blocks is how many of the last transformer blocks are trained; lr is their top learning rate.
+
+    augment turns on every random change to the photos. With it, color=False keeps
+    the crops and leaves out the changes of light and color.
+    """
 
     backbone: str
     size: int
@@ -66,6 +70,7 @@ class Config:
     epochs: int
     augment: bool
     seed: int
+    color: bool = True
 
     def __post_init__(self):
         if self.backbone not in small_layer.BACKBONES:
@@ -234,7 +239,7 @@ def _batches(config: Config, cams: list[store.CameraRecord], pairs: list[tuple],
             light = rng.uniform(1 - BRIGHTNESS, 1 + BRIGHTNESS, (2, 1)) * rng.uniform(1 - COLOR, 1 + COLOR, (2, 3))
             changes.append((crop, light))
         return [pool.submit(_prepare, pair[0], names[pair[0]][pair[1 + side]], config.size, mean, std,
-                            *((crop, light[side]) if config.augment else ()))
+                            *((crop, light[side] if config.color else np.ones(3)) if config.augment else ()))
                 for side in (0, 1) for pair, (crop, light) in zip(batch, changes)]
 
     def ready():
@@ -261,7 +266,7 @@ def _rate(step: int, steps: int) -> float:
     return (1 + math.cos(math.pi * (step - climb + 1) / (steps - climb + 1))) / 2
 
 
-def _fingerprint(cams: list[store.CameraRecord]) -> str:
+def fingerprint(cams: list[store.CameraRecord]) -> str:
     """The same for the same cameras, photos and levels, in whatever order the cameras come."""
     photos = []
     for cam in sorted(cams, key=lambda cam: cam.cam_id):
@@ -270,11 +275,11 @@ def _fingerprint(cams: list[store.CameraRecord]) -> str:
     return hashlib.sha256(json.dumps(photos).encode()).hexdigest()
 
 
-def _settings(config: Config, cams: list[store.CameraRecord]) -> dict:
+def run_settings(config: Config, cams: list[store.CameraRecord]) -> dict:
     """Everything that decides how a run turns out."""
     return dict(
         config=dataclasses.asdict(config), revision=small_layer.BACKBONES[config.backbone][1],
-        cameras=_fingerprint(cams), cover_version=captions.COVER_VERSION,
+        cameras=fingerprint(cams), cover_version=captions.COVER_VERSION,
         pairs_per_camera=PAIRS_PER_CAMERA, least_gap=LEAST_GAP, batch_pairs=BATCH_PAIRS[config.size],
         head_lr_multiple=HEAD_LR_MULTIPLE, weight_decay=WEIGHT_DECAY, warm_up=WARM_UP,
         largest_gradient=LARGEST_GRADIENT, least_crop=LEAST_CROP, brightness=BRIGHTNESS, color=COLOR)
@@ -324,7 +329,7 @@ def train(config: Config, train_cams: list[store.CameraRecord], out: Path, devic
     for cam in train_cams:
         if store.group_of(cam.cam_id) != "train":
             raise ValueError(f"{cam.cam_id} is not a training camera")
-    settings = _settings(config, train_cams)
+    settings = run_settings(config, train_cams)
     run = store.read_json(out / RUN_FILE, settings | dict(epoch=0, history=[]))
     changed = [key for key in settings if run.get(key) != settings[key]]
     if changed:
