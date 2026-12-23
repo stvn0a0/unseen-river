@@ -35,14 +35,18 @@ def rank_target(levels: np.ndarray) -> np.ndarray:
     return ranks[which] / (len(levels) - 1) - 0.5
 
 
+def local_day_of_year(times: np.ndarray, lon: float) -> np.ndarray:
+    """The day of the year (1 January is 1) at the camera by the sun: UTC + lon/15 hours."""
+    local = times.astype("datetime64[s]") + np.timedelta64(round(lon * 240), "s")
+    return (local.astype("datetime64[D]") - local.astype("datetime64[Y]")).astype(int) + 1
+
+
 def season_features(times: np.ndarray, lon: float) -> np.ndarray:
     """Sine and cosine of the day of the year, once and twice a year.
 
-    The day is the one at the camera by the sun: UTC + lon/15 hours.
+    The day is the one at the camera by the sun.
     """
-    local = times.astype("datetime64[s]") + np.timedelta64(round(lon * 240), "s")
-    day = (local.astype("datetime64[D]") - local.astype("datetime64[Y]")).astype(int) + 1
-    angle = day / YEAR * 2 * np.pi
+    angle = local_day_of_year(times, lon) / YEAR * 2 * np.pi
     return np.stack([np.sin(angle), np.cos(angle), np.sin(2 * angle), np.cos(2 * angle)], axis=1)
 
 
