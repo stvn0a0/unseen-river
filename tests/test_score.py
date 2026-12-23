@@ -65,3 +65,30 @@ def test_non_finite_input_is_an_error(which, bad):
     arrays[which][3] = bad
     with pytest.raises(ValueError):
         rank_agreement(**arrays)
+
+
+@pytest.mark.parametrize(
+    "pred, level",
+    [
+        (np.arange(21.0), np.arange(20.0)),
+        (np.arange(19.0), np.arange(20.0)),
+        (np.arange(20.0).reshape(20, 1), np.arange(20.0)),
+        (np.arange(20.0), np.arange(20.0).reshape(20, 1)),
+    ],
+)
+def test_mismatched_shapes_are_an_error(pred, level):
+    with pytest.raises(ValueError, match="1-D"):
+        rank_agreement(pred, level)
+
+
+def test_range_median_is_over_cameras():
+    # The mean is 0.47 and the median of the basin medians is 0.6.
+    values = np.array([0.1, 0.2, 0.3, 0.4, 0.9, 0.6, 0.8])
+    median, _, _ = basin_range(values, ["a"] * 5 + ["b", "c"])
+    assert median == 0.4
+
+
+@pytest.mark.parametrize("values", [[], [np.nan, np.nan]])
+def test_range_with_no_scored_camera_is_an_error(values):
+    with pytest.raises(ValueError, match="no camera has a score"):
+        basin_range(np.array(values, float), ["a"] * len(values))
