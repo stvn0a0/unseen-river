@@ -34,3 +34,34 @@ def test_range_resamples_whole_basins():
 
 def test_pairs_right():
     assert pairs_right(0.30) == pytest.approx(0.65)
+
+
+def test_pair_mask_limits_which_pairs_count():
+    y = np.arange(20.0)
+    pred = y.copy()
+    pred[0] = 99.0
+    without_first = np.ones((20, 20), bool)
+    without_first[0, :] = without_first[:, 0] = False
+    assert rank_agreement(pred, y) == pytest.approx(0.8)
+    assert rank_agreement(pred, y, without_first) == 1.0
+
+
+def test_a_score_needs_ten_pairs_with_different_levels():
+    nine = np.r_[np.zeros(9), 1.0]
+    ten = np.r_[np.zeros(10), 1.0]
+    assert np.isnan(rank_agreement(nine, nine))
+    assert rank_agreement(ten, ten) == 1.0
+
+
+def test_range_ignores_cameras_with_no_score():
+    scored = basin_range(np.array([0.2, 0.4]), ["b", "c"])
+    assert basin_range(np.array([np.nan, 0.2, 0.4]), ["a", "b", "c"]) == scored
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+@pytest.mark.parametrize("which", ["pred", "level"])
+def test_non_finite_input_is_an_error(which, bad):
+    arrays = {"pred": np.arange(20.0), "level": np.arange(20.0)}
+    arrays[which][3] = bad
+    with pytest.raises(ValueError):
+        rank_agreement(**arrays)

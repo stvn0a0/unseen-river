@@ -12,7 +12,11 @@ def rank_agreement(pred: np.ndarray, level: np.ndarray, pair_mask: np.ndarray | 
     Pairs with equal levels are left out, and a tied prediction earns nothing.
     pair_mask is an optional n x n bool array choosing which pairs count.
     Returns NaN when fewer than MIN_PAIRS pairs have different levels.
+    Raises ValueError if any prediction or level is NaN or infinite, so that a
+    broken model can't pass for a flat river.
     """
+    if not (np.all(np.isfinite(pred)) and np.all(np.isfinite(level))):
+        raise ValueError("pred and level must be finite")
     i, j = np.triu_indices(len(level), 1)
     if pair_mask is not None:
         keep = pair_mask[i, j]
