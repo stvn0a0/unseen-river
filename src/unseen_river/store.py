@@ -1,9 +1,11 @@
 """The project's files, the camera records and the final-test guard.
 
-records() is the way to read a camera's photos with their levels. It refuses the
-final-test cameras until unlock_final() has been called.
+records() is the way to read a camera's photos with their levels, and
+open_photo() the way to look at a saved photo. Both refuse the final-test
+cameras until unlock_final() has been called.
 """
 
+import io
 import json
 import os
 from dataclasses import dataclass
@@ -11,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from unseen_river.sampling import Sample
 
@@ -18,6 +21,11 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 SPLIT = ROOT / "rules" / "split.json"
 GROUPS = ("train", "practice", "final", "dropped")
+# A photo is blank if at least BLANK_SHARE of its pixels are within BLANK_WITHIN
+# (of 255) of its median color in red, green and blue. In 20 real photos, dark
+# ones among them, the share was at most 0.12.
+BLANK_WITHIN = 8
+BLANK_SHARE = 0.95
 
 _final_unlocked = False
 
@@ -78,6 +86,50 @@ def check_unlocked(group: str) -> None:
     """Raise FinalTestLocked if the group's levels may not be read yet."""
     if group == "final" and not _final_unlocked:
         raise FinalTestLocked("the final-test cameras are read once, by the final-test script")
+
+
+def photo_path(cam_id: str, name: str, masked: bool) -> Path:
+    """Where a photo is kept: as downloaded, or with its text covered."""
+    return DATA / "photos" / ("masked" if masked else "original") / cam_id / name
+
+
+def photo_problem(data: bytes) -> str | None:
+    """"broken" or "blank" if these bytes are no use as a photo, otherwise None."""
+    try:
+        with Image.open(io.BytesIO(data), formats=["JPEG"]) as image:
+            pixels = np.asarray(image.convert("RGB"), dtype=np.int16)
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return "broken"
+    median = np.median(pixels.reshape(-1, 3), axis=0)
+    near = (np.abs(pixels - median) <= BLANK_WITHIN).all(axis=2)
+    return "blank" if near.mean() >= BLANK_SHARE else None
+
+
+def save_photo(path: Path, data: bytes) -> bool:
+    """Save the photo at path, unless it is broken or blank. True if saved."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    part.write_bytes(data)
+    if photo_problem(data):
+        part.unlink()
+        return False
+    os.replace(part, path)
+    return True
+
+
+def group_of(cam_id: str) -> str:
+    split = json.loads(SPLIT.read_bytes())
+    for group in GROUPS:
+        if cam_id in split[group]:
+            return group
+    raise ValueError(f"camera {cam_id!r} is in no group")
+
+
+def open_photo(cam_id: str, name: str, masked: bool = False) -> Image.Image:
+    """A saved photo as an RGB image. Raises FinalTestLocked for a final-test camera."""
+    check_unlocked(group_of(cam_id))
+    with Image.open(photo_path(cam_id, name, masked)) as image:
+        return image.convert("RGB")
 
 
 def _samples(cam_id: str) -> dict:

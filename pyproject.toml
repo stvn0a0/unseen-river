@@ -12,6 +12,8 @@ dependencies = [
     "torch",
     "transformers",
     "safetensors",
+    "rapidocr",
+    "onnxruntime",
 ]
 
 [project.optional-dependencies]
