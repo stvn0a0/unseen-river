@@ -333,7 +333,8 @@ def train(config: Config, train_cams: list[store.CameraRecord], out: Path, devic
     run = store.read_json(out / RUN_FILE, settings | dict(epoch=0, history=[]))
     changed = [key for key in settings if run.get(key) != settings[key]]
     if changed:
-        raise ValueError(f"{out} holds a run with a different {', '.join(changed)}: use another folder")
+        raise ValueError(
+            f"{out} holds a run with a different {', '.join(changed)}: move that folder aside and run again")
     if run["epoch"] == config.epochs:
         print(f"{out.name}: finished already", flush=True)
         return out
@@ -344,7 +345,8 @@ def train(config: Config, train_cams: list[store.CameraRecord], out: Path, devic
     except torch.OutOfMemoryError as error:
         raise RuntimeError(
             f"the graphics card ran out of memory with {BATCH_PAIRS[config.size]} pairs at size {config.size}: "
-            "lower that number in finetune.BATCH_PAIRS and start every run at this size again") from error
+            f"lower that number in finetune.BATCH_PAIRS, move {out} and every other run folder at this size "
+            "aside, and run again") from error
     return out
 
 

@@ -9,6 +9,7 @@ import dataclasses
 import functools
 import importlib.util
 import json
+import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,7 +20,7 @@ import pytest
 from PIL import Image
 
 from test_finetune import TinyBackbone
-from unseen_river import finetune, lock, report, small_layer, store
+from unseen_river import baselines, finetune, lock, report, small_layer, store
 from unseen_river.finetune import Config
 
 SPEC = importlib.util.spec_from_file_location("tune", Path(__file__).parents[1] / "scripts" / "06_tune.py")
@@ -259,6 +260,24 @@ def test_three_equal_scores_average_to_exactly_that_score():
     assert found.all_pairs[0] == 0.4 and found.close_date[0] == 0.4
 
 
+@pytest.mark.parametrize("seeds, small", [
+    ((1 / 45, 2 / 45, 36 / 45), 13 / 45),  # their mean is one rounding step from 13/45
+    ((0.3, 0.3, 0.3), 0.1 + 0.2),  # and the small layer's score can be a step off too
+])
+def test_an_exact_tie_with_the_small_layer_is_no_gain(project, seeds, small):
+    write_simple(project, close=dict(small_layer=small))
+    tune.tune(FakeTraining(lambda c, n: (seeds[c.seed - 1],) * 2))
+    text = decision(project)
+    assert "**Small layer ships.**" in text
+    assert "| fine-tuned over small_layer | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |" in text
+
+
+def test_configurations_that_tie_but_for_rounding_go_to_the_lower_number(project):
+    fake = FakeTraining(lambda c, n: (0.1 + 0.2 if c.lr == 3e-5 else 0.3,) * 2)  # 6 is a step above the rest
+    tune.tune(fake)
+    assert fake.launched[-1] == config(seed=3)
+
+
 def test_the_decision_is_taken_on_the_three_seed_average(project):
     def scores(c, n):
         if c.seed == 2 and n == 0:
@@ -371,6 +390,23 @@ The fine-tuned setup was the best of 12 on these same cameras, so its practice s
 """
 
 
+def test_an_old_decision_is_removed_before_a_new_one_is_worked_out(project):
+    old = project / "results" / "practice" / "decision.md"
+    old.write_text("an old decision\n")
+    with pytest.raises(Killed):
+        tune.tune(FakeTraining(die_at=1))
+    assert not old.exists()
+
+
+def test_a_refused_start_leaves_the_old_decision(project):
+    old = project / "results" / "practice" / "decision.md"
+    old.write_text("an old decision\n")
+    (project / "rules" / "LOCK.txt").unlink()
+    with pytest.raises(SystemExit):
+        tune.tune(FakeTraining())
+    assert old.read_text() == "an old decision\n"
+
+
 # Before anything starts
 
 def refused(project, message):
@@ -439,6 +475,7 @@ def test_plan_follows_the_scores_saved_so_far(project, capsys):
     printed = capsys.readouterr().out
     assert " 6  dinov2 224  lr 3e-05" in printed and "close-date median +0.300" in printed
     assert " 9  best of 1 to 8 (not known yet)" in printed
+    assert "not checked against the current photos or settings" in printed
 
 
 # The process each training run gets
@@ -479,9 +516,72 @@ def test_waiting_for_the_card_says_so_now_and_then(capsys):
 
 
 def test_a_free_card_is_not_waited_for(capsys):
-    tune.wait_for_card(lambda: tune.NEEDED_MIB, lambda seconds: pytest.fail("waited"))
+    tune.wait_for_card(lambda: 12582, lambda seconds: pytest.fail("waited"))  # this PC with nothing running
     assert capsys.readouterr().out == ""
-    assert tune.NEEDED_MIB >= 12 * 1024
+
+
+def test_the_wait_is_for_twelve_gigabytes_and_no_more():
+    free, slept = iter([12287, 12288]), []
+    tune.wait_for_card(lambda: next(free), slept.append)
+    assert slept == [60]
+
+
+def test_a_run_that_finds_the_card_taken_is_started_again_after_a_wait(monkeypatch, tmp_path, capsys):
+    events = []
+    codes = iter([tune.CARD_BUSY, tune.CARD_BUSY, 0])
+    monkeypatch.setattr(tune.subprocess, "run",
+                        lambda command: events.append("ran") or SimpleNamespace(returncode=next(codes)))
+    tune.in_child(config(), tmp_path / "run", sleep=events.append)
+    assert events == ["ran", 60, "ran", 60, "ran"]
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 2 and all("under 12 GB free" in line for line in lines)
+
+
+@pytest.mark.parametrize("free, raised, code", [
+    (12 * 1024**3 - 1, SystemExit, 75),  # the card check of a real run
+    (12 * 1024**3, RuntimeError, None),  # anything else is a failure like any other
+])
+def test_only_a_taken_card_has_its_own_exit_code(project, monkeypatch, tmp_path, free, raised, code):
+    monkeypatch.setattr(tune, "wait_for_card", lambda: None)
+    monkeypatch.setattr(tune.finetune.torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(tune.finetune.torch.cuda, "memory_reserved", lambda: 0)
+    monkeypatch.setattr(tune.finetune.torch.cuda, "mem_get_info", lambda: (free, 16 * 1024**3))
+
+    def train_and_score(config, out, train, practice):
+        baselines.check_card()
+        raise RuntimeError("something else")
+
+    monkeypatch.setattr(tune, "train_and_score", train_and_score)
+    with pytest.raises(raised) as error:
+        tune.main(["--run", json.dumps(dataclasses.asdict(config())), "--out", str(tmp_path / "x")])
+    assert code is None or error.value.code == tune.CARD_BUSY == code
+
+
+# Waiting when nvidia-smi fails
+
+@pytest.mark.parametrize("failure", [
+    subprocess.CalledProcessError(9, "nvidia-smi", stderr="driver not loaded"), ValueError("[N/A]"), OSError("busy"),
+])
+def test_a_failed_reading_counts_as_not_free_yet(capsys, failure):
+    readings, slept = iter([failure, 13000]), []
+
+    def free():
+        found = next(readings)
+        if isinstance(found, Exception):
+            raise found
+        return found
+
+    tune.wait_for_card(free, slept.append)
+    assert slept == [60]
+    assert "could not read the free card memory" in capsys.readouterr().out
+
+
+def test_without_nvidia_smi_the_script_stops():
+    def free():
+        raise FileNotFoundError("nvidia-smi")
+
+    with pytest.raises(SystemExit, match="nvidia-smi was not found"):
+        tune.wait_for_card(free, lambda seconds: pytest.fail("waited"))
 
 
 def test_free_memory_is_read_from_nvidia_smi(monkeypatch):

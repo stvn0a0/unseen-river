@@ -297,7 +297,7 @@ def test_a_finished_run_is_not_repeated(project, monkeypatch):
 
 def test_going_on_with_anything_else_is_an_error(project, monkeypatch):
     train(CONFIG, project.train, project.out, device="cpu")
-    with pytest.raises(ValueError, match="config"):
+    with pytest.raises(ValueError, match="config: move that folder aside and run again"):
         train(dataclasses.replace(CONFIG, epochs=3), project.train, project.out, device="cpu")
     with pytest.raises(ValueError, match="cameras"):
         train(CONFIG, project.train[:3], project.out, device="cpu")
@@ -321,7 +321,7 @@ def test_running_out_of_memory_says_what_to_do(project, monkeypatch):
         raise torch.OutOfMemoryError("CUDA out of memory")
 
     monkeypatch.setattr(finetune, "pair_loss", full)
-    with pytest.raises(RuntimeError, match="5 pairs at size 224.*BATCH_PAIRS"):
+    with pytest.raises(RuntimeError, match="5 pairs at size 224.*BATCH_PAIRS.*move .* aside.*run again"):
         train(CONFIG, project.train, project.out, device="cpu")
 
 

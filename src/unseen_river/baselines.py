@@ -50,14 +50,21 @@ def season_features(times: np.ndarray, lon: float) -> np.ndarray:
     return np.stack([np.sin(angle), np.cos(angle), np.sin(2 * angle), np.cos(2 * angle)], axis=1)
 
 
+class CardBusy(RuntimeError):
+    """Another job holds too much of the graphics card's memory for now."""
+
+
 def check_card() -> None:
-    """Raise unless there is a graphics card with 12 GB free before this process first uses it."""
+    """Raise unless there is a graphics card with 12 GB free before this process first uses it.
+
+    With a card but less memory free it raises CardBusy.
+    """
     import torch
 
     if not torch.cuda.is_available():
         raise RuntimeError("no graphics card: ask for device='cpu' to do without it")
     if not torch.cuda.memory_reserved() and torch.cuda.mem_get_info()[0] < NEEDED_MEMORY:
-        raise RuntimeError("less than 12 GB free on the graphics card: wait for the other job")
+        raise CardBusy("less than 12 GB free on the graphics card: wait for the other job")
 
 
 def training_photos(cam: store.CameraRecord) -> tuple[np.ndarray, list[str], np.ndarray]:

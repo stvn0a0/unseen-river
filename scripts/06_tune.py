@@ -22,16 +22,16 @@ import importlib.util
 import io
 import json
 import math
-import statistics
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from unseen_river import finetune, report, store
-from unseen_river.baselines import NEEDED_MEMORY
+from unseen_river.baselines import NEEDED_MEMORY, CardBusy
 from unseen_river.finetune import Config
 from unseen_river.score import pairs_right
 from unseen_river.verdict import practice_verdict, ship_finetuned
@@ -58,9 +58,10 @@ LATER_ROUNDS = {
                            "double the epochs"]),
 }
 
-# The card has to show this much free before a run starts: 12 GB for the run's own
-# check, and what CUDA takes as soon as the process first touches the card.
-NEEDED_MIB = (NEEDED_MEMORY + 512 * 1024**2) // 1024**2
+# The card has to show this much free before a run starts. The run's own check can
+# still find a little less, because CUDA takes some as soon as the card is touched.
+NEEDED_MIB = NEEDED_MEMORY // 1024**2
+CARD_BUSY = 75  # the exit code of a run whose own check found the card taken
 WAIT_SECONDS = 60
 SAY_EVERY = 10  # waits between two lines saying so
 
@@ -120,6 +121,10 @@ def print_unknown(count: int, note: str = "") -> None:
 
 # Runs and their scores
 
+# Scores are kept to this many decimals before anything compares them, so that a
+# rounding error can't turn an exact tie into a gain or a better configuration.
+DECIMALS = 12
+
 def run_folder(config: Config) -> Path:
     """The same setup and seed always give the same folder, so a repeated setup is run once."""
     color = "" if config.color else "-nocolor"
@@ -136,7 +141,13 @@ def save_scores(out: Path, config: Config, train: list, practice: list, scores: 
 
 
 def _table(rows: list[dict]) -> pd.DataFrame:
-    return pd.DataFrame(rows, columns=report.COLUMNS).astype(dict.fromkeys(COLUMNS, float))
+    table = pd.DataFrame(rows, columns=report.COLUMNS).astype(dict.fromkeys(COLUMNS, float))
+    return table.round(dict.fromkeys(COLUMNS, DECIMALS))
+
+
+def close_median(scores: pd.DataFrame) -> float:
+    """What a configuration is ranked by."""
+    return round(report.summary(scores, "close_date")[FINETUNED]["median"], DECIMALS)
 
 
 def saved_scores(out: Path, config: Config, train: list, practice: list) -> dict | None:
@@ -169,19 +180,34 @@ def free_card_memory() -> int:
 
 def wait_for_card(free=free_card_memory, sleep=time.sleep) -> None:
     waits = 0
-    while (found := free()) < NEEDED_MIB:
-        if waits % SAY_EVERY == 0:
-            print(f"waiting for the graphics card: {found / 1024:.1f} GB free, "
-                  f"{NEEDED_MIB / 1024:.1f} GB needed", flush=True)
+    while True:
+        try:
+            found = free()
+        except FileNotFoundError:
+            sys.exit("nvidia-smi was not found, so the free memory of the graphics card can't be read.")
+        except (subprocess.CalledProcessError, OSError, ValueError, IndexError) as error:
+            reason = (getattr(error, "stderr", None) or str(error)).strip()
+            print(f"could not read the free card memory, so waiting: {reason}", flush=True)
+        else:
+            if found >= NEEDED_MIB:
+                return
+            if waits % SAY_EVERY == 0:
+                print(f"waiting for the graphics card: {found / 1024:.1f} GB free, "
+                      f"{NEEDED_MIB / 1024:.1f} GB needed", flush=True)
         sleep(WAIT_SECONDS)
         waits += 1
 
 
-def in_child(config: Config, out: Path) -> None:
-    """Train and score in a process of its own. Stops this script if that one fails."""
+def in_child(config: Config, out: Path, sleep=time.sleep) -> None:
+    """Train and score in a process of its own. Stops this script if that one fails.
+
+    A run that found the card taken is not a failure: it is started again after a wait.
+    """
     command = [sys.executable, "-u", str(Path(__file__).resolve()),
                "--run", json.dumps(dataclasses.asdict(config)), "--out", str(out)]
-    code = subprocess.run(command).returncode
+    while (code := subprocess.run(command).returncode) == CARD_BUSY:
+        print(f"the run found under 12 GB free on the card: trying again in {WAIT_SECONDS} s", flush=True)
+        sleep(WAIT_SECONDS)
     if code:
         sys.exit(f"the run in {out} failed with exit code {code}: see the error above. "
                  "Run this script again to go on from where it stopped.")
@@ -217,9 +243,7 @@ def average(tables: list[pd.DataFrame]) -> pd.DataFrame:
         assert table.cam_id.tolist() == tables[0].cam_id.tolist()
     mean = tables[0].copy()
     for column in COLUMNS:
-        # statistics.mean rounds only once, so three equal scores stay exactly equal to the small
-        # layer's and can't pass for a gain.
-        mean[column] = [statistics.mean(runs) for runs in zip(*(table[column].tolist() for table in tables))]
+        mean[column] = np.mean([table[column].to_numpy(float) for table in tables], axis=0).round(DECIMALS)
     return mean
 
 
@@ -360,6 +384,8 @@ def tune(launch=in_child) -> None:
     """
     train, practice = load()
     simple = simple_scores(practice)
+    # A decision from an earlier start must not pass for this one's while the runs go on.
+    (RESULTS / "decision.md").unlink(missing_ok=True)
     print_start(train, practice)
     rows, repeats = [], []
 
@@ -390,7 +416,7 @@ def tune(launch=in_child) -> None:
                                "so it reuses that run.")
             configs.append(config)
             scores.append(run(number, config, note))
-            medians.append(report.summary(scores[-1], "close_date")[FINETUNED]["median"])
+            medians.append(close_median(scores[-1]))
 
     chosen = best(medians)
     winner, number = configs[chosen], chosen + 1
@@ -415,7 +441,7 @@ def show_plan() -> None:
             medians.append(None)
             print(line)
         else:
-            median = report.summary(_table(saved["scores"]), "close_date")[FINETUNED]["median"]
+            median = close_median(_table(saved["scores"]))
             medians.append(median)
             print(f"{line}  close-date median {median:+.3f}")
 
@@ -427,6 +453,8 @@ def show_plan() -> None:
                 show(config)
         else:
             print_unknown(count, " (not known yet)")
+    if any(median is not None for median in medians):
+        print("The listed scores were not checked against the current photos or settings.")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -440,7 +468,10 @@ def main(argv: list[str] | None = None) -> None:
     elif args.run:
         train, practice = load()
         wait_for_card()
-        train_and_score(Config(**json.loads(args.run)), args.out, train, practice)
+        try:
+            train_and_score(Config(**json.loads(args.run)), args.out, train, practice)
+        except CardBusy:
+            sys.exit(CARD_BUSY)  # in_child says so and starts the run again
     else:
         tune()
 
