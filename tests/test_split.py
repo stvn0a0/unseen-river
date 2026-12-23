@@ -103,3 +103,13 @@ def test_an_unusable_pilot_camera_still_keeps_its_basin_out_of_the_final_test():
     split = make_split(cams + [unusable], PILOT | {"pilot-gone"})
     assert not {"cam57", "cam58", "cam59"} & set(split["final"])
     assert all("gone" not in split[group] for group in GROUPS)
+
+
+def test_a_pilot_basin_where_no_camera_moved_a_foot_goes_to_training():
+    cams = [
+        dict(cam_id="flat1", site="a", huc4="0001", level_change=0.5),
+        dict(cam_id="flat2", site="b", huc4="0001", level_change=0.2),
+        dict(cam_id="moving", site="c", huc4="0002", level_change=2.0),
+    ]
+    split = make_split(cams, {"a", "c"})
+    assert split == dict(train=["flat1", "flat2"], practice=["moving"], final=[], dropped=[])

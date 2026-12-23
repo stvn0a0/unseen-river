@@ -162,12 +162,17 @@ basins can't be in the final test.
 1. Every basin with no pilot site goes to the final test.
 2. The other basins are shuffled with a fixed random seed. Go through them: a
    basin goes to practice if practice would still hold 70 cameras or fewer,
-   otherwise to training.
+   otherwise to training. Only cameras that moved 1 foot or more count, and a
+   basin with none goes to training, where its cameras are still useful.
 3. A test camera whose level moved less than 1 foot is dropped, because its pairs
    are mostly noise. Training keeps every camera.
 
 A pilot camera that later turned out unusable still marks its basin: the basin
 was looked at, whatever became of that camera.
+
+Now and then the list of a camera's photos can't be fetched at all. Such a
+camera can be left out by name. It joins no group, and the split file lists it,
+so the choice can be seen.
 
 A tiny case, with practice limited to 3 cameras. Basin X has no pilot site and
 two cameras, one that moved 2 ft and one that moved 0.4 ft. Basins Y and Z have
@@ -201,6 +206,7 @@ out final-test levels until the one final-test script asks for them.
 - Train to fit, practice to choose, final test to report, once.
 - Basins with no pilot site make the final test; level change under 1 ft is
   dropped from practice and final only.
+- A pilot basin with no camera that moved 1 ft goes to training.
 
 ## Try it
 

@@ -73,8 +73,8 @@ def make_split(
 
     1. Basins with no pilot site go to final.
     2. Shuffle the other basins with random.Random(seed). Each in turn goes to
-       practice if that keeps practice at practice_max cameras or fewer, counting
-       those that moved MIN_CHANGE or more, and otherwise to train.
+       practice if it has a camera that moved MIN_CHANGE or more and those
+       cameras keep practice at practice_max or fewer, and otherwise to train.
     3. Practice and final cameras that moved less are dropped. Train keeps all.
 
     The result must not depend on the order of cams: sort basins before shuffling.

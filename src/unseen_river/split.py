@@ -26,8 +26,8 @@ def make_split(
 
     1. Basins with no pilot site go to final.
     2. The other basins are shuffled with the seed. Each in turn goes to
-       practice if that keeps practice at practice_max cameras or fewer, counting
-       those that moved MIN_CHANGE or more, and otherwise to train.
+       practice if it has a camera that moved MIN_CHANGE or more and those
+       cameras keep practice at practice_max or fewer, and otherwise to train.
     3. Practice and final cameras that moved less are dropped. Train keeps all.
     """
     basins: dict[str, list[dict]] = {}
@@ -49,7 +49,7 @@ def make_split(
     random.Random(seed).shuffle(shuffled)
     for basin in shuffled:
         moving = sum(cam["level_change"] >= MIN_CHANGE for cam in basins[basin])
-        if len(split["practice"]) + moving <= practice_max:
+        if moving and len(split["practice"]) + moving <= practice_max:
             test_with("practice", basins[basin])
         else:
             split["train"] += [cam["cam_id"] for cam in basins[basin]]

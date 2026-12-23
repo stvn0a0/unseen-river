@@ -53,7 +53,8 @@ def test_writes_the_four_groups_and_each_camera(tmp_path, capsys):
     data, rules = set_up(tmp_path)
     splitting.run(FakeClient(), data, rules)
     split = json.loads((rules / "split.json").read_bytes())
-    assert set(split) == {"train", "practice", "final", "dropped", "cameras"}
+    assert set(split) == {"train", "practice", "final", "dropped", "left_out", "cameras"}
+    assert split["left_out"] == []
     assert [len(split[g]) for g in ("train", "practice", "final", "dropped")] == [232, 68, 100, 0]
     assert split["cameras"]["cam005"] == dict(site="site005", huc4="0001", state="NY", level_change=1.0)
     assert len(split["cameras"]) == 400
@@ -158,3 +159,69 @@ def test_stops_while_gauges_are_still_to_be_collected(tmp_path, capsys):
     store.write_json(data / "failed.json", {"site399": dict(cam_id="cam399", reason="404")})
     splitting.run(FakeClient(), data, rules)
     assert "1 sites the service refused to answer for are left out" in capsys.readouterr().out
+
+
+def no_photo_list(data, *numbers):
+    """Cameras with gauge readings whose photo list step 2 never got."""
+    for n in numbers:
+        (data / "samples" / f"cam{n:03}.json").unlink()
+        (data / "gauges").mkdir(exist_ok=True)
+        (data / "gauges" / f"site{n:03}.npz").write_bytes(b"")
+
+
+def test_cameras_can_be_left_out_by_name(tmp_path, capsys):
+    data, rules = set_up(tmp_path)
+    no_photo_list(data, 301, 7)
+    splitting.run(FakeClient(), data, rules, leave_out=["cam301", "cam007", "cam301"])
+    split = json.loads((rules / "split.json").read_bytes())
+    assert split["left_out"] == ["cam007", "cam301"]
+    listed = [c for g in ("train", "practice", "final", "dropped") for c in split[g]]
+    assert len(listed) == 398 == len(split["cameras"])
+    assert not {"cam007", "cam301"} & (set(listed) | set(split["cameras"]))
+    assert "left out: cam007, cam301" in capsys.readouterr().out.splitlines()
+
+
+def test_a_left_out_pilot_camera_still_keeps_its_basin_out_of_the_final_test(tmp_path):
+    data, rules = set_up(tmp_path)
+    pilot = json.loads((rules / "pilot_sites.json").read_bytes()) | {"site300": "cam300"}
+    store.write_json(rules / "pilot_sites.json", pilot)
+    no_photo_list(data, 300)
+    splitting.run(FakeClient(), data, rules, leave_out=["cam300"])
+    split = json.loads((rules / "split.json").read_bytes())
+    assert not {"cam301", "cam302", "cam303"} & set(split["final"])
+
+
+def test_leaving_one_camera_out_does_not_excuse_another(tmp_path):
+    data, rules = set_up(tmp_path)
+    no_photo_list(data, 7, 8)
+    with pytest.raises(SystemExit) as stop:
+        splitting.run(FakeClient(), data, rules, leave_out=["cam007"])
+    assert "1 cameras have no photos chosen" in str(stop.value.code)
+    assert not (rules / "split.json").exists()
+
+
+@pytest.mark.parametrize("cam_id, why", [
+    ("cam999", "no gauge data"),        # not a camera step 1 saved
+    ("cam001", "no gauge data"),        # a record, but its readings file is gone
+    ("cam002", "photos chosen"),
+    ("cam003", "unusable"),
+])
+def test_only_a_camera_missing_its_photos_can_be_left_out(tmp_path, cam_id, why):
+    data, rules = set_up(tmp_path)
+    no_photo_list(data, 1, 2, 3)
+    (data / "gauges" / "site001.npz").unlink()
+    store.write_json(data / "samples" / "cam002.json", dict(samples=[dict(level=1.0)]))
+    store.write_json(data / "unusable.json", {"cam003": "few photos"})
+    with pytest.raises(SystemExit) as stop:
+        splitting.run(FakeClient(), data, rules, leave_out=[cam_id])
+    assert cam_id in str(stop.value.code) and why in str(stop.value.code)
+    assert not (rules / "split.json").exists()
+
+
+def test_the_command_line_takes_leave_out_more_than_once(monkeypatch):
+    asked = []
+    monkeypatch.setattr(splitting, "run", lambda client, data, rules, leave_out: asked.append(leave_out))
+    for argv in (["03_split.py"], ["03_split.py", "--leave-out", "a", "--leave-out", "b"]):
+        monkeypatch.setattr("sys.argv", argv)
+        splitting.main()
+    assert asked == [[], ["a", "b"]]
