@@ -9,7 +9,7 @@ import pytest
 import test_shortcuts_script as shortcut_tests
 from test_shortcuts import project  # noqa: F401  (a fixture)
 from test_shortcuts_script import decide, ready  # noqa: F401  (ready is a fixture)
-from unseen_river import abstain, lock, store
+from unseen_river import abstain, lock, small_layer, store
 
 SPEC = importlib.util.spec_from_file_location(
     "abstain_step", Path(__file__).parents[1] / "scripts" / "06c_abstain.py")
@@ -51,6 +51,20 @@ def test_the_rule_is_fitted_on_practice_cameras_for_the_model_that_ships(fitted,
     assert judge(2.0, 1.0)[0] == "first"
     printed = capsys.readouterr().out
     assert "90 to 100%" in printed and "answers 100" in printed
+
+
+def test_it_says_when_equal_scores_leave_less_than_the_floor_answered(fitted, monkeypatch, capsys):
+    root, _ = fitted
+    decide(root, "small_layer")
+    # Only two of the six cameras have any gaps, on 7 of their 28 pairs, and all of those are right.
+    monkeypatch.setattr(small_layer.SmallLayer, "predict",
+                        lambda self, cam: (cam.levels == 7) * (1.0 if cam.cam_id in ("p0", "p1") else 0.0))
+    step.main([])
+    rule = saved_rule(root)
+    assert (rule["answered"], rule["accuracy"]) == (pytest.approx(1 / 12), 1.0)
+    printed = capsys.readouterr().out
+    assert "Equal scores leave less than 20 of 100 pairs to answer" in printed
+    assert "nearest" not in printed
 
 
 def test_the_same_inputs_give_the_same_bytes(fitted):

@@ -112,6 +112,11 @@ low one answers a lot and is right less often.
 Our rule: take the **lowest** cutoff whose answered pairs are at least 80% right.
 Lowest, because among honest choices we want to answer as much as we can.
 
+Which pairs? The practice pairs we fit on are close in date (at most 30 days of
+the year apart) and have different levels. So "80% right" is about pairs like
+those. It promises nothing about photos from different seasons, and a pair with
+equal levels has no right answer.
+
 Ten pairs, the surest first. Read each row as "what if the cutoff were here?"
 
 | Cutoff | Right? | Answered | Right among the answered |
@@ -195,6 +200,7 @@ they are. If it is right less often there, we report that, and don't fit again.
 - Answer if probability >= cutoff, else "cannot tell".
 - Cutoff: the lowest whose answered pairs are at least 80% right. Check every row,
   because accuracy goes up and down.
+- "80% right" is about pairs close in date with different levels, the ones we fit on.
 - Floor: answer at least 20% of pairs, and report the true accuracy there.
 - Equal probabilities go together. Equal scores count as half right and are never
   answered.

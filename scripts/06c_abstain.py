@@ -59,7 +59,10 @@ def main(argv: list[str] | None = None) -> None:
     print(calibration_table(prob, right, weights))
     print(f"\nScale {scale:.4g}. It answers {cutoff.answered * 100:.0f} of 100 pairs (cutoff {cutoff.value:.1%}) "
           f"and is right on {cutoff.accuracy * 100:.0f} of 100 of those.")
-    if not reached:
+    if cutoff.answered < abstain.FLOOR:
+        print(f"Equal scores leave less than {abstain.FLOOR * 100:.0f} of 100 pairs to answer: "
+              "it answers every pair whose two scores differ.")
+    elif not reached:
         print(f"The target of {abstain.TARGET * 100:.0f} of 100 right was not reached: it answers the share "
               f"nearest {abstain.FLOOR * 100:.0f} of 100 from above.")
     print(f"\nWrote {path}")

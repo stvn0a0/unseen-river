@@ -198,7 +198,7 @@ def load_rule(model: str, path: Path | None = None) -> Callable[[float, float], 
     scale, cutoff = saved["scale"], saved["cutoff"]
 
     def judge(score_first: float, score_second: float) -> tuple[str, float]:
-        chance = probability(score_first - score_second, scale)
+        chance = probability(float(score_first) - float(score_second), scale)
         if chance <= 0.5 or chance < cutoff:
             return CANNOT_TELL, chance
         return ("first" if score_first > score_second else "second"), chance

@@ -140,10 +140,10 @@ def test_cutoff_counts_weight_and_not_pairs():
 
 
 def test_cutoff_takes_a_share_that_only_rounding_puts_under_the_floor():
-    # Ten weights of 1/10 add up to a hair under 1, two of them to a hair over or under 0.2.
+    # Eight weights of 0.1 add up to 0.7999999999999999.
     prob = np.linspace(0.99, 0.6, 10)
-    found = pick_cutoff(prob, np.r_[1.0, 1.0, np.zeros(8)], target=1.0, floor=0.2, weights=np.full(10, 0.1))
-    assert found.value == prob[1] and found.answered == pytest.approx(0.2)
+    found = pick_cutoff(prob, np.r_[np.ones(8), 0.0, 0.0], target=1.0, floor=0.8, weights=np.full(10, 0.1))
+    assert found.value == prob[7] and found.answered == pytest.approx(0.8)
 
 
 def test_cutoff_never_answers_pairs_with_equal_scores():
@@ -232,6 +232,13 @@ def test_equal_scores_are_never_answered(tmp_path):
     path = tmp_path / "abstain.json"
     store.write_json(path, dict(model="m1", scale=2.0, cutoff=0.5))
     assert abstain.load_rule("m1", path)(3.0, 3.0) == (abstain.CANNOT_TELL, 0.5)
+
+
+def test_the_gap_of_two_low_precision_scores_is_not_rounded(saved):
+    first, second = np.float32(1.1), np.float32(0.1)
+    assert float(first - second) != float(first) - float(second)
+    _, chance = abstain.load_rule("m1", saved)(first, second)
+    assert chance == probability(float(first) - float(second), 2.0)
 
 
 def test_a_rule_made_for_another_model_is_refused(saved):
