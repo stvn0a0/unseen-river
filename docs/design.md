@@ -139,6 +139,8 @@ For reference, not as a rival: the small layer trained on 32 labeled photos from
 
 If brightness or water amount does as well as the model, the first line of the results says so.
 
+If a bug in the code stops the final run before there is a result, the smallest fix is made, the rehearsal and freeze are repeated, the finished steps are kept, and the result names both versions and the reason; no setting, model, photo or rule may change.
+
 A bug found after the final test can be fixed, but both the old and new numbers are then published with the reason.
 
 ## 7. The game

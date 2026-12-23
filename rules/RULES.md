@@ -98,6 +98,12 @@ If brightness or water amount does as well as the model, the first line of the
 results says so. "Does as well as the model" means that the model's close-date
 gain over that method does not have its whole range above 0.
 
+A bug in the code can also stop the final run before there is a result. Then I
+make the smallest fix, commit a note with the reason (`rules/fixes.json`), and
+repeat the rehearsal and the freeze. The steps that were finished are kept, and
+the run goes on. No setting, model, photo or rule may change. The result names
+both versions of the code and the reason.
+
 A bug found after the final test can be fixed, but both the old and the new
 numbers are then published, with the reason.
 
