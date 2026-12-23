@@ -2,12 +2,14 @@ import gzip
 import io
 import json
 import urllib.error
-from datetime import datetime
+import zlib
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from unseen_river.usgs import Client, RateLimited, pick_series, select_candidates
+from unseen_river.usgs import BadReply, Client, RateLimited, pick_series, select_candidates
 
 START = datetime(2025, 12, 15)
 ACTIVE = datetime(2026, 12, 1)
@@ -108,13 +110,71 @@ def test_429_longer_than_the_allowed_wait_stops():
     assert sleeps == []
 
 
-def test_network_errors_are_retried_then_raised():
+def test_an_outage_of_a_few_minutes_is_sat_out(capsys):
     sleeps = []
-    client = Client(get=FakeGet(OSError("down"), gzip.BadGzipFile("cut"), b"ok"), sleep=sleeps.append)
+    error = urllib.error.HTTPError("u", 503, "Unavailable", {}, io.BytesIO())
+    client = Client(get=FakeGet(*[OSError("down")] * 8, error, b"ok"), sleep=sleeps.append)
     assert client.download("u") == b"ok"
-    client = Client(get=FakeGet(OSError("down"), OSError("down"), OSError("down")), sleep=sleeps.append)
+    assert sleeps == [3, 6, 12, 24, 48, 96, 192, 300, 300]
+    assert len(capsys.readouterr().out.splitlines()) == len(sleeps)
+
+
+@pytest.mark.parametrize("call", [
+    lambda client: client.download("u"),
+    lambda client: client.cameras(),
+    lambda client: client.locations(["1"]),
+])
+def test_gives_up_only_after_an_hour_of_waiting(call):
+    sleeps = []
+    client = Client(get=FakeGet(*[OSError("down")] * 30), sleep=sleeps.append)
     with pytest.raises(OSError):
-        client.download("u")
+        call(client)
+    assert 3600 <= sum(sleeps) < 3900
+    assert max(sleeps) == 300
+
+
+@pytest.mark.parametrize("error", [gzip.BadGzipFile("bad"), EOFError("cut"), zlib.error("bad")])
+def test_corrupt_gzip_is_a_bad_reply_at_once(error):
+    sleeps = []
+    with pytest.raises(BadReply):
+        Client(get=FakeGet(error), sleep=sleeps.append).download("u")
+    assert sleeps == []
+
+
+@pytest.mark.parametrize("body", [b"<html>", b"{}", b"[]", b'[{"message": "no"}]'])
+def test_an_odd_camera_list_is_a_bad_reply(body):
+    with pytest.raises(BadReply):
+        Client(get=FakeGet(body)).cameras()
+
+
+def test_retry_after_may_be_a_date():
+    sleeps = []
+    later = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=100), usegmt=True)
+    Client(get=FakeGet(refusal("u", later), b"ok"), sleep=sleeps.append).download("u")
+    assert 112 <= sleeps[0] <= 116
+
+
+def places(*sites):
+    """A monitoring-locations reply holding (site, basin code, longitude) places."""
+    features = [
+        {"properties": {"monitoring_location_number": site, "hydrologic_unit_code": huc},
+         "geometry": {"coordinates": [x, 40.0]}}
+        for site, huc, x in sites
+    ]
+    return json.dumps({"features": features, "links": []}).encode()
+
+
+def test_basin_search_widens_until_it_finds_a_gauge():
+    get = FakeGet(places(), places(("1", None, -75.0)), places(("far", "02", -76.0), ("near", "03", -75.5)))
+    assert Client(get=get).nearest_basin(40.0, -75.0) == ("near", "03")
+    widths = [parse_qs(urlsplit(url).query)["bbox"][0].split(",")[0] for url in get.urls]
+    assert widths == ["-75.15000", "-75.50000", "-76.50000"]
+
+
+def test_no_gauge_with_a_basin_code_within_the_widest_box():
+    get = FakeGet(places(), places(), places())
+    assert Client(get=get).nearest_basin(40.0, -75.0) is None
+    assert len(get.urls) == 3
 
 
 def test_client_error_is_not_retried():
