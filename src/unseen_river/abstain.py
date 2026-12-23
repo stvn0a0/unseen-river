@@ -184,9 +184,9 @@ def model_id(decision: dict, settings: dict, root: Path | None = None) -> str:
 def saved_rule(model: str, path: Path | None = None) -> dict:
     """What scripts/06c_abstain.py saved. Raises ValueError if it was made for another model than this one."""
     path = path or store.ROOT / "rules" / "abstain.json"
-    saved = store.read_json(path, None)
-    if saved is None:
+    if not path.exists():
         raise FileNotFoundError(f"{path} is missing: run scripts/06c_abstain.py first")
+    saved = store.read_object(path, "model", "scale", "cutoff")
     if saved["model"] != model:
         raise ValueError(f"{path} was made for another model ({saved['model']}), not {model}")
     return saved

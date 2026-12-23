@@ -59,9 +59,22 @@ def table(rows: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=COLUMNS).astype(dict.fromkeys(COLUMNS[3:], float))
 
 
-def with_range(entry: dict) -> str:
-    """A median and its range from a dict with median, low and high."""
-    return f"{entry['median']:+.3f} [{entry['low']:+.3f}, {entry['high']:+.3f}]"
+def beside(value: float, limit: float) -> str:
+    """The number with three decimals, or with more if those would put it on the wrong side of the limit."""
+    for decimals in range(3, 10):
+        text = f"{value:+.{decimals}f}"
+        if np.sign(float(text) - limit) == np.sign(value - limit):
+            return text
+    return f"{value:+.0e}" if limit == 0 else repr(value)
+
+
+def with_range(entry: dict, least: float | None = None) -> str:
+    """A median and its range from a dict with median, low and high.
+
+    The low end shows on which side of 0 it is, and the median on which side of least, if given.
+    """
+    median = f"{entry['median']:+.3f}" if least is None else beside(entry["median"], least)
+    return f"{median} [{beside(entry['low'], 0)}, {entry['high']:+.3f}]"
 
 
 def gain(df: pd.DataFrame, a: str, b: str, column: str) -> Gain:

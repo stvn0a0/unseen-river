@@ -20,6 +20,7 @@ requests are ever out at once, that check included.
 
 "cover" saves a copy of every training and practice photo with its writing
 painted over. Final-test photos are covered only by the final-test script.
+It runs only once the rules are locked (scripts/lock_rules.py).
 It leaves existing copies alone, so delete data/photos/masked after changing any
 caption setting.
 
@@ -35,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from urllib.parse import quote
 
-from unseen_river import captions, store
+from unseen_river import captions, lock, store
 from unseen_river.usgs import NETWORK_ERRORS, BadReply, Client, http_get
 
 PHOTO_FILES = "https://usgs-nims-images.s3.amazonaws.com/720"
@@ -203,7 +204,15 @@ def summarize(wanted: dict[str, list[str]], bad: dict[str, dict[str, str]]) -> N
 
 
 def cover() -> int:
-    """Cover training and practice photos. Returns how many aren't downloaded yet."""
+    """Cover training and practice photos. Returns how many aren't downloaded yet.
+
+    Stops before the rules are locked: until then the split could still change,
+    and nothing may be made from a photo that ends up in the final test.
+    """
+    try:
+        lock.check(store.ROOT)
+    except lock.LockBroken as error:
+        sys.exit(f"Nothing covered: {error}")
     covered, missing = captions.cover_cameras(store.download_list("train") | store.download_list("practice"))
     print(f"Done: {covered} photos covered, not downloaded yet: {missing}.")
     return missing

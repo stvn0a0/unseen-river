@@ -29,6 +29,11 @@ def listing(root: Path, names) -> str:
     return "".join(f"{checksum(root / name)}  {name}\n" for name in names)
 
 
+def parse(text: str) -> dict[str, str]:
+    """The checksum of each name in a listing. Raises ValueError if a line can't be read."""
+    return dict(line.split("  ", 1)[::-1] for line in text.splitlines())
+
+
 def write_once(path: Path, text: str) -> None:
     """Raises FileExistsError if the file is there already."""
     with open(path, "xb") as file:
@@ -41,7 +46,7 @@ def check_listing(root: Path, list_file: str, names) -> None:
     if not path.exists():
         raise LockBroken(f"{list_file} is missing")
     try:
-        locked = dict(line.split("  ", 1)[::-1] for line in path.read_text(encoding="utf-8").splitlines())
+        locked = parse(path.read_text(encoding="utf-8"))
     except ValueError as error:
         raise LockBroken(f"{list_file} has a line that can't be read") from error
     if set(locked) != set(names):

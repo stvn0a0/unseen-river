@@ -34,7 +34,7 @@ import pandas as pd
 from unseen_river import finetune, report, store
 from unseen_river.baselines import NEEDED_MEMORY, CardBusy
 from unseen_river.finetune import SCORES_FILE, Config
-from unseen_river.report import with_range
+from unseen_river.report import beside, with_range
 from unseen_river.score import pairs_right
 from unseen_river.verdict import practice_verdict, ship_finetuned
 
@@ -356,9 +356,9 @@ A gain is the median over cameras of the first method's score minus the second's
 
 ## Go or stop
 
-**{verdict}.** Judged on the {model}, the model that would ship. Its all-pairs median is {median:+.3f}
-(Go needs at least 0.35). Its close-date gain over season is {with_range(seasons[0]._asdict())} and over season_near
-{with_range(seasons[1]._asdict())} (Go needs both medians at least 0.10 with the whole range above 0; a range that
+**{verdict}.** Judged on the {model}, the model that would ship. Its all-pairs median is {beside(median, 0.35)}
+(Go needs at least 0.35). Its close-date gain over season is {with_range(seasons[0]._asdict(), 0.10)} and over season_near
+{with_range(seasons[1]._asdict(), 0.10)} (Go needs both medians at least 0.10 with the whole range above 0; a range that
 includes 0 or lies below it means Stop).
 
 What happens next: {NEXT[verdict]}

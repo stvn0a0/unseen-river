@@ -354,3 +354,16 @@ def test_the_script_says_what_is_not_there_yet(project, tmp_path, remove, messag
     with pytest.raises(SystemExit, match=message):
         run(tmp_path)
     assert not (tmp_path / "results").exists()
+
+
+@pytest.mark.parametrize("value, limit, shown", [
+    (0.4496, 0.45, "+0.4496"), (0.45, 0.45, "+0.450"), (0.4504, 0.45, "+0.4504"), (0.31, 0.45, "+0.310"),
+    (0.0004, 0, "+0.0004"), (-0.0004, 0, "-0.0004"), (0.0, 0, "+0.000"), (1e-17, 0, "+1e-17"), (0.1, 0, "+0.100"),
+])
+def test_a_number_near_its_limit_shows_on_which_side_it_is(value, limit, shown):
+    assert report.beside(value, limit) == shown
+
+
+def test_the_low_end_of_a_range_shows_whether_it_is_above_0():
+    assert report.with_range(dict(median=0.1, low=0.0003, high=0.2)) == "+0.100 [+0.0003, +0.200]"
+    assert report.with_range(dict(median=0.0999, low=0.01, high=0.2), least=0.1) == "+0.0999 [+0.010, +0.200]"

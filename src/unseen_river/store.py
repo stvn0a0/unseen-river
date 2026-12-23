@@ -5,6 +5,7 @@ open_photo() the way to look at a saved photo. Both refuse the final-test
 cameras until unlock_final() has been called.
 """
 
+import contextlib
 import io
 import json
 import math
@@ -27,8 +28,10 @@ GROUPS = ("train", "practice", "final", "dropped")
 # ones among them, the share was at most 0.12.
 BLANK_WITHIN = 8
 BLANK_SHARE = 0.95
+MADE_UP = "made-up-"  # how the ids of a rehearsal's made-up cameras begin
 
 _final_unlocked = False
+_derived = None  # see derived()
 
 
 class FinalTestLocked(Exception):
@@ -75,8 +78,23 @@ def write_json(path: Path, value) -> None:
 
 def read_json(path: Path, default):
     """The file's content, or default if there is no file."""
-    # Read in one go: Windows can't replace a file that is open elsewhere.
-    return json.loads(path.read_bytes()) if path.exists() else default
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_bytes())  # in one go: Windows can't replace a file that is open elsewhere
+    except ValueError as error:
+        raise ValueError(f"{path} is not valid JSON: {error}") from error
+
+
+def read_object(path: Path, *keys: str) -> dict:
+    """The file's content, which has to be an object with at least these keys. Raises ValueError if it isn't."""
+    content = read_json(path, None)
+    if content is None:
+        raise FileNotFoundError(2, "is missing", str(path))
+    missing = [key for key in keys if key not in content] if isinstance(content, dict) else keys
+    if missing or not isinstance(content, dict):
+        raise ValueError(f"{path} must hold an object with {', '.join(missing) or 'keys'}")
+    return content
 
 
 def without_nan(value):
@@ -100,9 +118,26 @@ def check_unlocked(group: str) -> None:
         raise FinalTestLocked("the final-test cameras are read once, by the final-test script")
 
 
+def derived() -> Path:
+    """The folder of all that is made from the photos: covered copies and the cache. Normally data/."""
+    return _derived or DATA
+
+
+@contextlib.contextmanager
+def derived_in(folder: Path):
+    """Keep covered copies, the cache and made-up cameras in this folder for a while, leaving data/'s alone."""
+    global _derived
+    before, _derived = _derived, folder
+    try:
+        yield
+    finally:
+        _derived = before
+
+
 def photo_path(cam_id: str, name: str, masked: bool) -> Path:
     """Where a photo is kept: as downloaded, or with its text covered."""
-    return DATA / "photos" / ("masked" if masked else "original") / cam_id / name
+    root = derived() if masked or cam_id.startswith(MADE_UP) else DATA
+    return root / "photos" / ("masked" if masked else "original") / cam_id / name
 
 
 def photo_problem(data: bytes) -> str | None:
@@ -147,6 +182,8 @@ def group_of(cam_id: str) -> str:
     for group in GROUPS:
         if cam_id in split[group]:
             return group
+    if cam_id.startswith(MADE_UP):
+        return "made up"
     raise ValueError(f"camera {cam_id!r} is in no group")
 
 
@@ -163,7 +200,7 @@ def open_photo(cam_id: str, name: str, masked: bool = False) -> Image.Image:
 
 
 def _samples(cam_id: str) -> dict:
-    return json.loads((DATA / "samples" / f"{cam_id}.json").read_bytes())
+    return read_object(DATA / "samples" / f"{cam_id}.json", "samples")
 
 
 def records(group: str) -> list[CameraRecord]:

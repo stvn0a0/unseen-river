@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
-from unseen_river import captions, store
+from unseen_river import captions, lock, store
 from unseen_river.usgs import Client
 
 GRAY = (128, 128, 128)
@@ -150,6 +150,11 @@ def data(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DATA", tmp_path)
     monkeypatch.setattr(store, "SPLIT", tmp_path / "split.json")
     monkeypatch.setattr(store, "_final_unlocked", False)
+    monkeypatch.setattr(store, "ROOT", tmp_path / "project")
+    for path in (store.ROOT / name for name in lock.LOCKED):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("made up\n")
+    lock.write(store.ROOT)
     monkeypatch.setattr(captions, "find_text", lambda image: [(0, 0, 10, 10)])
     return tmp_path
 
@@ -378,6 +383,15 @@ def test_text_is_covered_on_training_and_practice_photos(data):
     assert sorted(p.name for p in masked.iterdir()) == ["pr", "tr"]
     assert len(list((masked / "tr").iterdir())) == 21
     assert store.open_photo("tr", name("tr", 2), masked=True).getpixel((5, 5)) == pytest.approx(GRAY, abs=2)
+
+
+@pytest.mark.parametrize("name", ["rules/LOCK.txt", "rules/split.json"])
+def test_nothing_is_covered_before_the_rules_are_locked(data, name):
+    photos.download(FakeClient())
+    (store.ROOT / name).unlink()
+    with pytest.raises(SystemExit, match=f"{name} is missing"):
+        photos.cover()
+    assert not (data / "photos" / "masked").exists()
 
 
 def test_covering_reports_photos_not_downloaded(data, capsys):

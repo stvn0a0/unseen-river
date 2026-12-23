@@ -292,7 +292,7 @@ def _weights_file(out: Path, epoch: int) -> Path:
 
 def saved_weights(out: Path) -> Path:
     """The weights of the last epoch saved in a run's folder."""
-    return _weights_file(out, json.loads((out / RUN_FILE).read_bytes())["epoch"])
+    return _weights_file(out, store.read_object(out / RUN_FILE, "epoch")["epoch"])
 
 
 def _optimizer_file(out: Path, epoch: int) -> Path:

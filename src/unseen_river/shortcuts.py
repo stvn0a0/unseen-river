@@ -10,6 +10,7 @@ everything that opens a photo refuses the final-test cameras until the final tes
 import dataclasses
 import functools
 import math
+from pathlib import Path
 from typing import Protocol
 
 import cv2
@@ -92,11 +93,15 @@ def _cached_text(path) -> np.ndarray:
     return rows
 
 
-def _text_features() -> np.ndarray:
-    """The two sentences' vectors, kept in data/cache next to the photos' features."""
+def snow_text_file() -> Path:
+    """Where the two sentences' vectors are kept, next to the photos' features."""
     name, revision = small_layer.BACKBONES[SNOW_BACKBONE]
-    return _cached_text(store.DATA / "cache" / "features" / name.replace("/", "--") / revision
-                        / f"text-{small_layer.FEATURES_VERSION}" / f"snow-{TEXT_LENGTH}.npz")
+    return (store.derived() / "cache" / "features" / name.replace("/", "--") / revision
+            / f"text-{small_layer.FEATURES_VERSION}" / f"snow-{TEXT_LENGTH}.npz")
+
+
+def _text_features() -> np.ndarray:
+    return _cached_text(snow_text_file())
 
 
 def snow_lead(cam: store.CameraRecord, device: str = "cuda") -> np.ndarray:
@@ -307,7 +312,34 @@ def _camera_table(painted: pd.DataFrame, tags: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
-def _eye_check_line(check: dict | None) -> str:
+def read_eye_check(path: Path) -> dict | None:
+    """The check of the snow flag by eye from snow_check.json, or None if there is no file.
+
+    Raises ValueError if the file can't be what was meant.
+    """
+    check = store.read_json(path, None)
+    if check is None and not path.exists():
+        return None
+
+    def bad(why: str) -> ValueError:
+        return ValueError(f'{path}: {why}. It must hold {{"right": N, "shown": M, "threshold": T}}.')
+
+    if not isinstance(check, dict):
+        raise bad("it must hold one object with three keys")
+    keys = {"right", "shown", "threshold"}
+    wrong = [f"{what} {', '.join(sorted(names))}"
+             for what, names in (("missing", keys - set(check)), ("unknown", set(check) - keys)) if names]
+    if wrong:
+        raise bad("; ".join(wrong))
+    right, shown, threshold = check["right"], check["shown"], check["threshold"]
+    if not (type(right) is int and type(shown) is int and 0 <= right <= shown and 0 < shown <= FULL_SHEET):
+        raise bad(f"right and shown must be whole numbers, with right at most shown and shown from 1 to {FULL_SHEET}")
+    if type(threshold) not in (int, float):
+        raise bad("threshold must be a number")
+    return check
+
+
+def eye_check_line(check: dict | None) -> str:
     """How the check of the snow flag by eye went, from snow_check.json's content."""
     if check is None:
         result = "not checked yet."
@@ -323,11 +355,8 @@ def _eye_check_line(check: dict | None) -> str:
     return f"Snow flag checked by eye: {result}"
 
 
-def check_sections(scores: pd.DataFrame, tags: pd.DataFrame, snow_flag_line: str) -> str:
-    """The Markdown sections on each shortcut, from check_cameras' two tables.
-
-    snow_flag_line says how well the snow flag itself was checked.
-    """
+def check_sections(scores: pd.DataFrame, tags: pd.DataFrame, eye_check: dict | None) -> str:
+    """The Markdown sections on each shortcut, from check_cameras' two tables and read_eye_check's result."""
     by_method = {method: rows for method, rows in scores.groupby("method", sort=False)}
     painted = by_method[PAINTED]
     unscored = {method: set(rows.cam_id[rows.close_date.isna()]) for method, rows in by_method.items()}
@@ -348,7 +377,7 @@ def check_sections(scores: pd.DataFrame, tags: pd.DataFrame, snow_flag_line: str
 
 {tags.snowy.sum()} of {tags.photos.sum()} photos are flagged as showing snow or ice (threshold {SNOW_THRESHOLD:g}).
 {lost} camera{" has" if lost == 1 else "s have"} no close-date score without snowy photos, though with them there is one.
-{snow_flag_line}
+{eye_check_line(eye_check)}
 
 {_table("Photos", [_score_row("all photos", painted),
                    _score_row("without snowy photos", by_method[NO_SNOW])])}
@@ -382,7 +411,7 @@ def report_text(scores: pd.DataFrame, tags: pd.DataFrame, heading: str, eye_chec
 Each score is the median over cameras with its 95% range from resampling river basins. A group of fewer than
 {FEW_CAMERAS} cameras is marked: its number means little, and so does its range.
 
-{check_sections(scores, tags, _eye_check_line(eye_check))}
+{check_sections(scores, tags, eye_check)}
 
 ## Each camera
 

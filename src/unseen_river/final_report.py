@@ -24,7 +24,6 @@ NAMES = {
     "finetuned": "Fine-tuned model",
 }
 MODELS = {"small_layer": "small trained layer", "finetuned": "fine-tuned model"}
-SNOW_FLAG = "The snow flag was checked by eye on practice photos: see results/practice/shortcuts.md."
 REHEARSAL = "REHEARSAL on practice cameras. This is not the final test, and none of it is a result."
 
 
@@ -80,11 +79,27 @@ def _cameras(details: dict) -> str:
     basins = {cam["huc4"] for cam in cameras}
     scored_basins = {cam["huc4"] for cam in cameras if cam["cam_id"] in scored["close_date"]}
     empty = sum(not cam["photos"] for cam in cameras)
+    before, during = (sum(map(len, details["bad_photos"][when].values())) for when in ("before", "during"))
     return (f"{len(cameras)} cameras in {len(basins)} river basins were tested, with "
             f"{sum(cam['photos'] for cam in cameras)} photos. {len(scored['close_date'])} of them have a close-date "
             f"score, in {len(scored_basins)} basins, and {len(scored['all_pairs'])} an all-pairs score. The others "
             "have fewer than 10 pairs with different water levels and are left out, as the rules say. "
-            f"{empty} {'has' if empty == 1 else 'have'} no usable photo.")
+            f"{empty} {'has' if empty == 1 else 'have'} no usable photo.\n\n"
+            f"{before} photo{' was' if before == 1 else 's were'} left out as bad before the run, and {during} became "
+            "unreadable during it. `result.json` lists them.")
+
+
+def _fixes(details: dict) -> str:
+    """The section on code that was fixed while the run was stopped, or nothing."""
+    fixes, versions = details.get("fixes", []), details.get("versions", [])
+    if not fixes:
+        return ""
+    lines = [f"- Commit {fix['stopped']} stopped. Reason for the fix: {fix['reason']}" for fix in fixes]
+    return "\n".join([
+        "## The code was fixed during the run", "",
+        "A bug in the code stopped the run before there was a result. The smallest fix was made, the rehearsal and the "
+        "freeze were repeated, and the run went on from its finished steps. No setting, model, photo or rule changed.",
+        "", *lines, f"- Commit {versions[-1]['commit']} finished the run.", "", ""])
 
 
 def _headline(details: dict) -> str:
@@ -101,7 +116,7 @@ def _headline(details: dict) -> str:
 def _verdict(details: dict) -> str:
     median = details["summary"]["all_pairs"][details["ships"]]["median"]
     close = details["gains"]["close_date"]
-    checks = [f"| All-pairs median at least 0.45 | {median:+.3f} | {'yes' if median >= 0.45 else 'no'} |"]
+    checks = [f"| All-pairs median at least 0.45 | {report.beside(median, 0.45)} | {'yes' if median >= 0.45 else 'no'} |"]
     checks += [f"| Close-date gain over {NAMES[name][3:].lower()}: whole range above 0 | "
                f"{report.with_range(close[name])} | {'yes' if close[name]['low'] > 0 else 'no'} |"
                for name in ("season", "season_near", "brightness", "water")]
@@ -156,7 +171,7 @@ perfect), as the median over cameras, with its 95% range from resampling whole r
 how many of 100 pairs of photos that stands for. Close-date pairs are at most 30 days of the year apart, where the
 calendar barely helps.
 
-## The rules and the ending
+{_fixes(details)}## The rules and the ending
 
 {_verdict(details)}
 

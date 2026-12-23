@@ -79,12 +79,17 @@ def cover_photo(cam_id: str, name: str) -> None:
                            lambda file: covered.save(file, "JPEG", quality=95))
 
 
-def cover_cameras(wanted: dict[str, list[str]], say=functools.partial(print, flush=True)) -> tuple[int, int]:
+def cover_cameras(wanted: dict[str, list[str]], say=functools.partial(print, flush=True),
+                  cover=None, record=None) -> tuple[int, int]:
     """Cover these photos of each camera, but for bad ones and those with a copy already.
 
     An original that turns out to be unreadable is recorded as bad. Returns how
     many photos were covered and how many aren't downloaded yet.
+
+    The final test gives its own cover(cam_id, name), for cover_photo, and
+    record(cam_id, name, problem), called before a photo is recorded as bad.
     """
+    cover = cover or cover_photo
     bad = store.bad_photos()
     covered = missing = 0
     for cam_id, names in wanted.items():
@@ -95,12 +100,14 @@ def cover_cameras(wanted: dict[str, list[str]], say=functools.partial(print, flu
                 missing += 1
                 continue
             try:
-                cover_photo(cam_id, name)
+                cover(cam_id, name)
             except (OSError, ValueError, SyntaxError):
                 original = store.photo_path(cam_id, name, masked=False)
                 problem = store.photo_problem(original.read_bytes())
                 if not problem:  # the original is fine, so something else is wrong
                     raise
+                if record:
+                    record(cam_id, name, problem)
                 store.record_bad(bad, [(cam_id, name, problem)])
                 say(f"unreadable, recorded as bad: {name}")
                 continue

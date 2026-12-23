@@ -1,127 +1,44 @@
-"""The final test: what has to be so before it, its steps, and the rehearsal's comparison.
+"""The steps of the final test.
 
 run() does the same for the final cameras and, in a rehearsal, for the practice
 cameras. Each step's result is saved in the steps folder before the next begins,
 and every later step works from what was saved. So a run that goes on after a
 crash ends with the same files as one that was never stopped.
 
+ready.py has what must be so before it, and rehearsal.py what a rehearsal adds.
 Nothing here opens the final-test guard. Only scripts/07_final_test.py does.
 """
 
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from unseen_river import (abstain, baselines, captions, final_report, finetune, freeze, lock, report, shortcuts,
+from unseen_river import (abstain, baselines, captions, final_report, finetune, freeze, report, shortcuts,
                           small_layer, store)
 from unseen_river.verdict import Gain, final_verdict
 
 METHODS = ("season", "season_near", "brightness", "water", "small_layer", "finetuned")
 COLUMNS = ("all_pairs", "close_date")
-STEPS = ("cover", "cameras", *(f"predictions-{method}" for method in METHODS), "own_camera", "shortcuts",
+UNREADABLE = "unreadable"  # not a step, but saved like one while covering
+STEPS = (UNREADABLE, "cover", "cameras", *(f"predictions-{method}" for method in METHODS), "own_camera", "shortcuts",
          "cannot_tell")
 STARTED, DETAILS, PAGE = "STARTED.txt", "result.json", "RESULT.md"
-PASSED = "PASSED.txt"  # in the rehearsal's folder: the checksums of what it was run with
-TOLERANCE = 1e-9  # between the rehearsal's numbers and the practice results
-
-
-class NotReady(Exception):
-    """The final test can't start, or can't go on."""
 
 
 def final_folder() -> Path:
     return store.ROOT / "results" / "final"
 
 
-def rehearsal_folder() -> Path:
-    return store.DATA / "rehearsal"
+def step_file(out: Path, name: str) -> Path:
+    return out / "steps" / f"{name}.json"
 
 
-# Before a run
-
-def _git(*command: str) -> str:
-    done = subprocess.run(["git", "-C", str(store.ROOT), *command], capture_output=True, text=True, encoding="utf-8")
-    if done.returncode:
-        raise NotReady(f"git {command[0]} failed: {done.stderr.strip()}")
-    return done.stdout
-
-
-def _check_committed(resuming: bool) -> None:
-    """Everything but ignored files is committed, except what the run being resumed wrote itself."""
-    own = {f"?? results/final/{name}{part}" for part in ("", ".part")
-           for name in (STARTED, DETAILS, PAGE, *(f"steps/{step}.json" for step in STEPS))}
-    changed = [line for line in _git("status", "--porcelain", "--untracked-files=all").splitlines()
-               if not (resuming and line in own)]
-    if changed:
-        raise NotReady(f"the working tree has changes that are not committed: {', '.join(changed)}")
-    needed = [lock.LOCK_FILE, freeze.FREEZE_FILE,
-              *(name for name in freeze.names(store.ROOT) if not name.startswith("data/"))]
-    absent = set(needed) - set(_git("ls-files").splitlines())
-    if absent:
-        raise NotReady(f"{', '.join(sorted(absent))} is not committed")
-
-
-def check_photos(group: str) -> None:
-    """Raise NotReady unless every photo of the group is downloaded or recorded as bad. Reads no level."""
-    bad = store.bad_photos()
-    try:
-        wanted = store.download_list(group)
-    except FileNotFoundError as error:
-        raise NotReady(f"{error.filename} is missing") from error
-    missing = sum(not store.photo_path(cam_id, name, masked=False).exists()
-                  for cam_id, names in wanted.items()
-                  for name in names if name not in bad.get(cam_id, {}))
-    if missing:
-        raise NotReady(f"{missing} {group} photo{' is' if missing == 1 else 's are'} neither downloaded nor recorded "
-                       "as bad: run scripts/04_photos.py download")
-
-
-def read_started() -> dict[str, str]:
-    """STARTED.txt's lines as started (the time), commit and freeze."""
-    lines = (final_folder() / STARTED).read_text(encoding="utf-8").splitlines()
-    found = dict(line.split(" ", 1) for line in lines if " " in line)
-    if set(found) != {"started", "commit", "freeze"}:
-        raise NotReady(f"results/final/{STARTED} can't be read")
-    return found
-
-
-def check_ready(resuming: bool) -> dict[str, str]:
-    """The commit and the checksum of FREEZE.txt, once everything is as it must be before the guard is opened.
-
-    Raises NotReady with the reason if anything isn't. Writes nothing.
-    """
-    folder = final_folder()
-    if resuming:
-        if not (folder / STARTED).exists():
-            raise NotReady(f"results/final/{STARTED} is missing, so there is no run to resume")
-        if (folder / PAGE).exists():
-            raise NotReady("the final test has finished, and it runs once")
-    elif (folder / STARTED).exists():
-        raise NotReady(f"results/final/{STARTED} exists: the final test was started already, and it runs once. "
-                       "If it crashed, go on with --resume")
-    elif folder.exists() and any(folder.iterdir()):
-        raise NotReady("results/final holds files, though no run was started")
-    try:
-        lock.check(store.ROOT)
-        freeze.check(store.ROOT)
-    except lock.LockBroken as error:
-        raise NotReady(str(error)) from error
-    _check_committed(resuming)
-    now = dict(commit=_git("rev-parse", "HEAD").strip(), freeze=lock.checksum(store.ROOT / freeze.FREEZE_FILE))
-    if resuming:
-        started = read_started()
-        for what, value in now.items():
-            if started[what] != value:
-                raise NotReady(f"the run was started with {what} {started[what]}, and it is {value} now")
-    try:
-        baselines.check_card()
-    except RuntimeError as error:
-        raise NotReady(str(error)) from error
-    check_photos("final")
-    return now
+def unreadable(out: Path) -> dict[str, dict[str, str]]:
+    """The photos that the run in out found to be bad while covering, by camera, with the problem."""
+    path = step_file(out, UNREADABLE)
+    return store.read_object(path, "result")["result"] if path.exists() else {}
 
 
 # The frozen methods
@@ -133,6 +50,7 @@ class Frozen:
     simple: dict  # simple.json
     decision: dict  # decision.json
     rule: dict  # abstain.json
+    eye_check: dict | None  # snow_check.json
     methods: dict[str, report.Method]
 
 
@@ -144,13 +62,16 @@ def simple_methods(settings: dict) -> dict[str, report.Method]:
 
 def load_frozen() -> Frozen:
     root = store.ROOT
-    simple, decision = (store.read_json(root / name, None) for name in (freeze.SIMPLE, freeze.DECISION))
-    rule = abstain.saved_rule(abstain.model_id(decision, simple["settings"], root), root / freeze.RULE)
+    simple = store.read_object(root / freeze.SIMPLE, "settings", "cameras", "summary", "own_camera")
+    decision = store.read_object(root / freeze.DECISION, "ships", "run", "inputs", "gain_over_small")
+    rule = store.read_object(root / freeze.RULE, "answered", "accuracy", "cameras") | abstain.saved_rule(
+        abstain.model_id(decision, simple["settings"], root), root / freeze.RULE)
+    eye_check = shortcuts.read_eye_check(root / freeze.SNOW_CHECK)
     methods = simple_methods(simple["settings"])
     for name in freeze.FITTED:
         methods[name].load_fit(freeze.fitted_file(root, name))
     methods["finetuned"] = finetune.FineTuned(root / decision["run"])
-    return Frozen(simple, decision, rule, methods)
+    return Frozen(simple, decision, rule, eye_check, methods)
 
 
 # The steps
@@ -177,17 +98,40 @@ class _PartlySaved:
         return self.model.predict(cam, masked=masked)
 
 
-def _cover(group: str, say) -> dict:
-    """Cover the group's photos. Returns its bad photos."""
+def _cover(group: str, out: Path, cameras: dict | None, say) -> dict:
+    """Cover the group's photos. Returns the photos that were bad before this run, and those found to be bad now.
+
+    A photo found now is saved in this run's own file before it goes in
+    data/bad_photos.json, so that a resumed run can tell its own additions.
+    """
+    found = unreadable(out)
+    bad = store.bad_photos()
+    store.record_bad(bad, [(cam_id, name, why) for cam_id, names in found.items() for name, why in names.items()
+                           if name not in bad.get(cam_id, {})])  # those of a run that died between the two files
+
+    def record(cam_id: str, name: str, problem: str) -> None:
+        found.setdefault(cam_id, {})[name] = problem
+        store.write_json(step_file(out, UNREADABLE), dict(rehearsal=group != "final", result=found))
+
+    def cover(cam_id: str, name: str) -> None:
+        if cameras is not None and not freeze.photo_is_frozen(cameras, cam_id, name):
+            problem = store.photo_problem(store.photo_path(cam_id, name, masked=False).read_bytes())
+            if not problem:
+                raise RuntimeError(f"the original photo {cam_id}/{name} is not the frozen one")
+            raise ValueError(problem)  # so that it is recorded as bad
+        captions.cover_photo(cam_id, name)
+
     wanted = store.download_list(group)
-    _, missing = captions.cover_cameras(wanted, say)
+    _, missing = captions.cover_cameras(wanted, say, cover, record)
     if missing:
         raise RuntimeError(f"{missing} photos to cover are not downloaded")
     bad = store.bad_photos()
-    return {cam_id: bad[cam_id] for cam_id in wanted if cam_id in bad}
+    before = {cam_id: {name: why for name, why in bad.get(cam_id, {}).items() if name not in found.get(cam_id, {})}
+              for cam_id in wanted}
+    return dict(before={cam_id: names for cam_id, names in before.items() if names}, during=found)
 
 
-def _predict(method: report.Method, cams: list[store.CameraRecord]) -> dict[str, list[float]]:
+def predict(method: report.Method, cams: list[store.CameraRecord]) -> dict[str, list[float]]:
     found = {}
     for cam in cams:
         pred = np.asarray(method.predict(cam) if cam.names else [], dtype=float)
@@ -213,16 +157,17 @@ def as_good_as_the_model(close_gains: dict[str, Gain]) -> list[str]:
     return [name for name in ("brightness", "water") if not close_gains[name].low > 0]
 
 
-def run(group: str, out: Path, frozen: Frozen, stamp: dict, say) -> dict:
+def run(group: str, out: Path, frozen: Frozen, say, stamp: dict, cameras: dict | None = None) -> dict:
     """Score the group's cameras with every method, and write RESULT.md and result.json in out.
 
     Goes on from the steps saved in out. stamp goes into result.json as it is.
+    cameras, FREEZE.json's, makes sure that only frozen photos are covered.
     Returns result.json's content.
     """
     rehearsal = group != "final"
 
     def step(name: str, make):
-        path = out / "steps" / f"{name}.json"
+        path = step_file(out, name)
         saved = store.read_json(path, None)
         if saved is None:
             say(f"{name}: working")
@@ -234,7 +179,8 @@ def run(group: str, out: Path, frozen: Frozen, stamp: dict, say) -> dict:
             raise ValueError(f"{path} belongs to a {'rehearsal' if saved['rehearsal'] else 'final test'}")
         return saved["result"]
 
-    step("cover", lambda: _cover(group, say))
+    covered = _cover(group, out, cameras, say)  # every time: it makes only the copies that aren't there
+    bad = step("cover", lambda: covered)
     cams = store.records(group)
     seen = dict(fingerprint=finetune.fingerprint(cams),
                 cameras=[dict(cam_id=cam.cam_id, huc4=cam.huc4, photos=len(cam.names)) for cam in cams])
@@ -242,7 +188,7 @@ def run(group: str, out: Path, frozen: Frozen, stamp: dict, say) -> dict:
         raise RuntimeError("the cameras, their photos or their levels have changed since this run was started")
 
     ships = frozen.decision["ships"]
-    predictions = {name: step(f"predictions-{name}", lambda: _predict(frozen.methods[name], cams)) for name in METHODS}
+    predictions = {name: step(f"predictions-{name}", lambda: predict(frozen.methods[name], cams)) for name in METHODS}
     scores = report.evaluate({name: _Saved(found) for name, found in predictions.items()}, cams)
     own = report.table(step("own_camera", lambda: report.evaluate_own_camera(
         cams, frozen.simple["settings"]).to_dict("records")))
@@ -260,7 +206,7 @@ def run(group: str, out: Path, frozen: Frozen, stamp: dict, say) -> dict:
         ending=final_report.ENDINGS[verdict],
         as_good_as_the_model=as_good_as_the_model(close),
         practice_gain_over_small=frozen.decision["gain_over_small"],
-        cameras=seen["cameras"], summary=summary,
+        cameras=seen["cameras"], bad_photos=bad, summary=summary,
         gains={column: {other: gain._asdict() for other, gain in found.items()} for column, found in gains.items()},
         finetuned_over_small={
             column: report.gain(scores, "finetuned", "small_layer", column)._asdict() for column in COLUMNS},
@@ -271,49 +217,9 @@ def run(group: str, out: Path, frozen: Frozen, stamp: dict, say) -> dict:
             practice={key: frozen.rule[key] for key in ("answered", "accuracy", "cameras")}),
         shortcuts=checks))
     sections = shortcuts.check_sections(report.table(checks["scores"]), pd.DataFrame(checks["tags"]),
-                                        final_report.SNOW_FLAG)
+                                        frozen.eye_check)
     text = final_report.page(details, sections)
     store.write_json(out / DETAILS, details)
     store.write_atomically(out / PAGE, lambda file: file.write(text.encode()))  # last: with it the run is finished
     say(text)
     return details
-
-
-# The rehearsal's comparison
-
-def _rows(rows: list[dict]) -> dict[tuple[str, str], tuple]:
-    return {(row["cam_id"], row["method"]): (row["all_pairs"], row["close_date"]) for row in rows}
-
-
-def _same(found: float | None, expected: float | None) -> bool:
-    if found is None or expected is None:
-        return found is expected
-    return abs(found - expected) <= TOLERANCE
-
-
-def differences(details: dict, frozen: Frozen) -> list[str]:
-    """Every number of a rehearsal that isn't the one the practice steps found."""
-    finetuned = store.read_json(store.ROOT / frozen.decision["run"] / finetune.SCORES_FILE, None)
-    if finetuned is None:
-        return [f"{frozen.decision['run']}/{finetune.SCORES_FILE} is missing"]
-    simple, own = frozen.simple, frozen.simple["own_camera"]
-    found = _rows(details["scores"] + details["own_camera"]["scores"])
-    expected = _rows(simple["cameras"] + own["cameras"] + finetuned["scores"])
-    different = [f"{cam_id}, {method}: only in {'the rehearsal' if (cam_id, method) in found else 'practice'}"
-                 for cam_id, method in sorted(found.keys() ^ expected.keys())]
-
-    def compare(what: str, now, before) -> None:
-        if not _same(now, before):
-            different.append(f"{what}: {now} now, {before} in practice")
-
-    for cam_id, method in sorted(found.keys() & expected.keys()):
-        for column, *pair in zip(COLUMNS, found[cam_id, method], expected[cam_id, method]):
-            compare(f"{cam_id}, {method}, {column}", *pair)
-    for column in COLUMNS:
-        now = details["summary"][column] | {"own_camera": details["own_camera"]["summary"][column]}
-        for method, entry in (simple["summary"][column] | {"own_camera": own["summary"][column]}).items():
-            for key, value in entry.items():
-                compare(f"{method}, {column}, {key}", now[method][key], value)
-    for key, value in details["cannot_tell"]["practice"].items():
-        compare(f"cannot tell, {key}", details["cannot_tell"][key], value)
-    return different

@@ -2,7 +2,7 @@
 
 Reads which model ships from results/practice/decision.json (step 6), scores the
 practice cameras painted over, with captions left in and without snowy photos,
-and writes results/practice/shortcuts.md, with the result of the check by eye from
+and writes results/practice/shortcuts.md and shortcuts.json, with the result of the check by eye from
 results/practice/snow_check.json if that is there. It never asks for the
 final-test cameras. Run it after step 6 and after the snow flag has been checked by eye
 (scripts/snow_sheet.py):
@@ -43,35 +43,10 @@ def saved(name: str, step: str) -> dict:
 
 
 def eye_check() -> dict | None:
-    """The check of the snow flag by eye from snow_check.json, or None if there is no file.
-
-    Stops with a message if the file can't be what was meant.
-    """
-    path = RESULTS / "snow_check.json"
-    if not path.exists():
-        return None
-
-    def stop(why: str):
-        sys.exit(f'{path}: {why}. It must hold {{"right": N, "shown": M, "threshold": T}}.')
-
     try:
-        check = store.read_json(path, None)
+        return shortcuts.read_eye_check(RESULTS / "snow_check.json")
     except ValueError as error:
-        stop(f"not valid JSON ({error})")
-    if not isinstance(check, dict):
-        stop("it must hold one object with three keys")
-    keys = {"right", "shown", "threshold"}
-    wrong = [f"{what} {', '.join(sorted(names))}"
-             for what, names in (("missing", keys - set(check)), ("unknown", set(check) - keys)) if names]
-    if wrong:
-        stop("; ".join(wrong))
-    right, shown, threshold = check["right"], check["shown"], check["threshold"]
-    if not (type(right) is int and type(shown) is int and 0 <= right <= shown and 0 < shown <= shortcuts.FULL_SHEET):
-        stop(f"right and shown must be whole numbers, with right at most shown and shown "
-             f"from 1 to {shortcuts.FULL_SHEET}")
-    if type(threshold) not in (int, float):
-        stop("threshold must be a number")
-    return check
+        sys.exit(str(error))
 
 
 def shipping_model(decision: dict, settings: dict, train: list) -> tuple[object, str]:
@@ -115,7 +90,10 @@ def main(argv: list[str] | None = None) -> None:
                                  checked_by_eye)
     path = RESULTS / "shortcuts.md"
     store.write_atomically(path, lambda file: file.write(text.encode()))
-    print(f"{text}\nWrote {path}")
+    # The same two tables for the final test's rehearsal to compare with.
+    store.write_json(path.with_suffix(".json"), store.without_nan(dict(
+        scores=scores.to_dict("records"), tags=tags.to_dict("records"))))
+    print(f"{text}\nWrote {path} and {path.with_suffix('.json').name}")
 
 
 if __name__ == "__main__":

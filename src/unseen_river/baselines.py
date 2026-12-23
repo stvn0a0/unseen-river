@@ -265,7 +265,7 @@ class WaterAmount:
 
     def _share(self, cam_id: str, name: str) -> float:
         model = self.segmenter.name.replace("/", "--")
-        path = (store.DATA / "cache" / "water_amount" / model / self.segmenter.revision
+        path = (store.derived() / "cache" / "water_amount" / model / self.segmenter.revision
                 / f"cover-{captions.COVER_VERSION}" / cam_id / f"{name}.json")
         share = store.read_json(path, None)
         if share is None:

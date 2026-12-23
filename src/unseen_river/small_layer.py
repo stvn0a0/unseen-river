@@ -111,7 +111,7 @@ def features(cam_id: str, names: list[str], backbone: str, size: int, device: st
         raise ValueError(f"no device {device!r}")
     model, revision = BACKBONES[backbone]
     photos = f"cover-{captions.COVER_VERSION}" if masked else "original"
-    path = (store.DATA / "cache" / "features" / model.replace("/", "--") / revision
+    path = (store.derived() / "cache" / "features" / model.replace("/", "--") / revision
             / f"features-{FEATURES_VERSION}" / photos / str(size) / PRECISIONS[device] / f"{cam_id}.npz")
     saved = {}
     if path.exists():

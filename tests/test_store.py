@@ -115,3 +115,21 @@ def test_a_file_is_on_the_disk_before_it_takes_the_name(tmp_path, monkeypatch):
     monkeypatch.setattr(os, "fsync", fsync)
     store.write_json(tmp_path / "a.json", 1)
     assert synced == [(b"1", False)]  # flushed, and not yet renamed
+
+
+def test_covered_photos_can_be_kept_elsewhere_for_a_while(data, tmp_path):
+    usual = store.photo_path("pr", "a.jpg", masked=True)
+    with store.derived_in(tmp_path / "fresh"):
+        assert store.derived() == tmp_path / "fresh"
+        assert store.photo_path("pr", "a.jpg", masked=True) == tmp_path / "fresh" / usual.relative_to(data)
+        assert store.photo_path("pr", "a.jpg", masked=False).is_relative_to(data / "photos" / "original")
+        made_up = store.photo_path(f"{store.MADE_UP}1", "a.jpg", masked=False)
+        assert made_up.is_relative_to(tmp_path / "fresh")
+    assert store.derived() == data and store.photo_path("pr", "a.jpg", masked=True) == usual
+    store.check_camera(f"{store.MADE_UP}1")
+
+
+def test_a_file_that_is_not_json_is_named(tmp_path):
+    (tmp_path / "a.json").write_text("{")
+    with pytest.raises(ValueError, match="a.json is not valid JSON"):
+        store.read_json(tmp_path / "a.json", None)
