@@ -18,6 +18,9 @@ THRESHOLD = 0.3
 BOX_THRESHOLD = 0.5
 MARGIN = 4
 GRAY = (128, 128, 128)
+# Cached results from covered photos are kept under this number. Raise it, and
+# delete data/photos/masked, whenever a setting above or how a box is widened changes.
+COVER_VERSION = 1
 
 # left, top, right, bottom, in pixels; right and bottom are just outside the box
 Box = tuple[int, int, int, int]

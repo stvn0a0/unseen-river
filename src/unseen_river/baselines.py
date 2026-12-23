@@ -13,11 +13,12 @@ counts the same in a fit, however many photos it has.
 import numpy as np
 from PIL import Image
 
-from unseen_river import store
+from unseen_river import captions, store
 
 # Photos' days of the year are turned into angles of a year this long.
 YEAR = 365.25
 WATER_MODEL = "microsoft/beit-large-finetuned-ade-640-640"
+WATER_REVISION = "a38fe98baf3d5a6f69fa1a07a62b698780e5dcb1"
 WATER_NAMES = ("water", "sea", "river", "lake")
 NEEDED_MEMORY = 12 * 1024**3
 
@@ -45,6 +46,14 @@ def season_features(times: np.ndarray, lon: float) -> np.ndarray:
     return np.stack([np.sin(angle), np.cos(angle), np.sin(2 * angle), np.cos(2 * angle)], axis=1)
 
 
+def check_card() -> None:
+    """Before this process first uses the graphics card: raise unless 12 GB of it are free."""
+    import torch
+
+    if not torch.cuda.memory_reserved() and torch.cuda.mem_get_info()[0] < NEEDED_MEMORY:
+        raise RuntimeError("less than 12 GB free on the graphics card: wait for the other job")
+
+
 def _ridge(X: np.ndarray, y: np.ndarray, weights: np.ndarray, penalty: float) -> np.ndarray:
     weighted = X * weights[:, None]
     return np.linalg.solve(weighted.T @ X + penalty * np.eye(X.shape[1]), weighted.T @ y)
@@ -62,14 +71,19 @@ class _Ranker:
     def _features(self, cam: store.CameraRecord, times: np.ndarray, names: list[str]) -> np.ndarray:
         raise NotImplementedError
 
+    def _relative(self, cam: store.CameraRecord, times: np.ndarray, names: list[str]) -> np.ndarray:
+        if not names:
+            raise ValueError(f"camera {cam.cam_id} has no photos")
+        rows = self._features(cam, times, names)
+        return rows - rows.mean(axis=0)
+
     def fit(self, train: list[store.CameraRecord]) -> None:
         features, targets = [], []
         for cam in train:
             times = np.concatenate([cam.times, np.array([s.time for s in cam.extra], dtype="datetime64[s]")])
             names = cam.names + [s.name for s in cam.extra]
             levels = np.concatenate([cam.levels, [s.level for s in cam.extra]])
-            rows = self._features(cam, times, names)
-            features.append(rows - rows.mean(axis=0))
+            features.append(self._relative(cam, times, names))
             targets.append(rank_target(levels))
         counts = np.array([len(t) for t in targets])
         # A photo's weight is 1 when all cameras have the same number of photos.
@@ -82,8 +96,8 @@ class _Ranker:
         self._coefficients = _ridge(self._X, self._y, self._weights, self.penalty)
 
     def predict(self, cam: store.CameraRecord) -> np.ndarray:
-        rows = self._features(cam, cam.times, cam.names)
-        return (rows - rows.mean(axis=0)) / self._divisor @ self._coefficients_for(cam)
+        rows = self._relative(cam, cam.times, cam.names)
+        return rows / self._divisor @ self._coefficients_for(cam)
 
     def _coefficients_for(self, cam: store.CameraRecord) -> np.ndarray:
         return self._coefficients
@@ -155,6 +169,7 @@ class BeitSegmenter:
     """
 
     name = WATER_MODEL
+    revision = WATER_REVISION
 
     def __init__(self, device: str = "cuda"):
         self.device = device
@@ -164,11 +179,13 @@ class BeitSegmenter:
         import torch
         from transformers import AutoImageProcessor, AutoModelForSemanticSegmentation
 
-        if self.device == "cuda" and torch.cuda.mem_get_info()[0] < NEEDED_MEMORY:
-            raise RuntimeError("less than 12 GB free on the graphics card: wait for the other job")
+        if self.device == "cuda":
+            check_card()
         dtype = torch.float16 if self.device == "cuda" else torch.float32
-        self._processor = AutoImageProcessor.from_pretrained(WATER_MODEL)
-        model = AutoModelForSemanticSegmentation.from_pretrained(WATER_MODEL, use_safetensors=True, dtype=dtype)
+        pinned = dict(revision=WATER_REVISION, token=False)
+        self._processor = AutoImageProcessor.from_pretrained(WATER_MODEL, **pinned)
+        model = AutoModelForSemanticSegmentation.from_pretrained(
+            WATER_MODEL, use_safetensors=True, dtype=dtype, **pinned)
         self._water = water_labels(model.config.id2label)
         self._model = model.to(self.device).eval()
 
@@ -189,8 +206,9 @@ class BeitSegmenter:
 class WaterAmount:
     """The share of the masked photo that is water. Nothing is fitted.
 
-    segmenter(image) gives the share, and segmenter.name says which model it is.
-    Shares are kept in data/cache, so each photo is looked at once per model.
+    segmenter(image) gives the share, and segmenter.name and segmenter.revision
+    say which model it is. Shares are kept in data/cache, so each photo is looked
+    at once per model.
     """
 
     def __init__(self, segmenter=None):
@@ -200,11 +218,13 @@ class WaterAmount:
         pass
 
     def predict(self, cam: store.CameraRecord) -> np.ndarray:
+        store.check_camera(cam.cam_id)  # before any cached share is read
         return np.array([self._share(cam.cam_id, name) for name in cam.names])
 
     def _share(self, cam_id: str, name: str) -> float:
         model = self.segmenter.name.replace("/", "--")
-        path = store.DATA / "cache" / "water_amount" / model / cam_id / f"{name}.json"
+        path = (store.DATA / "cache" / "water_amount" / model / self.segmenter.revision
+                / f"cover-{captions.COVER_VERSION}" / cam_id / f"{name}.json")
         share = store.read_json(path, None)
         if share is None:
             share = self.segmenter(store.open_photo(cam_id, name, masked=True))

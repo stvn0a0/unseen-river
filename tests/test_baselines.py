@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from unseen_river import baselines, store
+from unseen_river import baselines, captions, store
 from unseen_river.sampling import Sample
 from unseen_river.score import rank_agreement
 
@@ -126,6 +126,7 @@ class FakeSegmenter:
     """Says the water share of each photo in turn, and counts the photos it sees."""
 
     name = "test/fake"
+    revision = "one"
 
     def __init__(self, *shares):
         self.shares, self.seen = list(shares), 0
@@ -155,6 +156,31 @@ def test_water_shares_are_kept_for_each_model(photos, tmp_path):
     saved = [path for path in (tmp_path / "cache").rglob("*") if path.is_file()]
     assert len(saved) == 4
     assert all(path.suffix == ".json" for path in saved)
+
+
+def test_water_shares_are_kept_apart_by_revision_and_cover_version(photos, monkeypatch):
+    cam = photos("a", [10], [1.0])
+    segmenter = FakeSegmenter(0.1, 0.2, 0.3)
+
+    def ask():
+        return baselines.WaterAmount(segmenter).predict(cam).tolist()
+
+    assert ask() == [0.1]
+    segmenter.revision = "two"
+    assert ask() == [0.2]
+    monkeypatch.setattr(captions, "COVER_VERSION", captions.COVER_VERSION + 1)
+    assert ask() == [0.3]
+    assert ask() == [0.3]
+
+
+def test_cached_water_shares_of_final_test_photos_stay_locked(photos, monkeypatch):
+    cam = photos("fi", [10], [1.0], group="final")
+    method = baselines.WaterAmount(FakeSegmenter(0.5))
+    monkeypatch.setattr(store, "_final_unlocked", True)
+    method.predict(cam)
+    monkeypatch.setattr(store, "_final_unlocked", False)
+    with pytest.raises(store.FinalTestLocked):
+        method.predict(cam)
 
 
 @pytest.mark.parametrize("method", [baselines.Brightness(), baselines.WaterAmount(FakeSegmenter(0.5))])

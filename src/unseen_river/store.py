@@ -125,9 +125,14 @@ def group_of(cam_id: str) -> str:
     raise ValueError(f"camera {cam_id!r} is in no group")
 
 
+def check_camera(cam_id: str) -> None:
+    """Raise FinalTestLocked if nothing of this camera's photos may be read yet."""
+    check_unlocked(group_of(cam_id))
+
+
 def open_photo(cam_id: str, name: str, masked: bool = False) -> Image.Image:
     """A saved photo as an RGB image. Raises FinalTestLocked for a final-test camera."""
-    check_unlocked(group_of(cam_id))
+    check_camera(cam_id)
     with Image.open(photo_path(cam_id, name, masked)) as image:
         return image.convert("RGB")
 
