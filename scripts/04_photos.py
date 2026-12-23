@@ -8,10 +8,12 @@ each is whole and not blank. A photo that is broken, blank or not on the server
 goes in data/bad_photos.json and is left out from then on. Any other failure is
 tried again on the next run.
 
-A 401 or 403 may mean we are being blocked, not that one photo is missing. After
-GIVE_UP_AFTER of them in a row the run stops and records none of them; one that
-gets through, or a 404, starts the count again. Those still waiting when a run
-ends are recorded only if a photo already saved can be fetched again just then.
+A 401 or 403 may mean we are being blocked, not that one photo is missing, so
+these are held back. One that gets through, or a 404, shows we aren't: those held
+are recorded and the count starts again. At GIVE_UP_AFTER in a row, and when a run
+ends, they are recorded only if a photo already saved can be fetched again just
+then, which covers a camera whose photos are all refused. If it can't, none of
+them are recorded, and at GIVE_UP_AFTER the run stops.
 
 "cover" saves a copy of every training and practice photo with its writing
 painted over. Final-test photos are covered only by the final-test script.
@@ -69,7 +71,7 @@ def fetch(client, cam_id: str, name: str) -> str | None:
     try:
         data = client.download(photo_url(cam_id, name))
     except urllib.error.HTTPError as error:
-        if error.code in (403, 404):
+        if error.code in (401, 403, 404):
             return f"missing ({error.code})"
         raise
     try:
@@ -79,8 +81,9 @@ def fetch(client, cam_id: str, name: str) -> str | None:
     return None if saved else store.photo_problem(data)
 
 
-def record(bad: dict, photos: list[tuple[str, str]], reason: str) -> None:
-    for cam_id, name in photos:
+def record(bad: dict, photos: list[tuple[str, str, str]]) -> None:
+    """Add (camera, name, reason) entries to data/bad_photos.json."""
+    for cam_id, name, reason in photos:
         bad.setdefault(cam_id, {})[name] = reason
     if photos:
         store.write_json(store.DATA / "bad_photos.json", bad)
@@ -122,7 +125,7 @@ def download(client, stop: threading.Event | None = None) -> int:
     print(f"{len(pending)} photos to download.", flush=True)
 
     failed = in_a_row = refusals = 0
-    held = []  # refused with a 403: bad only if the run turns out not to be blocked
+    held = []  # refused with a 401 or 403: bad only if we turn out not to be blocked
     pool = ThreadPoolExecutor(WORKERS)
     try:
         for number, ((cam_id, name), future) in enumerate(in_batches(pool, client, pending), 1):
@@ -134,23 +137,24 @@ def download(client, stop: threading.Event | None = None) -> int:
                 break
             except (*NETWORK_ERRORS, BadReply) as error:
                 failed += 1
-                if isinstance(error, urllib.error.HTTPError) and error.code == 401:
-                    refusals += 1
-                    in_a_row = 0
-                else:
-                    in_a_row += 1
+                in_a_row += 1
                 print(f"failed, left for the next run: {name}: {error!r}", flush=True)
             else:
                 in_a_row = 0
-                if reason == "missing (403)":
-                    held.append((cam_id, name))
+                if reason in ("missing (401)", "missing (403)"):
+                    held.append((cam_id, name, reason))
                     refusals += 1
                 else:
                     if reason in (None, "missing (404)"):
-                        record(bad, held, "missing (403)")
+                        record(bad, held)
                         held, refusals = [], 0
                     if reason:
-                        record(bad, [(cam_id, name)], reason)
+                        record(bad, [(cam_id, name, reason)])
+            if refusals == GIVE_UP_AFTER and still_works(client, wanted):
+                print(f"{refusals} refusals in a row, but a saved photo can still be fetched: "
+                      "recorded as bad.", flush=True)
+                record(bad, held)
+                held, refusals = [], 0
             if GIVE_UP_AFTER in (in_a_row, refusals):
                 what = "refusals (401 or 403)" if refusals == GIVE_UP_AFTER else "failures"
                 print(f"Stopping after {GIVE_UP_AFTER} {what} in a row.", flush=True)
@@ -162,7 +166,7 @@ def download(client, stop: threading.Event | None = None) -> int:
                 print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {number}/{len(pending)}", flush=True)
         else:
             if held and still_works(client, wanted):
-                record(bad, held, "missing (403)")
+                record(bad, held)
             elif held:
                 print(f"{len(held)} refused photos not recorded as bad: no saved photo could be "
                       "fetched again, so we may be blocked.")
@@ -207,7 +211,7 @@ def cover() -> int:
                     problem = store.photo_problem(original.read_bytes())
                     if not problem:  # the original is fine, so something else is wrong
                         raise
-                    record(bad, [(cam_id, name)], problem)
+                    record(bad, [(cam_id, name, problem)])
                     print(f"unreadable, recorded as bad: {name}", flush=True)
                     continue
                 covered += 1

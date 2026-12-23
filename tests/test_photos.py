@@ -221,6 +221,7 @@ def test_a_run_stops_after_many_failures_in_a_row(data, monkeypatch, capsys):
 
 def test_refusals_in_a_row_stop_the_run_and_are_not_recorded(data, monkeypatch, capsys):
     monkeypatch.setattr(photos, "GIVE_UP_AFTER", 3)
+    monkeypatch.setattr(photos, "BATCH", 5)  # or all 62 can be fetched before it stops
     every = {name(cam, day): 403 for cam in ("tr", "pr", "fi") for day in range(1, 23)}
     client = FakeClient(every)
     assert photos.download(client) == 3
@@ -229,16 +230,42 @@ def test_refusals_in_a_row_stop_the_run_and_are_not_recorded(data, monkeypatch, 
     assert "Stopping after 3 refusals (401 or 403) in a row" in capsys.readouterr().out
 
 
+class NothingTwice(FakeClient):
+    """Refuses a photo asked for a second time, as if we had just been blocked."""
+
+    def download(self, url):
+        again = url in self.asked
+        data = super().download(url)
+        if again:
+            raise urllib.error.HTTPError(url, 403, "no", {}, None)
+        return data
+
+
 def test_a_photo_that_gets_through_or_is_missing_starts_the_refusals_again(data, monkeypatch):
     monkeypatch.setattr(photos, "GIVE_UP_AFTER", 3)
     monkeypatch.setattr(photos, "as_completed", list)  # results in the order asked
     refused = {name("tr", day): 403 for day in (1, 2, 4, 5, 7, 10)}
-    client = FakeClient(refused | {
+    client = NothingTwice(refused | {
         name("tr", 6): 404, name("tr", 8): OSError("network down"), name("tr", 9): 401})
     # tr 7, 9 and 10 are three refusals: a network failure in between changes nothing.
     assert photos.download(client) == 4
     assert bad_photos(data) == {"tr": {
         **{name("tr", day): "missing (403)" for day in (1, 2, 4, 5)}, name("tr", 6): "missing (404)"}}
+
+
+def test_a_camera_refusing_all_its_photos_does_not_stop_the_run(data, monkeypatch, capsys):
+    monkeypatch.setattr(photos, "GIVE_UP_AFTER", 3)
+    monkeypatch.setattr(photos, "as_completed", list)
+    client = FakeClient({name("pr", day): 403 for day in range(1, 21)})
+    assert photos.download(client) == 0
+    assert bad_photos(data) == {"pr": {name("pr", day): "missing (403)" for day in range(1, 21)}}
+    assert name("fi", 20) in client.names()
+    assert "Stopping" not in capsys.readouterr().out
+
+
+def test_a_401_is_held_and_recorded_like_a_403(data):
+    assert photos.download(FakeClient({name("fi", 20): 401})) == 0
+    assert bad_photos(data) == {"fi": {name("fi", 20): "missing (401)"}}
 
 
 def test_a_few_refusals_at_the_end_of_a_run_are_recorded(data):
@@ -346,20 +373,9 @@ def test_a_full_disk_stops_the_run_as_a_disk_error(data, monkeypatch, capsys):
     assert "left for the next run" not in out
 
 
-class BlockedLater(FakeClient):
-    """Refuses a photo asked for a second time, as if we had just been blocked."""
-
-    def download(self, url):
-        again = url in self.asked
-        data = super().download(url)
-        if again:
-            raise urllib.error.HTTPError(url, 403, "no", {}, None)
-        return data
-
-
 def test_refusals_left_at_the_end_need_a_saved_photo_to_still_work(data, monkeypatch, capsys):
     monkeypatch.setattr(photos, "as_completed", list)
-    client = BlockedLater({name("fi", 20): 403})
+    client = NothingTwice({name("fi", 20): 403})
     assert photos.download(client) == 1
     assert bad_photos(data) == {}
     assert "1 refused photos not recorded as bad" in capsys.readouterr().out
