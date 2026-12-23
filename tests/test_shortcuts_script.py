@@ -160,3 +160,23 @@ def test_the_eye_check_of_the_snow_flag_is_reported(ready):
     store.write_json(root / "results" / "snow_check.json", dict(right=93, shown=100, threshold=0.0))
     step.main([])
     assert "Snow flag checked by eye: 93 of 100 right, which passes." in written(root)
+
+
+@pytest.mark.parametrize("content, message", [
+    ('{"right": 93, "shown": 100, "treshold": 0.0}', "missing threshold.*unknown treshold"),
+    ('{"right": 93, "threshold": 0.0}', "missing shown"),
+    ('{"right": 93, "shown": 100, "threshold": 0.0', "not valid JSON"),
+    ('[93, 100, 0.0]', "must hold"),
+    ('{"right": "93", "shown": 100, "threshold": 0.0}', "whole numbers"),
+    ('{"right": 101, "shown": 100, "threshold": 0.0}', "whole numbers"),
+    ('{"right": 93, "shown": 930, "threshold": 0.0}', "whole numbers"),
+    ('{"right": 0, "shown": 0, "threshold": 0.0}', "whole numbers"),
+    ('{"right": 93, "shown": 100, "threshold": null}', "threshold must be a number"),
+])
+def test_a_bad_snow_check_stops_the_run_before_any_scoring(ready, content, message):
+    root, used = ready
+    decide(root, "small_layer")
+    (root / "results" / "snow_check.json").write_text(content)
+    with pytest.raises(SystemExit, match=f"snow_check.json.*{message}"):
+        step.main([])
+    assert used == [] and not (root / "results" / "shortcuts.md").exists()

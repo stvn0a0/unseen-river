@@ -42,6 +42,38 @@ def saved(name: str, step: str) -> dict:
     return found
 
 
+def eye_check() -> dict | None:
+    """The check of the snow flag by eye from snow_check.json, or None if there is no file.
+
+    Stops with a message if the file can't be what was meant.
+    """
+    path = RESULTS / "snow_check.json"
+    if not path.exists():
+        return None
+
+    def stop(why: str):
+        sys.exit(f'{path}: {why}. It must hold {{"right": N, "shown": M, "threshold": T}}.')
+
+    try:
+        check = store.read_json(path, None)
+    except ValueError as error:
+        stop(f"not valid JSON ({error})")
+    if not isinstance(check, dict):
+        stop("it must hold one object with three keys")
+    keys = {"right", "shown", "threshold"}
+    wrong = [f"{what} {', '.join(sorted(names))}"
+             for what, names in (("missing", keys - set(check)), ("unknown", set(check) - keys)) if names]
+    if wrong:
+        stop("; ".join(wrong))
+    right, shown, threshold = check["right"], check["shown"], check["threshold"]
+    if not (type(right) is int and type(shown) is int and 0 <= right <= shown and 0 < shown <= shortcuts.FULL_SHEET):
+        stop(f"right and shown must be whole numbers, with right at most shown and shown "
+             f"from 1 to {shortcuts.FULL_SHEET}")
+    if type(threshold) not in (int, float):
+        stop("threshold must be a number")
+    return check
+
+
 def shipping_model(decision: dict, settings: dict, train: list) -> tuple[object, str]:
     """The model that would ship, ready to score, and what to call it."""
     if decision["ships"] == "finetuned":
@@ -54,6 +86,7 @@ def shipping_model(decision: dict, settings: dict, train: list) -> tuple[object,
 
 def main(argv: list[str] | None = None) -> None:
     argparse.ArgumentParser(description="Check the shipping model for shortcuts.").parse_args(argv)
+    checked_by_eye = eye_check()  # first, so that a typo doesn't cost a scoring run
     decision = saved("decision.json", "06_tune.py")
     settings = saved("simple.json", "05_practice.py")["settings"]
     train, practice = simple_step.load()
@@ -70,7 +103,7 @@ def main(argv: list[str] | None = None) -> None:
     scores, tags = shortcuts.check_cameras(model, practice)
     text = shortcuts.report_text(scores, tags, f"{called}, the model that would ship, "
                                  f"on {len(practice)} practice cameras.",
-                                 store.read_json(RESULTS / "snow_check.json", None))
+                                 checked_by_eye)
     path = RESULTS / "shortcuts.md"
     store.write_atomically(path, lambda file: file.write(text.encode()))
     print(f"{text}\nWrote {path}")

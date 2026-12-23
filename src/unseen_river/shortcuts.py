@@ -58,6 +58,7 @@ REGIONS = {
 LEVEL_GROUPS = {"1 to 2 ft": 2.0, "over 2 to 5 ft": 5.0, "over 5 ft": float("inf")}
 FEW_CAMERAS = 5  # a group with fewer says little
 PASS_SHARE = 0.9  # of the photos checked by eye, for the snow flag to pass
+FULL_SHEET = 100  # photos in the check by eye; with fewer it is a weak check
 
 # The names of check_cameras' three ways of scoring.
 PAINTED, LEFT_IN, NO_SNOW = "painted over", "captions left in", "without snowy"
@@ -312,6 +313,9 @@ def _eye_check_line(check: dict | None) -> str:
         result = "not checked yet."
     elif check["threshold"] != SNOW_THRESHOLD:
         result = f"not checked yet (the last check was at threshold {check['threshold']:g})."
+    elif check["shown"] < FULL_SHEET:
+        result = (f"{check['right']} of {check['shown']} right. Only {check['shown']} photos were shown, "
+                  f"not {FULL_SHEET}, so this is a weak check.")
     else:
         needed = math.ceil(PASS_SHARE * check["shown"])
         passed = "passes" if check["right"] >= needed else f"fails (it takes {needed})"
@@ -369,7 +373,7 @@ barely differ.
 
 A view counts as moved if monthly median photos are shifted by more than {SHIFT_THRESHOLD:.0%} of the width for at
 least {MIN_MOVED_MONTHS} months. "{UNKNOWN}" means too few months, or months too unlike to be matched, so a move
-could be hiding there. Level change is the range of a camera's sampled gauge levels, and an exact 2 or 5 ft
+could be hiding there. "{NOT_MOVED}" can also hide a move when some months couldn't be compared. Level change is the range of a camera's sampled gauge levels, and an exact 2 or 5 ft
 counts in the lower group. Regions are the US Census regions of the camera's state.
 
 ## Each camera

@@ -376,6 +376,13 @@ def test_a_camera_with_no_score_says_so_in_its_line(project, monkeypatch):
     (dict(right=93, shown=100, threshold=0.0), "93 of 100 right, which passes."),
     (dict(right=89, shown=100, threshold=0.0), "89 of 100 right, which fails (it takes 90)."),
     (dict(right=93, shown=100, threshold=0.02), "not checked yet (the last check was at threshold 0.02)."),
+    (dict(right=40, shown=40, threshold=0.0),
+     "40 of 40 right. Only 40 photos were shown, not 100, so this is a weak check."),
 ])
 def test_the_report_says_how_the_check_by_eye_went(checked, check, line):
     assert f"Snow flag checked by eye: {line}" in shortcuts.report_text(*checked, "x", check)
+
+
+def test_the_footer_says_that_not_moved_can_hide_a_move(checked):
+    text = shortcuts.report_text(*checked, "x")
+    assert '"not moved" can also hide a move when some months couldn\'t be compared' in " ".join(text.split())
