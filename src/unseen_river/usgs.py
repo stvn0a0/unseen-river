@@ -27,6 +27,7 @@ NEARBY_DEGREES = 0.15
 # The service writes a missing reading as -999999. No real gauge height is this low.
 MISSING_BELOW = -900.0
 CREATED_BEFORE = "2025-12-15"
+PHOTO_SINCE = "2026-12-01"
 ORDER_SEED = 2026
 ATTEMPTS = 3
 NETWORK_ERRORS = (OSError, http.client.HTTPException, EOFError)
@@ -70,13 +71,14 @@ def pick_series(series: list[dict], start: datetime, still_active: datetime) -> 
 def select_candidates(cameras: list[dict], pilot: dict[str, str]) -> list[dict]:
     """One camera per gauge site, in a fixed random order.
 
-    Only visible cameras created before CREATED_BEFORE count. A site gets its
-    pilot camera (`pilot` maps site to camera id) if that one counts, and
-    otherwise its oldest. The random order keeps an interrupted run a fair sample.
+    Only visible cameras created before CREATED_BEFORE, with a photo on or after
+    PHOTO_SINCE, count. A site gets its pilot camera (`pilot` maps site to camera
+    id) if that one counts, and otherwise its oldest that does. The random order keeps an interrupted run a fair sample.
     """
     by_site: dict[str, list[dict]] = {}
     for cam in cameras:
-        if cam.get("nwisId") and not cam.get("hideCam") and cam["createdDate"] < CREATED_BEFORE:
+        if (cam.get("nwisId") and not cam.get("hideCam") and cam["createdDate"] < CREATED_BEFORE
+                and (cam.get("newestImageDT") or "") >= PHOTO_SINCE):
             by_site.setdefault(cam["nwisId"], []).append(cam)
     chosen = [
         min(by_site[site], key=lambda c: (c["camId"] != pilot.get(site), c["createdDate"], c["camId"]))

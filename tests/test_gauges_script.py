@@ -24,7 +24,7 @@ class FakeClient:
     def cameras(self):
         self.calls.append("cameras")
         return [
-            dict(camId=f"cam{s}", nwisId=s, createdDate="2024-01-01", hideCam=False,
+            dict(camId=f"cam{s}", nwisId=s, createdDate="2024-01-01", hideCam=False, newestImageDT="2026-12-20",
                  lat="40.0", lng="-75.0", stateAbrv="PA")
             for s in "123"
         ]

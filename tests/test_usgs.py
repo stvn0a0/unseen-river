@@ -133,25 +133,43 @@ def test_a_full_photo_list_is_asked_again_in_halves():
     assert parse_qs(urlsplit(get.urls[2]).query)["after"] == ["2026-01-02T00:00:00Z"]
 
 
-def camera(cam_id, site, created="2024-01-01T00:00:00.000Z", hidden=False):
-    return dict(camId=cam_id, nwisId=site, createdDate=created, hideCam=hidden)
+def camera(cam_id, site, created="2024-01-01T00:00:00.000Z", hidden=False,
+           newest="2026-12-20T12:00:00.000Z"):
+    return dict(camId=cam_id, nwisId=site, createdDate=created, hideCam=hidden, newestImageDT=newest)
 
 
-def test_one_visible_old_enough_camera_per_site():
+def test_one_visible_old_enough_live_camera_per_site():
     cameras = [
         camera("hidden", "1", "2020-01-01", hidden=True),
         camera("newer", "1", "2024-05-01"),
         camera("older", "1", "2023-05-01"),
         camera("late", "2", "2025-12-15T00:00:00.000Z"),
         camera("no-site", None),
+        camera("dead", "3", newest="2026-11-30T23:59:59.000Z"),
+        camera("no-photos", "4", newest=None),
+        camera("just-live", "5", newest="2026-12-01T00:00:00.000Z"),
     ]
-    assert [c["camId"] for c in select_candidates(cameras, {})] == ["older"]
+    assert sorted(c["camId"] for c in select_candidates(cameras, {})) == ["just-live", "older"]
 
 
 def test_pilot_camera_wins_and_falls_back_to_oldest():
     cameras = [camera("older", "1", "2023-01-01"), camera("pilot", "1", "2024-01-01"), camera("other", "2")]
     chosen = select_candidates(cameras, {"1": "pilot", "2": "gone"})
     assert sorted(c["camId"] for c in chosen) == ["other", "pilot"]
+
+
+def test_a_dead_camera_never_hides_a_live_one_at_the_same_gauge():
+    cameras = [camera("dead", "1", "2022-01-01", newest="2025-03-01"), camera("live", "1", "2024-01-01")]
+    assert [c["camId"] for c in select_candidates(cameras, {})] == ["live"]
+
+
+def test_a_dead_pilot_camera_gives_way_to_the_oldest_live_one():
+    cameras = [
+        camera("dead-pilot", "1", "2022-01-01", newest="2026-10-01"),
+        camera("newer", "1", "2024-05-01"),
+        camera("older", "1", "2023-05-01"),
+    ]
+    assert [c["camId"] for c in select_candidates(cameras, {"1": "dead-pilot"})] == ["older"]
 
 
 def test_order_is_fixed_and_does_not_depend_on_the_catalog_order():
