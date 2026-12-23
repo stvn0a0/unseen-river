@@ -3,10 +3,12 @@
 import importlib.util
 import json
 import sys
+import urllib.error
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 SPEC = importlib.util.spec_from_file_location("photos", Path(__file__).parents[1] / "scripts" / "02_choose_photos.py")
 photos = importlib.util.module_from_spec(SPEC)
@@ -146,3 +148,41 @@ def test_a_success_starts_the_count_of_failures_again(tmp_path, monkeypatch):
     client = FakeClient(broken=cams[:4] + cams[5:9])
     assert photos.run(client, tmp_path, {}) == 8
     assert client.asked == cams
+
+
+class Refusing(FakeClient):
+    """Answers the cameras in `codes` with that HTTP status."""
+
+    def __init__(self, codes):
+        super().__init__()
+        self.codes = codes
+
+    def photo_names(self, cam_id, start, end):
+        names = super().photo_names(cam_id, start, end)
+        if cam_id in self.codes:
+            raise urllib.error.HTTPError("u", self.codes[cam_id], "no", {}, None)
+        return names
+
+
+def test_a_camera_refused_for_good_is_recorded_and_does_not_count_to_five(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "DAYS", dict(DAYS))
+    cams = set_up_many(tmp_path, 9)
+    client = Refusing({cam: 404 for cam in cams[:7]})
+    assert photos.run(client, tmp_path, {}) == 7
+    assert client.asked == cams
+    failed = read(tmp_path / "photo_failed.json")
+    assert sorted(failed) == cams[:7] and "404" in failed["cam00"]
+
+    again = Refusing({cam: 404 for cam in cams[1:7]})  # cam00 answers this time
+    photos.run(again, tmp_path, {})
+    assert again.asked == cams[:7]
+    assert sorted(read(tmp_path / "photo_failed.json")) == cams[1:7]
+
+
+@pytest.mark.parametrize("code", [408, 429, 503])
+def test_passing_trouble_is_not_recorded(tmp_path, monkeypatch, code):
+    monkeypatch.setattr(sys.modules[__name__], "DAYS", dict(DAYS))
+    cams = set_up_many(tmp_path, 7)
+    client = Refusing({cam: code for cam in cams})
+    assert photos.run(client, tmp_path, {}) == 5
+    assert not (tmp_path / "photo_failed.json").exists()

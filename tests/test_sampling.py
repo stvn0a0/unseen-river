@@ -138,3 +138,9 @@ def test_midday_ignores_a_name_in_another_format(name):
 
 def test_taken_at_reads_the_time_in_the_name():
     assert taken_at(photo(NOON)) == NOON
+
+
+def test_a_camera_id_may_hold_the_separator():
+    name = photo(NOON, "NY___east___bank")
+    assert taken_at(name) == NOON
+    assert taken_at(f"{NOON:%Y-%m-%dT%H-%M-%S}Z.jpg") is None

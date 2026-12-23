@@ -53,8 +53,9 @@ def test_writes_the_four_groups_and_each_camera(tmp_path, capsys):
     data, rules = set_up(tmp_path)
     splitting.run(FakeClient(), data, rules)
     split = json.loads((rules / "split.json").read_bytes())
-    assert set(split) == {"train", "practice", "final", "dropped", "left_out", "cameras"}
-    assert split["left_out"] == []
+    assert set(split) == {"train", "practice", "final", "dropped", "left_out", "cameras",
+                          "looked_up_basins", "refused_sites"}
+    assert split["left_out"] == [] and split["looked_up_basins"] == {} and split["refused_sites"] == {}
     assert [len(split[g]) for g in ("train", "practice", "final", "dropped")] == [232, 68, 100, 0]
     assert split["cameras"]["cam005"] == dict(site="site005", huc4="0001", state="NY", level_change=1.0)
     assert len(split["cameras"]) == 400
@@ -115,7 +116,7 @@ def test_an_unusable_camera_is_left_out_but_still_marks_a_pilot_basin(tmp_path):
     FakeClient({"elsewhere": "00990101"}),
     FakeClient(neighbor=("00000001", "00990101")),
 ])
-def test_a_pilot_site_with_no_record_is_looked_up(tmp_path, client):
+def test_a_pilot_site_with_no_record_is_looked_up(tmp_path, capsys, client):
     """A pilot site step 1 skipped still keeps its basin out of the final test."""
     data, rules = set_up(tmp_path)
     catalog = json.loads((data / "cameras.json").read_bytes())
@@ -127,6 +128,8 @@ def test_a_pilot_site_with_no_record_is_looked_up(tmp_path, client):
     splitting.run(client, data, rules)
     split = json.loads((rules / "split.json").read_bytes())
     assert client.asked == ["elsewhere"]
+    assert split["looked_up_basins"] == {"elsewhere": "0099"}
+    assert "looked up the basin of pilot site elsewhere: 0099" in capsys.readouterr().out.splitlines()
     assert not [c for c in split["final"] if split["cameras"][c]["huc4"] == "0099"]
     assert len(split["final"]) == 96
 
@@ -159,10 +162,14 @@ def test_stops_while_gauges_are_still_to_be_collected(tmp_path, capsys):
     store.write_json(data / "failed.json", {"site399": dict(cam_id="cam399", reason="404")})
     splitting.run(FakeClient(), data, rules)
     assert "1 sites the service refused to answer for are left out" in capsys.readouterr().out
+    assert json.loads((rules / "split.json").read_bytes())["refused_sites"] == {"site399": "404"}
 
 
-def no_photo_list(data, *numbers):
+def no_photo_list(data, *numbers, refused=True):
     """Cameras with gauge readings whose photo list step 2 never got."""
+    if refused:
+        failed = store.read_json(data / "photo_failed.json", {})
+        store.write_json(data / "photo_failed.json", failed | {f"cam{n:03}": "404" for n in numbers})
     for n in numbers:
         (data / "samples" / f"cam{n:03}.json").unlink()
         (data / "gauges").mkdir(exist_ok=True)
@@ -200,6 +207,15 @@ def test_leaving_one_camera_out_does_not_excuse_another(tmp_path):
     assert not (rules / "split.json").exists()
 
 
+def test_a_camera_without_a_recorded_refusal_cannot_be_left_out(tmp_path):
+    data, rules = set_up(tmp_path)
+    no_photo_list(data, 7, refused=False)
+    with pytest.raises(SystemExit) as stop:
+        splitting.run(FakeClient(), data, rules, leave_out=["cam007"])
+    assert "cam007" in str(stop.value.code) and "photo_failed.json" in str(stop.value.code)
+    assert not (rules / "split.json").exists()
+
+
 @pytest.mark.parametrize("cam_id, why", [
     ("cam999", "no gauge data"),        # not a camera step 1 saved
     ("cam001", "no gauge data"),        # a record, but its readings file is gone
@@ -225,3 +241,21 @@ def test_the_command_line_takes_leave_out_more_than_once(monkeypatch):
         monkeypatch.setattr("sys.argv", argv)
         splitting.main()
     assert asked == [[], ["a", "b"]]
+
+
+def test_a_group_too_small_removes_an_older_split(tmp_path, capsys):
+    data, rules = set_up(tmp_path, 400, 81)
+    (rules / "split.json").write_bytes(b"older split")
+    with pytest.raises(SystemExit):
+        splitting.run(FakeClient(), data, rules)
+    assert not (rules / "split.json").exists()
+    assert "Deleted the older" in capsys.readouterr().out
+
+
+def test_a_locked_split_survives_data_that_would_be_too_small(tmp_path):
+    data, rules = set_up(tmp_path, 400, 81)
+    (rules / "split.json").write_bytes(b"locked split")
+    (rules / "LOCK.txt").write_bytes(b"")
+    with pytest.raises(SystemExit):
+        splitting.run(FakeClient(), data, rules)
+    assert (rules / "split.json").read_bytes() == b"locked split"

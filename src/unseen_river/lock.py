@@ -37,7 +37,10 @@ def check(root: Path) -> None:
     lock = root / LOCK_FILE
     if not lock.exists():
         raise LockBroken(f"{LOCK_FILE} is missing")
-    locked = dict(line.split("  ", 1)[::-1] for line in lock.read_text(encoding="utf-8").splitlines())
+    try:
+        locked = dict(line.split("  ", 1)[::-1] for line in lock.read_text(encoding="utf-8").splitlines())
+    except ValueError as error:
+        raise LockBroken(f"{LOCK_FILE} has a line that can't be read") from error
     if set(locked) != set(LOCKED):
         raise LockBroken(f"{LOCK_FILE} does not list exactly: {', '.join(LOCKED)}")
     for name in LOCKED:

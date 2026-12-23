@@ -4,11 +4,14 @@ Takes every site whose readings step 1 has saved and writes
 data/samples/<cam_id>.json (samples, and extremes for use in training only), or
 lists the camera in data/unusable.json with the reason. Cameras already done are
 left alone, so run it again as more readings arrive. A camera whose photo list
-couldn't be fetched is tried again on the next run.
+couldn't be fetched is tried again on the next run. If the service refused it
+for good (a 4xx other than 408 or 429), it is also noted in
+data/photo_failed.json, and doesn't count toward the failures that stop a run.
 """
 
 import argparse
 import sys
+import urllib.error
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -38,6 +41,11 @@ def as_json(samples: list) -> list[dict]:
     return [dict(time=s.time.isoformat(), name=s.name, level=s.level) for s in samples]
 
 
+def refused_for_good(error: Exception) -> bool:
+    """True for a 4xx that says something about this camera, not about the service."""
+    return isinstance(error, urllib.error.HTTPError) and 400 <= error.code < 500 and error.code not in (408, 429)
+
+
 def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> int:
     """Handle the sites that are ready and not yet done. Returns how many failed."""
     cameras = read_json(data / "cameras.json", None)
@@ -46,6 +54,7 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
     records = read_json(data / "sites.json", [])
     skipped = read_json(data / "skipped.json", {})
     unusable = read_json(data / "unusable.json", {})
+    refused = read_json(data / "photo_failed.json", {})
 
     ready = {r["site"]: r for r in records if (data / "gauges" / f"{r['site']}.npz").exists()}
     pending = sorted(
@@ -61,10 +70,16 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
         except (*NETWORK_ERRORS, BadReply) as error:
             # Not a fact about the camera, so it is tried again on the next run.
             failed += 1
-            in_a_row += 1
+            if refused_for_good(error):
+                refused[cam_id] = str(error)
+                write_json(data / "photo_failed.json", refused)
+            else:
+                in_a_row += 1
             outcome = f"failed, left for the next run: {error!r}"
         else:
             in_a_row = 0
+            if refused.pop(cam_id, None):
+                write_json(data / "photo_failed.json", refused)
             reason = usable(samples)
             if reason:
                 unusable[cam_id] = reason

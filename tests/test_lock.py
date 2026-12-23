@@ -71,3 +71,12 @@ def test_every_file_must_exist_to_lock(root):
     with pytest.raises(FileNotFoundError):
         lock.write(root)
     assert not (root / "rules" / "LOCK.txt").exists()
+
+
+@pytest.mark.parametrize("garbled", [b"no-two-spaces", b"", b"\xff\xfe"])
+def test_a_garbled_line_breaks_the_lock(root, garbled):
+    lock.write(root)
+    path = root / "rules" / "LOCK.txt"
+    path.write_bytes(path.read_bytes() + garbled + b"\n")
+    with pytest.raises(lock.LockBroken, match="LOCK.txt"):
+        lock.check(root)

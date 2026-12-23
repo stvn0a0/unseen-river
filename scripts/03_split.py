@@ -4,8 +4,10 @@ Writes rules/split.json. Run it once steps 1 and 2 have finished, and before the
 rules are locked. It asks the gauge service only for the basin of a pilot site
 that step 1 saved no record for.
 
-A camera whose photo list step 2 can't get, however often it is run, can be
-named with --leave-out. It goes in no group and is listed in split.json.
+A camera whose photo list the service refuses for good (step 2 notes it in
+data/photo_failed.json) can be named with --leave-out. It goes in no group.
+split.json also lists the cameras left out, the sites the service refused in
+step 1, and the basins looked up here.
 """
 
 import argparse
@@ -21,7 +23,8 @@ FINAL_MIN, TRAIN_MIN = 80, 180
 
 
 def check_left_out(data: Path, records: list[dict], leave_out: list[str]) -> None:
-    """Stop unless each camera has gauge data and is still waiting for its photos."""
+    """Stop unless each camera has gauge data and its photo list was refused."""
+    refused = read_json(data / "photo_failed.json", {})
     unusable = read_json(data / "unusable.json", {})
     by_cam = {r["cam_id"]: r for r in records}
     for cam_id in leave_out:
@@ -32,17 +35,24 @@ def check_left_out(data: Path, records: list[dict], leave_out: list[str]) -> Non
             problem = "is already listed as unusable"
         elif (data / "samples" / f"{cam_id}.json").exists():
             problem = "already has its photos chosen"
+        elif cam_id not in refused:
+            problem = "is not listed in data/photo_failed.json"
         else:
             continue
         sys.exit(f"Can't leave out {cam_id}: it {problem}.")
 
 
 def check_finished(data: Path, cameras: list[dict], records: list[dict], pilot: dict[str, str],
-                   leave_out: list[str]) -> None:
-    """Stop unless every candidate not left out has been through steps 1 and 2."""
+                   leave_out: list[str]) -> dict[str, str]:
+    """Stop unless every candidate not left out has been through steps 1 and 2.
+
+    Returns the sites left out because the service refused to answer for them,
+    with its reasons.
+    """
     handled = {r["site"] for r in records} | set(read_json(data / "skipped.json", {}))
-    refused = set(read_json(data / "failed.json", {})) - handled
-    waiting = [c for c in select_candidates(cameras, pilot) if c["nwisId"] not in handled | refused]
+    refused = {site: entry["reason"] for site, entry in read_json(data / "failed.json", {}).items()
+               if site not in handled}
+    waiting = [c for c in select_candidates(cameras, pilot) if c["nwisId"] not in handled | set(refused)]
     if waiting:
         sys.exit(f"{len(waiting)} sites have no gauge data yet: run scripts/01_gauges.py again.")
     unusable = read_json(data / "unusable.json", {})
@@ -53,6 +63,7 @@ def check_finished(data: Path, cameras: list[dict], records: list[dict], pilot: 
         sys.exit(f"{len(pending)} cameras have no photos chosen yet: run scripts/02_choose_photos.py again.")
     if refused:
         print(f"{len(refused)} sites the service refused to answer for are left out")
+    return refused
 
 
 def camera(data: Path, record: dict) -> dict:
@@ -93,10 +104,13 @@ def run(client, data: Path, rules: Path, leave_out: list[str] = ()) -> None:
         sys.exit("data/ has no gauge records: run scripts/01_gauges.py first")
     leave_out = sorted(set(leave_out))
     check_left_out(data, records, leave_out)
-    check_finished(data, cameras, records, pilot, leave_out)
+    refused = check_finished(data, cameras, records, pilot, leave_out)
 
     cams = [camera(data, record) for record in records]
-    cams += unrecorded(client, sorted(set(pilot) - {r["site"] for r in records}), cameras)
+    looked_up = unrecorded(client, sorted(set(pilot) - {r["site"] for r in records}), cameras)
+    for found in looked_up:
+        print(f"looked up the basin of pilot site {found['site']}: {found['huc4']}")
+    cams += looked_up
     split = make_split(cams, set(pilot))
 
     by_id = {c["cam_id"]: c for c in cams}
@@ -107,6 +121,10 @@ def run(client, data: Path, rules: Path, leave_out: list[str] = ()) -> None:
         print(f"left out: {', '.join(leave_out)}")
     for group, least in (("final", FINAL_MIN), ("train", TRAIN_MIN)):
         if len(split[group]) < least:
+            older = rules / "split.json"
+            if older.exists():  # never a locked one: that stopped us above
+                older.unlink()
+                print(f"Deleted the older {older}, which no longer matches the data.")
             sys.exit(f"Stopped: {group} has {len(split[group])} cameras, fewer than {least}. "
                      "Nothing written. Reconsider before changing any rule.")
 
@@ -115,6 +133,8 @@ def run(client, data: Path, rules: Path, leave_out: list[str] = ()) -> None:
         for group in GROUPS for i in split[group]
     }
     split["left_out"] = leave_out
+    split["looked_up_basins"] = {found["site"]: found["huc4"] for found in looked_up}
+    split["refused_sites"] = refused
     write_json(rules / "split.json", split)
     print(f"Wrote {rules / 'split.json'}")
 

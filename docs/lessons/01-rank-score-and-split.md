@@ -164,13 +164,13 @@ basins can't be in the final test.
    basin goes to practice if practice would still hold 70 cameras or fewer,
    otherwise to training. Only cameras that moved 1 foot or more count, and a
    basin with none goes to training, where its cameras are still useful.
-3. A test camera whose level moved less than 1 foot is dropped, because its pairs
-   are mostly noise. Training keeps every camera.
+3. A practice or final-test camera whose level moved less than 1 foot is dropped,
+   because its pairs are mostly noise. Training keeps every camera.
 
 A pilot camera that later turned out unusable still marks its basin: the basin
 was looked at, whatever became of that camera.
 
-Now and then the list of a camera's photos can't be fetched at all. Such a
+Now and then the photo service refuses to list a camera's photos at all. Such a
 camera can be left out by name. It joins no group, and the split file lists it,
 so the choice can be seen.
 

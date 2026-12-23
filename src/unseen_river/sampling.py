@@ -26,8 +26,11 @@ class Sample(NamedTuple):
 
 def taken_at(name: str) -> datetime | None:
     """When the photo was taken, going by its name, or None if the name doesn't say."""
+    _, separator, stamp = name.rpartition("___")
+    if not separator:
+        return None
     try:
-        return datetime.strptime(name.partition("___")[2], "%Y-%m-%dT%H-%M-%SZ.jpg")
+        return datetime.strptime(stamp, "%Y-%m-%dT%H-%M-%SZ.jpg")
     except ValueError:
         return None
 
