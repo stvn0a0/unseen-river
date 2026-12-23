@@ -46,6 +46,7 @@ def set_up(tmp_path, cameras=400, pilot_basins=75, pilot=None):
     if pilot is None:
         pilot = {f"site{b * 4:03}": f"cam{b * 4:03}" for b in range(pilot_basins)}
     store.write_json(rules / "pilot_sites.json", pilot)
+    store.write_json(rules / "seen_sites.json", {})
     return data, rules
 
 
@@ -259,3 +260,31 @@ def test_a_locked_split_survives_data_that_would_be_too_small(tmp_path):
     with pytest.raises(SystemExit):
         splitting.run(FakeClient(), data, rules)
     assert (rules / "split.json").read_bytes() == b"locked split"
+
+
+def test_a_seen_site_keeps_its_whole_basin_out_of_the_final_test(tmp_path):
+    data, rules = set_up(tmp_path)
+    splitting.run(FakeClient(), data, rules)
+    split = json.loads((rules / "split.json").read_bytes())
+    assert {"cam300", "cam301", "cam302", "cam303"} <= set(split["final"])
+    store.write_json(rules / "seen_sites.json", {"site301": dict(cam_id="cam301", reason="viewed")})
+    splitting.run(FakeClient(), data, rules)
+    split = json.loads((rules / "split.json").read_bytes())
+    assert not {"cam300", "cam301", "cam302", "cam303"} & set(split["final"])
+
+
+def test_stops_without_the_list_of_seen_sites(tmp_path):
+    data, rules = set_up(tmp_path)
+    (rules / "seen_sites.json").unlink()
+    with pytest.raises(SystemExit) as stop:
+        splitting.run(FakeClient(), data, rules)
+    assert "seen_sites.json" in str(stop.value.code)
+    assert not (rules / "split.json").exists()
+
+
+def test_the_committed_seen_sites_are_the_two_cameras_looked_at():
+    seen = json.loads((Path(__file__).parents[1] / "rules" / "seen_sites.json").read_bytes())
+    reason = "photos viewed while building the caption cover"
+    assert seen == {
+        "05289100": dict(cam_id="MN_Minnehaha_Creek_below_Grays_Bay_Dam_in_Minnetonka", reason=reason),
+        "412355086421001": dict(cam_id="IN_KANKAKEE_RIVER_BELOW_USHWY_30_NEAR_HANNA", reason=reason)}

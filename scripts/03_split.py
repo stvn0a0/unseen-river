@@ -4,6 +4,9 @@ Writes rules/split.json. Run it once steps 1 and 2 have finished, and before the
 rules are locked. It asks the gauge service only for the basin of a pilot site
 that step 1 saved no record for.
 
+The sites in rules/seen_sites.json, whose photos have been looked at, count as
+pilot sites: their whole basins stay out of the final test.
+
 A camera whose photo list the service refuses for good (step 2 notes it in
 data/photo_failed.json) can be named with --leave-out. It goes in no group.
 split.json also lists the cameras left out, the sites the service refused in
@@ -98,6 +101,10 @@ def run(client, data: Path, rules: Path, leave_out: list[str] = ()) -> None:
     pilot = read_json(rules / "pilot_sites.json", None)
     if pilot is None:
         sys.exit("rules/pilot_sites.json is missing")
+    seen = read_json(rules / "seen_sites.json", None)
+    if seen is None:
+        sys.exit("rules/seen_sites.json is missing")
+    pilot |= {site: entry["cam_id"] for site, entry in seen.items()}
     cameras = read_json(data / "cameras.json", None)
     records = read_json(data / "sites.json", None)
     if cameras is None or records is None:

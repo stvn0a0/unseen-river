@@ -10,6 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from unseen_river import store
+
 SPEC = importlib.util.spec_from_file_location("photos", Path(__file__).parents[1] / "scripts" / "02_choose_photos.py")
 photos = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(photos)
@@ -206,3 +208,23 @@ def test_a_refusal_is_recorded_only_if_a_later_camera_succeeds(tmp_path, monkeyp
     client = Refusing({cam: code for cam in (cams[0], cams[1], cams[3], cams[4])})
     assert photos.run(client, tmp_path, {}) == 4
     assert sorted(read(tmp_path / "photo_failed.json")) == cams[:2]
+
+
+class RefusingAgain(Refusing):
+    """Also refuses a camera listed a second time, as if we had just been blocked."""
+
+    def photo_names(self, cam_id, start, end):
+        if cam_id in self.asked:
+            self.asked.append(cam_id)
+            raise urllib.error.HTTPError("u", 403, "no", {}, None)
+        return super().photo_names(cam_id, start, end)
+
+
+@pytest.mark.parametrize("client, recorded", [(Refusing, ["young"]), (RefusingAgain, [])])
+def test_refusals_left_at_the_end_need_a_saved_camera_to_still_answer(tmp_path, capsys, client, recorded):
+    set_up(tmp_path, ["good", "young"])
+    asked = client({"young": 403})
+    assert photos.run(asked, tmp_path, {}) == 1
+    assert asked.asked == ["good", "young", "good"]
+    assert list(store.read_json(tmp_path / "photo_failed.json", {})) == recorded
+    assert ("not noted" in capsys.readouterr().out) is (not recorded)

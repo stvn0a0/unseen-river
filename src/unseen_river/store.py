@@ -137,18 +137,24 @@ def _samples(cam_id: str) -> dict:
 
 
 def records(group: str) -> list[CameraRecord]:
-    """The cameras of "train", "practice" or "final", in camera id order."""
+    """The cameras of "train", "practice" or "final", in camera id order.
+
+    Photos listed in data/bad_photos.json are left out, so that every method
+    scores the same ones.
+    """
     if group not in ("train", "practice", "final"):
         raise ValueError(f"no records for group {group!r}")
     check_unlocked(group)
     split = json.loads(SPLIT.read_bytes())
     sites = {record["site"]: record for record in json.loads((DATA / "sites.json").read_bytes())}
+    bad = read_json(DATA / "bad_photos.json", {})
     cameras = []
     for cam_id in split[group]:
         locked = split["cameras"][cam_id]
         record, saved = sites[locked["site"]], _samples(cam_id)
-        samples = saved["samples"]
-        extra = saved["extremes"] if group == "train" else []
+        unusable = bad.get(cam_id, {})
+        samples = [s for s in saved["samples"] if s["name"] not in unusable]
+        extra = [s for s in saved["extremes"] if s["name"] not in unusable] if group == "train" else []
         cameras.append(CameraRecord(
             cam_id=cam_id, site=locked["site"], huc4=locked["huc4"], lat=record["lat"], lon=record["lon"],
             state=locked["state"], tidal=record["tidal"],

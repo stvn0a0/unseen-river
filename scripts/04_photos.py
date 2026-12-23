@@ -10,16 +10,20 @@ tried again on the next run.
 
 A 401 or 403 may mean we are being blocked, not that one photo is missing. After
 GIVE_UP_AFTER of them in a row the run stops and records none of them; one that
-gets through, or a 404, starts the count again.
+gets through, or a 404, starts the count again. Those still waiting when a run
+ends are recorded only if a photo already saved can be fetched again just then.
 
 "cover" saves a copy of every training and practice photo with its writing
 painted over. Final-test photos are covered only by the final-test script.
+It leaves existing copies alone, so delete data/photos/masked after changing any
+caption setting.
 
 Both leave finished photos alone, so run them again after an interruption.
 """
 
 import argparse
 import sys
+import threading
 import urllib.error
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -31,22 +35,48 @@ from unseen_river.usgs import NETWORK_ERRORS, BadReply, Client
 
 PHOTO_FILES = "https://usgs-nims-images.s3.amazonaws.com/720"
 WORKERS = 4
+BATCH = 100  # downloads queued at once
 GIVE_UP_AFTER = 20
 BAD_SHARE = 0.10
 PROGRESS_EVERY = 500
 
 
+class Stopped(Exception):
+    """The run is ending, so a download that is waiting gives up."""
+
+
+class DiskError(Exception):
+    """A downloaded photo couldn't be saved."""
+
+
+def stoppable_client() -> tuple[Client, threading.Event]:
+    """A client whose waits end, raising Stopped, once the event is set."""
+    stop = threading.Event()
+
+    def pause(seconds: float) -> None:
+        if stop.wait(seconds):
+            raise Stopped
+
+    return Client(sleep=pause), stop
+
+
+def photo_url(cam_id: str, name: str) -> str:
+    return f"{PHOTO_FILES}/{quote(cam_id)}/{quote(name)}"
+
+
 def fetch(client, cam_id: str, name: str) -> str | None:
     """Download and save one photo. Returns why it is bad, or None if it was saved."""
     try:
-        data = client.download(f"{PHOTO_FILES}/{quote(cam_id)}/{quote(name)}")
+        data = client.download(photo_url(cam_id, name))
     except urllib.error.HTTPError as error:
         if error.code in (403, 404):
             return f"missing ({error.code})"
         raise
-    if store.save_photo(store.photo_path(cam_id, name, masked=False), data):
-        return None
-    return store.photo_problem(data)
+    try:
+        saved = store.save_photo(store.photo_path(cam_id, name, masked=False), data)
+    except OSError as error:  # not the network's fault
+        raise DiskError(str(error)) from error
+    return None if saved else store.photo_problem(data)
 
 
 def record(bad: dict, photos: list[tuple[str, str]], reason: str) -> None:
@@ -56,8 +86,32 @@ def record(bad: dict, photos: list[tuple[str, str]], reason: str) -> None:
         store.write_json(store.DATA / "bad_photos.json", bad)
 
 
-def download(client) -> int:
-    """Fetch every group's photos not yet fetched. Returns how many failed."""
+def still_works(client, wanted: dict[str, list[str]]) -> bool:
+    """True if a photo saved earlier can be fetched right now, so we aren't blocked."""
+    saved = next(((cam_id, name) for cam_id, names in wanted.items() for name in names
+                  if store.photo_path(cam_id, name, masked=False).exists()), None)
+    if saved is None:
+        return False
+    try:
+        return store.photo_problem(client.download(photo_url(*saved))) is None
+    except (*NETWORK_ERRORS, BadReply):
+        return False
+
+
+def in_batches(pool, client, pending: list[tuple[str, str]]):
+    """Yield ((camera, name), future) as downloads finish, queueing BATCH at a time."""
+    for first in range(0, len(pending), BATCH):
+        futures = {pool.submit(fetch, client, *photo): photo for photo in pending[first:first + BATCH]}
+        for future in as_completed(futures):
+            yield futures[future], future
+
+
+def download(client, stop: threading.Event | None = None) -> int:
+    """Fetch every group's photos not yet fetched. Returns how many failed.
+
+    stop is set when the run ends, to cut short the client's waits.
+    """
+    stop = stop or threading.Event()
     bad = store.read_json(store.DATA / "bad_photos.json", {})
     wanted = {}
     for group in ("train", "practice", "final"):
@@ -69,12 +123,15 @@ def download(client) -> int:
 
     failed = in_a_row = refusals = 0
     held = []  # refused with a 403: bad only if the run turns out not to be blocked
-    with ThreadPoolExecutor(WORKERS) as pool:
-        futures = {pool.submit(fetch, client, *photo): photo for photo in pending}
-        for number, future in enumerate(as_completed(futures), 1):
-            cam_id, name = futures[future]
+    pool = ThreadPoolExecutor(WORKERS)
+    try:
+        for number, ((cam_id, name), future) in enumerate(in_batches(pool, client, pending), 1):
             try:
                 reason = future.result()
+            except DiskError as error:
+                print(f"Stopping: couldn't save to disk: {error}", flush=True)
+                failed += 1 + len(held)
+                break
             except (*NETWORK_ERRORS, BadReply) as error:
                 failed += 1
                 if isinstance(error, urllib.error.HTTPError) and error.code == 401:
@@ -95,7 +152,6 @@ def download(client) -> int:
                     if reason:
                         record(bad, [(cam_id, name)], reason)
             if GIVE_UP_AFTER in (in_a_row, refusals):
-                pool.shutdown(cancel_futures=True)
                 what = "refusals (401 or 403)" if refusals == GIVE_UP_AFTER else "failures"
                 print(f"Stopping after {GIVE_UP_AFTER} {what} in a row.", flush=True)
                 if refusals == GIVE_UP_AFTER:
@@ -105,7 +161,15 @@ def download(client) -> int:
             if number % PROGRESS_EVERY == 0:
                 print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {number}/{len(pending)}", flush=True)
         else:
-            record(bad, held, "missing (403)")
+            if held and still_works(client, wanted):
+                record(bad, held, "missing (403)")
+            elif held:
+                print(f"{len(held)} refused photos not recorded as bad: no saved photo could be "
+                      "fetched again, so we may be blocked.")
+                failed += len(held)
+    finally:  # also on an error or Ctrl+C: drop what's queued and don't wait out trouble
+        stop.set()
+        pool.shutdown(cancel_futures=True)
 
     summarize(wanted, bad)
     print(f"Done: {failed} downloads failed.")
@@ -119,6 +183,7 @@ def summarize(wanted: dict[str, list[str]], bad: dict[str, dict[str, str]]) -> N
         reasons.update(found)
         if len(found) > BAD_SHARE * len(names):
             print(f"more than {BAD_SHARE:.0%} bad: {cam_id} ({len(found)} of {len(names)})")
+    print(f"bad photos: {reasons.total()} of {sum(len(names) for names in wanted.values())}")
     for reason, count in sorted(reasons.items()):
         print(f"bad photos, {reason}: {count}")
 
@@ -135,7 +200,16 @@ def cover() -> int:
                 if not store.photo_path(cam_id, name, masked=False).exists():
                     missing += 1
                     continue
-                captions.cover_photo(cam_id, name)
+                try:
+                    captions.cover_photo(cam_id, name)
+                except (OSError, ValueError, SyntaxError):
+                    original = store.photo_path(cam_id, name, masked=False)
+                    problem = store.photo_problem(original.read_bytes())
+                    if not problem:  # the original is fine, so something else is wrong
+                        raise
+                    record(bad, [(cam_id, name)], problem)
+                    print(f"unreadable, recorded as bad: {name}", flush=True)
+                    continue
                 covered += 1
                 if covered % PROGRESS_EVERY == 0:
                     print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {covered} covered", flush=True)
@@ -147,7 +221,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Download the photos, then cover their writing.")
     parser.add_argument("step", choices=("download", "cover"))
     args = parser.parse_args()
-    sys.exit(1 if (download(Client()) if args.step == "download" else cover()) else 0)
+    sys.exit(1 if (download(*stoppable_client()) if args.step == "download" else cover()) else 0)
 
 
 if __name__ == "__main__":

@@ -30,6 +30,13 @@ difference between the two methods' medians.
 **Time-of-year guess** means both season methods, 1 and 2 below. A model has to
 beat each of them.
 
+## Which basins can be in the final test
+
+Only basins nobody has looked at. A basin with a pilot camera
+(`rules/pilot_sites.json`) or a site in `rules/seen_sites.json` goes to training
+or practice. The seen sites are two cameras whose photos were viewed while
+building the caption cover.
+
 ## Simple methods
 
 1. Time of year only.

@@ -157,7 +157,9 @@ cameras is flattering. The final test has had no say in anything.
 ### How the split is made
 
 An earlier small trial (the pilot) already looked at some cameras, so their
-basins can't be in the final test.
+basins can't be in the final test. The same goes for two more cameras whose
+photos were looked at while building the step that covers captions. They are
+listed in `rules/seen_sites.json`, and count as pilot sites below.
 
 1. Every basin with no pilot site goes to the final test.
 2. The other basins are shuffled with a fixed random seed. Go through them: a
@@ -204,7 +206,7 @@ out final-test levels until the one final-test script asks for them.
   medians.
 - Split by basin, not camera, or neighboring cameras leak answers.
 - Train to fit, practice to choose, final test to report, once.
-- Basins with no pilot site make the final test; level change under 1 ft is
+- Basins with no pilot or seen site make the final test; level change under 1 ft is
   dropped from practice and final only.
 - A pilot basin with no camera that moved 1 ft goes to training.
 

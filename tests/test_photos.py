@@ -1,8 +1,10 @@
 """Saving, guarding and covering photos, and the scripts that do it. All on made-up data."""
 
+import errno
 import importlib.util
 import io
 import json
+import threading
 import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +14,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 
 from unseen_river import captions, store
+from unseen_river.usgs import Client
 
 GRAY = (128, 128, 128)
 
@@ -289,3 +292,112 @@ def test_the_sheet_shows_covered_training_photos(data):
         assert page.width == 4 * 720
         assert page.convert("RGB").getpixel((5, 5)) == pytest.approx(GRAY, abs=3)
     assert not (data / "photos" / "masked").exists()
+
+
+def test_an_error_leaves_the_queued_downloads_unrun(data):
+    stop = threading.Event()
+
+    class Failing(FakeClient):
+        def download(self, url):
+            self.asked.append(url)
+            if url.endswith(name("tr", 1)):
+                raise RuntimeError("a bug")
+            stop.wait(5)  # like a client sitting out trouble
+            return PHOTO
+
+    client = Failing()
+    with pytest.raises(RuntimeError):
+        photos.download(client, stop)
+    assert stop.is_set()
+    assert len(client.asked) <= photos.WORKERS + 1
+
+
+def test_downloads_are_queued_a_batch_at_a_time(data, monkeypatch):
+    monkeypatch.setattr(photos, "BATCH", 4)
+    client = FakeClient({name("tr", 1): RuntimeError("a bug")})
+    with pytest.raises(RuntimeError):
+        photos.download(client)
+    assert len(client.asked) <= 4
+
+
+def test_a_stopped_run_does_not_sit_out_network_trouble():
+    client, stop = photos.stoppable_client()
+
+    def down(url):
+        raise OSError("network down")
+
+    client._get = down
+    stop.set()
+    with pytest.raises(photos.Stopped):
+        client.download("https://usgs-nims-images.s3.amazonaws.com/720/a/b")
+
+
+def test_a_full_disk_stops_the_run_as_a_disk_error(data, monkeypatch, capsys):
+    def full(path, content):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(store, "save_photo", full)
+    monkeypatch.setattr(photos, "BATCH", 4)
+    client = FakeClient()
+    assert photos.download(client) > 0
+    assert len(client.asked) <= 4 and bad_photos(data) == {}
+    out = capsys.readouterr().out
+    assert "Stopping: couldn't save to disk" in out and "No space left" in out
+    assert "left for the next run" not in out
+
+
+class BlockedLater(FakeClient):
+    """Refuses a photo asked for a second time, as if we had just been blocked."""
+
+    def download(self, url):
+        again = url in self.asked
+        data = super().download(url)
+        if again:
+            raise urllib.error.HTTPError(url, 403, "no", {}, None)
+        return data
+
+
+def test_refusals_left_at_the_end_need_a_saved_photo_to_still_work(data, monkeypatch, capsys):
+    monkeypatch.setattr(photos, "as_completed", list)
+    client = BlockedLater({name("fi", 20): 403})
+    assert photos.download(client) == 1
+    assert bad_photos(data) == {}
+    assert "1 refused photos not recorded as bad" in capsys.readouterr().out
+    assert len(client.asked) == 63 and client.asked[-1] in client.asked[:-1]
+
+
+def test_refusals_with_no_saved_photo_to_ask_for_are_not_recorded(data, monkeypatch):
+    monkeypatch.setattr(photos, "GIVE_UP_AFTER", 100)
+    every = {name(cam, day): 403 for cam in ("tr", "pr", "fi") for day in range(1, 23)}
+    client = FakeClient(every)
+    assert photos.download(client) == 62
+    assert bad_photos(data) == {} and len(client.asked) == 62
+
+
+def test_the_summary_counts_bad_photos_by_reason(data, capsys):
+    photos.download(FakeClient({name("tr", 1): BLANK, name("tr", 2): BLANK, name("pr", 1): 404}))
+    out = capsys.readouterr().out.splitlines()
+    assert "bad photos: 3 of 62" in out
+    assert "bad photos, blank: 2" in out and "bad photos, missing (404): 1" in out
+
+
+def test_an_unreadable_saved_photo_is_recorded_and_covering_goes_on(data):
+    photos.download(FakeClient())
+    broken = store.photo_path("tr", name("tr", 1), masked=False)
+    broken.write_bytes(PHOTO[:100])
+    assert photos.cover() == 0
+    assert bad_photos(data) == {"tr": {name("tr", 1): "broken"}}
+    assert len(list((data / "photos" / "masked" / "tr").iterdir())) == 21
+    assert ("tr", name("tr", 1)) not in sheet.pick(100)
+
+
+def test_covering_stops_if_the_copy_cannot_be_written(data, monkeypatch):
+    photos.download(FakeClient())
+
+    def full(path, write):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(store, "write_atomically", full)
+    with pytest.raises(OSError, match="No space"):
+        photos.cover()
+    assert bad_photos(data) == {}

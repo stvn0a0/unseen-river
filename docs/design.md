@@ -68,6 +68,7 @@ Photos stack vertically on a phone. Below the game: the result chart, where it f
 - These add up to about 400, which is what the pilot's drop-out rate suggests. Practice basins are drawn first, up to 70 cameras, and training gets the rest. If training falls under 180, I stop and reconsider.
 - The 1 ft rule applies to the practice and final tests, not to training.
 - All 108 pilot cameras go to training or practice.
+- Two more cameras were looked at while building the caption cover (Kankakee River near Hanna, Indiana, and Minnehaha Creek at Minnetonka, Minnesota). Their sites are listed in `rules/seen_sites.json` and treated like pilot sites, so their whole basins stay out of the final test.
 - Tidal rivers stay in, tagged, and are reported separately.
 - All gauge data is downloaded first, because the final-test list depends on it. The list, filters, scoring code and rules are then committed before any model training. Final-test photos are downloaded too, but until the freeze the only thing run on them is a check for broken or blank files. Caption covering, snow flags and view-shift tags are built on training and practice photos, frozen, and run on final-test photos only at test time.
 

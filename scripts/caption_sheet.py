@@ -21,9 +21,10 @@ WIDTH, HEIGHT, LABEL = 720, 540, 24
 
 def pick(count: int = COUNT) -> list[tuple[str, str]]:
     """(camera, name) of random downloaded training photos."""
+    bad = store.read_json(store.DATA / "bad_photos.json", {})
     photos = [(cam_id, name)
               for cam_id, names in store.download_list("train").items() for name in names
-              if store.photo_path(cam_id, name, masked=False).exists()]
+              if name not in bad.get(cam_id, {}) and store.photo_path(cam_id, name, masked=False).exists()]
     return random.Random(SEED).sample(photos, min(count, len(photos)))
 
 

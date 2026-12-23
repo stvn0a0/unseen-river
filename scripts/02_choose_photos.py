@@ -8,7 +8,8 @@ couldn't be fetched is tried again on the next run. If the service refused it
 for good (a 4xx other than 408 or 429), it is also noted in
 data/photo_failed.json, and doesn't count toward the failures that stop a run.
 A 401 or 403 is the exception, as it may mean we are being blocked: it counts
-toward those failures, and is noted only if a later camera in the run succeeds.
+toward those failures, and is noted only if a later camera in the run succeeds,
+or, if the run ends without stopping, a camera already saved still answers then.
 """
 
 import argparse
@@ -46,6 +47,17 @@ def as_json(samples: list) -> list[dict]:
 def refused_for_good(error: Exception) -> bool:
     """True for a 4xx that says something about this camera, not about the service."""
     return isinstance(error, urllib.error.HTTPError) and 400 <= error.code < 500 and error.code not in (408, 429)
+
+
+def still_works(client, data: Path) -> bool:
+    """True if a saved camera's photos can be listed right now, so we aren't blocked."""
+    saved = min((data / "samples").glob("*.json"), default=None)
+    if saved is None:
+        return False
+    try:
+        return bool(client.photo_names(saved.stem, ASK_FROM, ASK_TO))
+    except (*NETWORK_ERRORS, BadReply):
+        return False
 
 
 def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> int:
@@ -106,6 +118,12 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
         if in_a_row == GIVE_UP_AFTER:
             print(f"Stopping after {GIVE_UP_AFTER} failures in a row.", flush=True)
             break
+    else:
+        if held and still_works(client, data):
+            write_json(data / "photo_failed.json", refused | held)
+        elif held:
+            print(f"{len(held)} refused cameras not noted in photo_failed.json: no saved camera "
+                  "answered, so we may be blocked.")
 
     waiting = sum(1 for cam in select_candidates(cameras, pilot)
                   if cam["nwisId"] not in ready and cam["nwisId"] not in skipped)

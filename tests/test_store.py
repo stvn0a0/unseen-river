@@ -89,3 +89,17 @@ def test_the_download_list_names_photos_and_no_levels(data):
         store.records("final")
     with pytest.raises(ValueError, match="no group"):
         store.download_list("cameras")
+
+
+def test_bad_photos_are_left_out_of_every_record(data):
+    bad = {"tr": {sample("tr", day, 0)["name"]: "blank" for day in (1, 2)},
+           "pr": {sample("pr", 3, 0)["name"]: "broken"},
+           "fi": {sample("fi", 2, 0)["name"]: "missing (404)"}}
+    store.write_json(data / "bad_photos.json", bad)
+    store.unlock_final()
+    for group, day, level in (("train", 3, 2.5), ("practice", 2, 1.5), ("final", 3, 2.5)):
+        [cam] = store.records(group)
+        assert cam.names == [sample(cam.cam_id, day, 0)["name"]]
+        assert cam.levels.tolist() == [level] and len(cam.times) == 1
+        assert cam.times.tolist()[0].day == day
+        assert cam.extra == []
