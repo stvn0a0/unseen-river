@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-from unseen_river import baselines, report, small_layer, store
+from unseen_river import baselines, lock, report, small_layer, store
 from unseen_river.sampling import Sample
 from unseen_river.score import basin_range
 
@@ -174,8 +174,11 @@ def test_each_training_camera_is_scored_by_a_model_that_never_saw_its_basin():
     for settings in {entry[0] for entry in log}:
         predicted = [cam.cam_id for found, _, cam in log if found == settings]
         assert sorted(predicted) == [cam.cam_id for cam in cams]  # once each
+    folds = [{cam.cam_id for cam in fold} for fold in report.basin_folds(cams)]
     for _, train, cam in log:
         assert cam.huc4 not in {other.huc4 for other in train}
+        [held_out] = [fold for fold in folds if cam.cam_id in fold]
+        assert sorted(other.cam_id for other in train) == sorted({c.cam_id for c in cams} - held_out)
         assert len(cam.names) == 8  # regular photos only
         assert all(len(other.extra) == 1 for other in train)
 
@@ -217,14 +220,15 @@ class BlueSegmenter:
 
 @pytest.fixture
 def project(tmp_path, monkeypatch):
-    """A made-up project: six training and three practice basins, 40 photos a camera.
+    """A made-up project, locked: six training and three practice basins, 40 photos a camera.
 
     A photo's red says how high the water is. write(flip=True) redoes it with the
     practice cameras' levels upside down.
     """
     data = tmp_path / "data"
     monkeypatch.setattr(store, "DATA", data)
-    monkeypatch.setattr(store, "SPLIT", tmp_path / "split.json")
+    monkeypatch.setattr(store, "SPLIT", tmp_path / "rules" / "split.json")
+    monkeypatch.setattr(practice, "ROOT", tmp_path)
     monkeypatch.setattr(store, "_final_unlocked", False)
 
     def embed(backbone, size, images, device):
@@ -260,6 +264,12 @@ def project(tmp_path, monkeypatch):
         store.write_json(store.SPLIT, dict(groups, cameras=cameras))
 
     write()
+    for name in lock.LOCKED:
+        path = tmp_path / name
+        if path != store.SPLIT:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("made up\n")
+    lock.write(tmp_path)
     return write
 
 
@@ -310,12 +320,31 @@ def test_the_script_warns_of_a_small_layer_that_looks_broken(project, tmp_path, 
     assert "look for a bug before going on" in capsys.readouterr().out
 
 
+def test_the_script_warns_when_the_small_layer_has_no_score(project, tmp_path, capsys):
+    for path in (store.DATA / "samples").glob("pr*.json"):
+        saved = store.read_json(path, None)
+        for photo in saved["samples"]:
+            photo["level"] = 2.0
+        store.write_json(path, saved)
+    with pytest.raises(ValueError, match="no camera has a score"):  # there is no gain to report
+        run(tmp_path)
+    assert "look for a bug before going on" in capsys.readouterr().out
+
+
+def test_nothing_is_fitted_when_a_locked_file_has_changed(project, tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "choose_settings", lambda train: pytest.fail("fitted before checking the lock"))
+    (tmp_path / "rules" / "RULES.md").write_text("changed\n")
+    with pytest.raises(SystemExit, match="RULES.md has changed since it was locked"):
+        run(tmp_path)
+
+
 def test_a_score_that_is_missing_is_written_as_null(tmp_path):
     assert practice.without_nan(dict(a=[float("nan"), 0.5], b="x", c=3)) == dict(a=[None, 0.5], b="x", c=3)
 
 
 @pytest.mark.parametrize("remove, message", [
-    ("split.json", "03_split.py"),
+    ("rules/split.json", "03_split.py"),
+    ("rules/LOCK.txt", "lock_rules.py"),
     ("data/sites.json", "sites.json is missing"),
     ("data/samples/pr0.json", "pr0.json is missing"),
     ("data/photos/masked/tr0/tr0-0.jpg", "1 photos have no covered copy"),

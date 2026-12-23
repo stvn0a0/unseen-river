@@ -14,17 +14,25 @@ import math
 import sys
 from pathlib import Path
 
-from unseen_river import baselines, report, small_layer, store
+from unseen_river import baselines, lock, report, small_layer, store
 
-RESULTS = Path(__file__).resolve().parents[1] / "results" / "practice" / "simple.json"
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results" / "practice" / "simple.json"
 COLUMNS = {"all_pairs": "all pairs", "close_date": "close-date pairs"}
 SMALL_LAYER_LEAST = 0.15  # below this on all pairs, something is probably wrong
 
 
 def load() -> tuple[list, list]:
-    """The training and practice cameras. Stops with a message if something isn't there yet."""
+    """The training and practice cameras.
+
+    Stops with a message if something isn't there yet or a locked file has changed.
+    """
     if not store.SPLIT.exists():
         sys.exit(f"{store.SPLIT} is missing: run scripts/03_split.py first.")
+    try:
+        lock.check(ROOT)
+    except lock.LockBroken as error:
+        sys.exit(f"{error}. Nothing is fitted unless the files that scripts/lock_rules.py locked are unchanged.")
     try:
         train, practice = store.records("train"), store.records("practice")
     except FileNotFoundError as error:
@@ -82,11 +90,17 @@ def run(out: Path, segmenter=None) -> None:
     scores = report.evaluate(methods, practice)
     reference = report.evaluate_own_camera(practice, settings)
 
+    summary = {column: report.summary(scores, column) for column in COLUMNS}
+    median = summary["all_pairs"]["small_layer"]["median"]
+    if not median >= SMALL_LAYER_LEAST:  # NaN too. Before the gains, which can't be taken without a score.
+        print(f"\nWARNING: the small layer's all-pairs median is {median:.3f}, not {SMALL_LAYER_LEAST} or more: "
+              "look for a bug before going on.", flush=True)
+
     others = [name for name in methods if name != "small_layer"]
     results = dict(
         settings=settings,
         cross_validation=cross_validation,
-        summary={column: report.summary(scores, column) for column in COLUMNS},
+        summary=summary,
         gains={column: {other: report.gain(scores, "small_layer", other, column)._asdict()
                         for other in others} for column in COLUMNS},
         cameras=scores.to_dict("records"),
@@ -102,10 +116,6 @@ def run(out: Path, segmenter=None) -> None:
         "same camera, and scored on fewer photos (the ones it was not fitted on)",
         ["own_camera"], {column: {"own_camera": results["own_camera"]["summary"][column]} for column in COLUMNS})
 
-    median = results["summary"]["all_pairs"]["small_layer"]["median"]
-    if median < SMALL_LAYER_LEAST:
-        print(f"\nWARNING: the small layer's all-pairs median is {median:.3f}, under {SMALL_LAYER_LEAST}: "
-              "look for a bug before going on.")
     store.write_json(out, without_nan(results))
     print(f"\nWrote {out}")
 
