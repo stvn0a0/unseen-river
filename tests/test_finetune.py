@@ -457,3 +457,17 @@ def test_training_and_scoring_on_the_card_both_cap_it(project, monkeypatch):
         FineTuned(out)
     with pytest.raises(Killed):
         train(CONFIG, project.train, project.out / "new")
+
+
+def test_a_finished_run_can_be_shown_the_original_photos(project):
+    out = train(CONFIG, project.train, project.out, device="cpu")
+    model = FineTuned(out, device="cpu")
+    cam = project.train[0]
+    for n, name in enumerate(cam.names):
+        path = store.photo_path(cam.cam_id, name, masked=False)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # The covered photos in the opposite order, so the scores must come out reversed.
+        other = cam.names[-1 - n]
+        path.write_bytes(store.photo_path(cam.cam_id, other, masked=True).read_bytes())
+    np.testing.assert_allclose(model.predict(cam, masked=False), model.predict(cam)[::-1])
+    np.testing.assert_array_equal(model.predict(cam, masked=True), model.predict(cam))

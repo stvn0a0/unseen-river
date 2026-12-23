@@ -7,7 +7,7 @@ data/runs/tune and none is deleted. Stopping this script loses at most the epoch
 being trained: run it again and it goes on.
 
 Writes results/practice/configs.csv after each configuration, and
-results/practice/decision.md at the end. It takes many hours; see
+results/practice/decision.md, with decision.json for later steps, at the end. It takes many hours; see
 results/practice/timing.md. Run it after scripts/05_practice.py:
 
     .venv/Scripts/python.exe -u scripts/06_tune.py >> data/tune.log 2>&1
@@ -281,6 +281,11 @@ def _method_cells(found: dict) -> str:
     return f"{_with_range(found)} | {100 * pairs_right(found['median']):.0f} | {found['cameras']}"
 
 
+def shipping_model(scores: pd.DataFrame) -> str:
+    """FINETUNED or "small_layer", whichever rules/RULES.md says ships."""
+    return FINETUNED if ship_finetuned(report.gain(scores, FINETUNED, "small_layer", "close_date")) else "small_layer"
+
+
 def decision_text(scores: pd.DataFrame, number: int, winner: Config, repeats: list[str]) -> str:
     """decision.md from every method's per-camera scores, the model's averaged over its seeds."""
     names = {method: method for method in SIMPLE_METHODS} | {FINETUNED: "fine-tuned"}
@@ -296,8 +301,8 @@ def decision_text(scores: pd.DataFrame, number: int, winner: Config, repeats: li
         for method, other in pairs)
 
     over_small = report.gain(scores, FINETUNED, "small_layer", "close_date")
-    if ship_finetuned(over_small):
-        shipping = FINETUNED
+    shipping = shipping_model(scores)
+    if shipping == FINETUNED:
         ships = f"""**Fine-tuned model ships.** On close-date pairs its gain over the small layer is {
             _with_range(over_small._asdict())}.
 The whole range is above 0.
@@ -305,7 +310,6 @@ The whole range is above 0.
 What happens next: it is the model. The one that ships is the seed 1 run. The small layer goes through the
 final test too, and both results are published."""
     else:
-        shipping = "small_layer"
         ships = f"""**Small layer ships.** On close-date pairs the fine-tuned model's gain over it is {
             _with_range(over_small._asdict())}.
 Its range does not lie wholly above 0.
@@ -385,7 +389,8 @@ def tune(launch=in_child) -> None:
     train, practice = load()
     simple = simple_scores(practice)
     # A decision from an earlier start must not pass for this one's while the runs go on.
-    (RESULTS / "decision.md").unlink(missing_ok=True)
+    for name in ("decision.md", "decision.json"):
+        (RESULTS / name).unlink(missing_ok=True)
     print_start(train, practice)
     rows, repeats = [], []
 
@@ -426,6 +431,9 @@ def tune(launch=in_child) -> None:
     everything = pd.concat([simple, average(seeds)], ignore_index=True)
     text = decision_text(everything, number, winner, repeats)
     store.write_atomically(RESULTS / "decision.md", lambda file: file.write(text.encode()))
+    # The same choice for scripts to read: which model ships, and the fine-tuned run that would.
+    store.write_json(RESULTS / "decision.json", dict(
+        ships=shipping_model(everything), run=run_folder(winner).relative_to(store.DATA.parent).as_posix()))
     print(f"\n{text}\nWrote {RESULTS / 'decision.md'}", flush=True)
 
 

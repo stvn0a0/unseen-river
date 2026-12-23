@@ -41,7 +41,7 @@ def made_up(monkeypatch):
             rows[name] = row
         return cam
 
-    def features(cam_id, names, backbone, size, device):
+    def features(cam_id, names, backbone, size, device, masked=True):
         return np.array([rows[name] for name in names]) + shift.get(cam_id, 0)
 
     monkeypatch.setattr(small_layer, "features", features)
@@ -232,3 +232,50 @@ def test_pooled_and_mean_patch_features_are_each_scaled_to_length_1(backbone, pa
     model = lambda pixel_values, **options: output
     joined = small_layer.photo_features(backbone, model, torch.zeros(1, 3, 2, 2))
     assert joined[0].tolist() == pytest.approx([0.6, 0.8, *patch_mean])
+
+
+def test_originals_are_read_and_cached_apart_from_masked_photos(photos, tmp_path):
+    for number in range(3):
+        path = store.photo_path("tr", f"{number}.jpg", masked=False)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (32, 18), (250 - number * 100,) * 3).save(path, "JPEG")
+    masked = small_layer.features("tr", ["0.jpg", "2.jpg"], "siglip2", 224)
+    [before] = (tmp_path / "cache").rglob("tr.npz")
+    original = small_layer.features("tr", ["0.jpg", "2.jpg"], "siglip2", 224, masked=False)
+    assert masked[0, 0] < masked[1, 0] and original[0, 0] > original[1, 0]
+    np.testing.assert_array_equal(small_layer.features("tr", ["0.jpg", "2.jpg"], "siglip2", 224), masked)
+    np.testing.assert_array_equal(
+        small_layer.features("tr", ["0.jpg", "2.jpg"], "siglip2", 224, masked=False), original)
+    assert len(photos) == 2
+    # Masked rows stay where they were before originals could be asked for.
+    assert before.parent.relative_to(tmp_path).parts[-4:] == (
+        f"features-{small_layer.FEATURES_VERSION}", f"cover-{captions.COVER_VERSION}", "224", "float16")
+    assert len(list((tmp_path / "cache").rglob("tr.npz"))) == 2
+
+
+def test_cached_features_of_originals_stay_locked_for_the_final_test(photos, monkeypatch):
+    path = store.photo_path("fi", "0.jpg", masked=False)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (32, 18)).save(path, "JPEG")
+    monkeypatch.setattr(store, "_final_unlocked", True)
+    small_layer.features("fi", ["0.jpg"], "siglip2", 224, masked=False)
+    monkeypatch.setattr(store, "_final_unlocked", False)
+    with pytest.raises(store.FinalTestLocked):
+        small_layer.features("fi", ["0.jpg"], "siglip2", 224, masked=False)
+
+
+def test_originals_are_scored_by_the_layer_fitted_on_masked_photos(made_up, monkeypatch):
+    stub, asked = small_layer.features, []
+
+    def features(cam_id, names, backbone, size, device, masked=True):
+        asked.append(masked)
+        rows = stub(cam_id, names, backbone, size, device)
+        return rows if masked else -rows
+
+    monkeypatch.setattr(small_layer, "features", features)
+    method = fitted(made_up)
+    cam = made_up.camera("new")
+    coefficients = method._coefficients.copy()
+    np.testing.assert_allclose(method.predict(cam, masked=False), -method.predict(cam))
+    assert asked == [True] * 4 + [False, True]
+    np.testing.assert_array_equal(method._coefficients, coefficients)

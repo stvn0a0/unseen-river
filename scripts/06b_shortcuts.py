@@ -1,0 +1,67 @@
+"""Step 6b: check the model that would ship for shortcuts, on the practice cameras.
+
+Reads which model ships from results/practice/decision.json (step 6), scores the
+practice cameras painted over, with captions left in and without snowy photos,
+and writes results/practice/shortcuts.md. It never asks for the final-test
+cameras. Run it after step 6 and after the snow flag has been checked by eye
+(scripts/snow_sheet.py):
+
+    .venv/Scripts/python.exe scripts/06b_shortcuts.py
+
+It needs the graphics card with 12 GB free.
+"""
+
+import argparse
+import importlib.util
+import sys
+from pathlib import Path
+
+from unseen_river import finetune, shortcuts, small_layer, store
+
+# Step 5 has the checks to pass before any fitting, the lock among them.
+_SPEC = importlib.util.spec_from_file_location("simple_step", Path(__file__).with_name("05_practice.py"))
+simple_step = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(simple_step)
+
+RESULTS = Path(__file__).resolve().parents[1] / "results" / "practice"
+
+
+def saved(name: str, step: str) -> dict:
+    found = store.read_json(RESULTS / name, None)
+    if found is None:
+        sys.exit(f"{RESULTS / name} is missing: run scripts/{step} first.")
+    return found
+
+
+def shipping_model(decision: dict, settings: dict, train: list) -> tuple[object, str]:
+    """The model that would ship, ready to score, and what to call it."""
+    if decision["ships"] == "finetuned":
+        return (finetune.FineTuned(store.DATA.parent / decision["run"]),
+                f"The fine-tuned model ({decision['run']})")
+    model = small_layer.SmallLayer(**settings)
+    model.fit(train)
+    return model, f"The small layer ({settings['backbone']} at {settings['size']}, penalty {settings['penalty']:g})"
+
+
+def main(argv: list[str] | None = None) -> None:
+    argparse.ArgumentParser(description="Check the shipping model for shortcuts.").parse_args(argv)
+    decision = saved("decision.json", "06_tune.py")
+    settings = saved("simple.json", "05_practice.py")["settings"]
+    train, practice = simple_step.load()
+    missing = sum(not store.photo_path(cam.cam_id, name, masked=False).exists()
+                  for cam in practice for name in cam.names)
+    if missing:
+        sys.exit(f"{missing} practice photo{' has' if missing == 1 else 's have'} no original: "
+                 "run scripts/04_photos.py download.")
+
+    model, called = shipping_model(decision, settings, train)
+    scores, tags = shortcuts.check_cameras(model, practice)
+    text = shortcuts.report_text(scores, tags, f"{called}, the model that would ship, "
+                                 f"on {len(practice)} practice cameras.")
+    path = RESULTS / "shortcuts.md"
+    store.write_atomically(path, lambda file: file.write(text.encode()))
+    print(f"{text}\nWrote {path}")
+
+
+if __name__ == "__main__":
+    main()

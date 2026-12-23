@@ -91,10 +91,10 @@ class _Ranker:
     def _features(self, cam: store.CameraRecord, times: np.ndarray, names: list[str]) -> np.ndarray:
         raise NotImplementedError
 
-    def _relative(self, cam: store.CameraRecord, times: np.ndarray, names: list[str]) -> np.ndarray:
+    def _relative(self, cam: store.CameraRecord, times: np.ndarray, names: list[str], **which) -> np.ndarray:
         if not names:
             raise ValueError(f"camera {cam.cam_id} has no photos")
-        rows = self._features(cam, times, names)
+        rows = self._features(cam, times, names, **which)
         return rows - rows.mean(axis=0)
 
     def fit(self, train: list[store.CameraRecord]) -> None:
@@ -113,8 +113,8 @@ class _Ranker:
         self._y = np.concatenate(targets)
         self._coefficients = _ridge(self._X, self._y, self._weights, self.penalty)
 
-    def predict(self, cam: store.CameraRecord) -> np.ndarray:
-        rows = self._relative(cam, cam.times, cam.names)
+    def predict(self, cam: store.CameraRecord, **which) -> np.ndarray:
+        rows = self._relative(cam, cam.times, cam.names, **which)
         return rows / self._divisor @ self._coefficients_for(cam)
 
     def _coefficients_for(self, cam: store.CameraRecord) -> np.ndarray:

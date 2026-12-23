@@ -204,13 +204,13 @@ class RiverRanker(torch.nn.Module):
             return self.head(features.float()).squeeze(1)
 
 
-def _prepare(cam_id: str, name: str, size: int, mean, std, crop=None, gains=None) -> np.ndarray:
-    """One covered photo as the model wants it.
+def _prepare(cam_id: str, name: str, size: int, mean, std, crop=None, gains=None, masked=True) -> np.ndarray:
+    """One photo, covered unless masked is False, as the model wants it.
 
     crop is (kept share of width and height, how far right, how far down), all
     from 0 to 1, and gains multiply red, green and blue.
     """
-    image = store.open_photo(cam_id, name, masked=True)
+    image = store.open_photo(cam_id, name, masked)
     if crop is not None:
         keep, right, down = crop
         width, height = round(image.width * keep), round(image.height * keep)
@@ -405,14 +405,15 @@ class FineTuned:
         model.load_state_dict(safetensors.torch.load_file(_weights_file(checkpoint, run["epoch"])))
         self._model = model.to(device)
 
-    def predict(self, cam: store.CameraRecord) -> np.ndarray:
+    def predict(self, cam: store.CameraRecord, masked: bool = True) -> np.ndarray:
+        """With masked=False the model is shown the photos as downloaded."""
         if not cam.names:
             raise ValueError(f"camera {cam.cam_id} has no photos")
         scores = []
         with ThreadPoolExecutor(LOADERS) as pool, torch.inference_mode():
             for first in range(0, len(cam.names), small_layer.BATCH):
                 photos = pool.map(lambda name: _prepare(
-                    cam.cam_id, name, self.config.size, self._model.mean, self._model.std),
+                    cam.cam_id, name, self.config.size, self._model.mean, self._model.std, masked=masked),
                     cam.names[first:first + small_layer.BATCH])
                 pixels = torch.from_numpy(np.stack(list(photos))).to(self.device)
                 scores.append(self._model(pixels).double().cpu().numpy())

@@ -318,7 +318,7 @@ def test_exactly_these_files_are_written(project):
     fake = FakeTraining(lambda c, n: (0.5, 0.6 if n else float("nan")))
     tune.tune(fake)
     assert sorted(path.name for path in (project / "results" / "practice").iterdir()) == [
-        "configs.csv", "decision.md", "simple.json"]
+        "configs.csv", "decision.json", "decision.md", "simple.json"]
 
     text = (project / "results" / "practice" / "configs.csv").read_bytes().decode()
     assert "\r" not in text
@@ -606,3 +606,19 @@ def test_a_real_run_trains_scores_and_saves(project, monkeypatch):
     assert set(saved["scores"].method) == {"finetuned"}
     assert saved["scores"].close_date.notna().all() and saved["minutes"] > 0
     assert tune.saved_scores(out, config(blocks=1, epochs=3), train, practice) is None
+
+
+@pytest.mark.parametrize("finetuned, ships", [(0.6, "finetuned"), (0.3, "small_layer")])
+def test_which_model_ships_is_saved_for_later_steps(project, finetuned, ships):
+    tune.tune(FakeTraining(scripted([], otherwise=finetuned)))
+    saved = json.loads((project / "results" / "practice" / "decision.json").read_bytes())
+    assert saved == dict(ships=ships, run="data/runs/tune/siglip2-224-lr1e-05-blocks4-epochs6-seed1")
+    assert f"**{'Fine-tuned model' if ships == 'finetuned' else 'Small layer'} ships.**" in decision(project)
+
+
+def test_an_old_choice_of_model_is_removed_with_the_old_decision(project):
+    old = project / "results" / "practice" / "decision.json"
+    old.write_text("{}")
+    with pytest.raises(Killed):
+        tune.tune(FakeTraining(die_at=1))
+    assert not old.exists()

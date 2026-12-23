@@ -88,8 +88,12 @@ def _embed(backbone: str, size: int, images: list[Image.Image], device: str) -> 
         return photo_features(backbone, model, pixels).cpu().numpy()
 
 
-def features(cam_id: str, names: list[str], backbone: str, size: int, device: str = "cuda") -> np.ndarray:
-    """One row of features for each of a camera's masked photos, in the order of names.
+def features(cam_id: str, names: list[str], backbone: str, size: int, device: str = "cuda",
+             masked: bool = True) -> np.ndarray:
+    """One row of features for each of a camera's photos, in the order of names.
+
+    The photos are the masked ones, or with masked=False the ones as downloaded,
+    which only the caption check asks for.
 
     backbone is a key of BACKBONES, size one of SIZES and device "cuda" or "cpu",
     which is used only if asked for. Rows are kept in data/cache, so each photo is
@@ -106,9 +110,9 @@ def features(cam_id: str, names: list[str], backbone: str, size: int, device: st
     if device not in PRECISIONS:
         raise ValueError(f"no device {device!r}")
     model, revision = BACKBONES[backbone]
+    photos = f"cover-{captions.COVER_VERSION}" if masked else "original"
     path = (store.DATA / "cache" / "features" / model.replace("/", "--") / revision
-            / f"features-{FEATURES_VERSION}" / f"cover-{captions.COVER_VERSION}" / str(size)
-            / PRECISIONS[device] / f"{cam_id}.npz")
+            / f"features-{FEATURES_VERSION}" / photos / str(size) / PRECISIONS[device] / f"{cam_id}.npz")
     saved = {}
     if path.exists():
         with np.load(path, allow_pickle=False) as file:
@@ -116,7 +120,7 @@ def features(cam_id: str, names: list[str], backbone: str, size: int, device: st
     missing = [name for name in names if name not in saved]
     for first in range(0, len(missing), BATCH):
         batch = missing[first:first + BATCH]
-        images = [store.open_photo(cam_id, name, masked=True) for name in batch]
+        images = [store.open_photo(cam_id, name, masked) for name in batch]
         saved.update(zip(batch, _embed(backbone, size, images, device)))
     if missing:
         store.write_atomically(path, lambda file: np.savez(
@@ -130,8 +134,12 @@ class SmallLayer(_Ranker):
     def __init__(self, backbone: str, size: int, penalty: float, device: str = "cuda"):
         self.backbone, self.size, self.penalty, self.device = backbone, size, penalty, device
 
-    def _features(self, cam, times, names):
-        return features(cam.cam_id, names, self.backbone, self.size, self.device)
+    def _features(self, cam, times, names, masked=True):
+        return features(cam.cam_id, names, self.backbone, self.size, self.device, masked)
+
+    def predict(self, cam: store.CameraRecord, masked: bool = True) -> np.ndarray:
+        """With masked=False the layer, fitted on masked photos as always, is shown the originals."""
+        return super().predict(cam, masked=masked)
 
 
 def own_camera_reference(cam: store.CameraRecord, n_labeled: int = 32, *,

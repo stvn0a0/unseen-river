@@ -15,6 +15,7 @@ dependencies = [
     "safetensors",
     "rapidocr",
     "onnxruntime",
+    "opencv-python-headless",
 ]
 
 [project.optional-dependencies]
