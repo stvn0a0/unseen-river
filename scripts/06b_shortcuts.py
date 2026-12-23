@@ -84,15 +84,24 @@ def shipping_model(decision: dict, settings: dict, train: list) -> tuple[object,
     return model, f"The small layer ({settings['backbone']} at {settings['size']}, penalty {settings['penalty']:g})"
 
 
-def main(argv: list[str] | None = None) -> None:
-    argparse.ArgumentParser(description="Check the shipping model for shortcuts.").parse_args(argv)
-    checked_by_eye = eye_check()  # first, so that a typo doesn't cost a scoring run
+def current_decision() -> tuple[dict, dict, list, list]:
+    """Step 6's decision, the small layer's settings, and the training and practice cameras.
+
+    Stops with a message if the decision was made from other settings or cameras.
+    """
     decision = saved("decision.json", "06_tune.py")
     settings = saved("simple.json", "05_practice.py")["settings"]
     train, practice = simple_step.load()
     if decision.get("inputs") != tune.decision_inputs(RESULTS / "simple.json", train, practice):
         sys.exit(f"{RESULTS / 'decision.json'} does not belong to the current simple.json and cameras: "
                  "run scripts/06_tune.py again.")
+    return decision, settings, train, practice
+
+
+def main(argv: list[str] | None = None) -> None:
+    argparse.ArgumentParser(description="Check the shipping model for shortcuts.").parse_args(argv)
+    checked_by_eye = eye_check()  # first, so that a typo doesn't cost a scoring run
+    decision, settings, train, practice = current_decision()
     missing = sum(not store.photo_path(cam.cam_id, name, masked=False).exists()
                   for cam in practice for name in cam.names)
     if missing:
