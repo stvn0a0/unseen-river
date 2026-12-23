@@ -7,6 +7,8 @@ left alone, so run it again as more readings arrive. A camera whose photo list
 couldn't be fetched is tried again on the next run. If the service refused it
 for good (a 4xx other than 408 or 429), it is also noted in
 data/photo_failed.json, and doesn't count toward the failures that stop a run.
+A 401 or 403 is the exception, as it may mean we are being blocked: it counts
+toward those failures, and is noted only if a later camera in the run succeeds.
 """
 
 import argparse
@@ -63,6 +65,7 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
         key=lambda r: r["cam_id"])[:limit]
 
     failed = in_a_row = bad_names = 0
+    held = {}  # refused with a 401 or 403, noted once a later camera succeeds
     for number, record in enumerate(pending, 1):
         cam_id = record["cam_id"]
         try:
@@ -70,7 +73,10 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
         except (*NETWORK_ERRORS, BadReply) as error:
             # Not a fact about the camera, so it is tried again on the next run.
             failed += 1
-            if refused_for_good(error):
+            if isinstance(error, urllib.error.HTTPError) and error.code in (401, 403):
+                held[cam_id] = str(error)
+                in_a_row += 1
+            elif refused_for_good(error):
                 refused[cam_id] = str(error)
                 write_json(data / "photo_failed.json", refused)
             else:
@@ -78,7 +84,9 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
             outcome = f"failed, left for the next run: {error!r}"
         else:
             in_a_row = 0
-            if refused.pop(cam_id, None):
+            if refused.pop(cam_id, None) or held:
+                refused |= held
+                held = {}
                 write_json(data / "photo_failed.json", refused)
             reason = usable(samples)
             if reason:

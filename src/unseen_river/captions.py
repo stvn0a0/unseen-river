@@ -34,12 +34,21 @@ def _detector():
 
 
 def find_text(image: Image.Image) -> list[Box]:
-    """A box around each piece of writing the detector sees."""
+    """A box around each piece of writing the detector sees.
+
+    Each is widened by its own height on both sides, within the picture, because
+    the detector can stop short of a line's first letters.
+    """
     found = _detector()(image.convert("RGB"), use_det=True, use_cls=False, use_rec=False)
     if found.boxes is None:
         return []
-    return [(math.floor(x.min()), math.floor(y.min()), math.ceil(x.max()), math.ceil(y.max()))
-            for x, y in (corners.T for corners in found.boxes)]
+    boxes = []
+    for x, y in (corners.T for corners in found.boxes):
+        top, bottom = math.floor(y.min()), math.ceil(y.max())
+        height = bottom - top
+        boxes.append((max(math.floor(x.min()) - height, 0), top,
+                      min(math.ceil(x.max()) + height, image.width), bottom))
+    return boxes
 
 
 def cover_text(image: Image.Image, boxes: list[Box]) -> Image.Image:

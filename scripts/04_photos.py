@@ -8,6 +8,10 @@ each is whole and not blank. A photo that is broken, blank or not on the server
 goes in data/bad_photos.json and is left out from then on. Any other failure is
 tried again on the next run.
 
+A 401 or 403 may mean we are being blocked, not that one photo is missing. After
+GIVE_UP_AFTER of them in a row the run stops and records none of them; one that
+gets through, or a 404, starts the count again.
+
 "cover" saves a copy of every training and practice photo with its writing
 painted over. Final-test photos are covered only by the final-test script.
 
@@ -45,10 +49,16 @@ def fetch(client, cam_id: str, name: str) -> str | None:
     return store.photo_problem(data)
 
 
+def record(bad: dict, photos: list[tuple[str, str]], reason: str) -> None:
+    for cam_id, name in photos:
+        bad.setdefault(cam_id, {})[name] = reason
+    if photos:
+        store.write_json(store.DATA / "bad_photos.json", bad)
+
+
 def download(client) -> int:
     """Fetch every group's photos not yet fetched. Returns how many failed."""
-    bad_file = store.DATA / "bad_photos.json"
-    bad = store.read_json(bad_file, {})
+    bad = store.read_json(store.DATA / "bad_photos.json", {})
     wanted = {}
     for group in ("train", "practice", "final"):
         wanted |= store.download_list(group)
@@ -57,7 +67,8 @@ def download(client) -> int:
                and not store.photo_path(cam_id, name, masked=False).exists()]
     print(f"{len(pending)} photos to download.", flush=True)
 
-    failed = in_a_row = 0
+    failed = in_a_row = refusals = 0
+    held = []  # refused with a 403: bad only if the run turns out not to be blocked
     with ThreadPoolExecutor(WORKERS) as pool:
         futures = {pool.submit(fetch, client, *photo): photo for photo in pending}
         for number, future in enumerate(as_completed(futures), 1):
@@ -66,19 +77,35 @@ def download(client) -> int:
                 reason = future.result()
             except (*NETWORK_ERRORS, BadReply) as error:
                 failed += 1
-                in_a_row += 1
+                if isinstance(error, urllib.error.HTTPError) and error.code == 401:
+                    refusals += 1
+                    in_a_row = 0
+                else:
+                    in_a_row += 1
                 print(f"failed, left for the next run: {name}: {error!r}", flush=True)
             else:
                 in_a_row = 0
-                if reason:
-                    bad.setdefault(cam_id, {})[name] = reason
-                    store.write_json(bad_file, bad)
-            if in_a_row == GIVE_UP_AFTER:
+                if reason == "missing (403)":
+                    held.append((cam_id, name))
+                    refusals += 1
+                else:
+                    if reason in (None, "missing (404)"):
+                        record(bad, held, "missing (403)")
+                        held, refusals = [], 0
+                    if reason:
+                        record(bad, [(cam_id, name)], reason)
+            if GIVE_UP_AFTER in (in_a_row, refusals):
                 pool.shutdown(cancel_futures=True)
-                print(f"Stopping after {GIVE_UP_AFTER} failures in a row.", flush=True)
+                what = "refusals (401 or 403)" if refusals == GIVE_UP_AFTER else "failures"
+                print(f"Stopping after {GIVE_UP_AFTER} {what} in a row.", flush=True)
+                if refusals == GIVE_UP_AFTER:
+                    print("The photo storage may be blocking us. None of them were recorded as bad.")
+                failed += len(held)
                 break
             if number % PROGRESS_EVERY == 0:
                 print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {number}/{len(pending)}", flush=True)
+        else:
+            record(bad, held, "missing (403)")
 
     summarize(wanted, bad)
     print(f"Done: {failed} downloads failed.")

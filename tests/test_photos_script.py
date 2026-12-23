@@ -186,3 +186,23 @@ def test_passing_trouble_is_not_recorded(tmp_path, monkeypatch, code):
     client = Refusing({cam: code for cam in cams})
     assert photos.run(client, tmp_path, {}) == 5
     assert not (tmp_path / "photo_failed.json").exists()
+
+
+@pytest.mark.parametrize("code", [401, 403])
+def test_five_refusals_in_a_row_stop_the_run_and_record_nothing(tmp_path, monkeypatch, capsys, code):
+    monkeypatch.setattr(sys.modules[__name__], "DAYS", dict(DAYS))
+    cams = set_up_many(tmp_path, 9)
+    client = Refusing({cam: code for cam in cams})
+    assert photos.run(client, tmp_path, {}) == 5
+    assert client.asked == cams[:5]
+    assert not (tmp_path / "photo_failed.json").exists()
+    assert "Stopping after 5 failures in a row." in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("code", [401, 403])
+def test_a_refusal_is_recorded_only_if_a_later_camera_succeeds(tmp_path, monkeypatch, code):
+    monkeypatch.setattr(sys.modules[__name__], "DAYS", dict(DAYS))
+    cams = set_up_many(tmp_path, 5)
+    client = Refusing({cam: code for cam in (cams[0], cams[1], cams[3], cams[4])})
+    assert photos.run(client, tmp_path, {}) == 4
+    assert sorted(read(tmp_path / "photo_failed.json")) == cams[:2]

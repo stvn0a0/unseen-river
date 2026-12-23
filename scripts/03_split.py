@@ -142,7 +142,8 @@ def run(client, data: Path, rules: Path, leave_out: list[str] = ()) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Split the cameras into groups.")
     parser.add_argument("--leave-out", action="append", default=[], metavar="CAM_ID",
-                        help="leave out a camera whose photo list keeps failing (may be repeated)")
+                        help="leave out a camera whose refusal step 2 recorded in data/photo_failed.json "
+                             "(may be repeated)")
     args = parser.parse_args()
     run(Client(), ROOT / "data", ROOT / "rules", args.leave_out)
 
