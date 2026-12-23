@@ -24,7 +24,7 @@ def practice_verdict(all_pairs_median: float, close_gains_over_season: list[Gain
     """
     if len(close_gains_over_season) != 2:
         raise ValueError("need one gain over each of both season methods")
-    if any(g.low <= 0 <= g.high for g in close_gains_over_season):
+    if any(g.low <= 0 for g in close_gains_over_season):
         return "STOP"
     beats_both = all(g.median >= 0.10 and _above_zero(g) for g in close_gains_over_season)
     return "GO" if beats_both and all_pairs_median >= 0.35 else "ASK"

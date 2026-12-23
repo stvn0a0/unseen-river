@@ -12,11 +12,12 @@ def test_practice():
     assert practice_verdict(0.40, [G(.09, .01, .2), G(.15, .05, .2)]) == "ASK"
 
 
-def test_practice_stops_only_when_a_range_includes_zero():
+def test_practice_stops_when_a_range_reaches_zero_or_lies_below_it():
     good = G(.15, .05, .2)
     assert practice_verdict(0.40, [good, G(.05, 0.0, .1)]) == "STOP"
     assert practice_verdict(0.40, [good, G(-.05, -.1, 0.0)]) == "STOP"
-    assert practice_verdict(0.40, [good, G(-.10, -.2, -.01)]) == "ASK"
+    assert practice_verdict(0.40, [good, G(-.10, -.2, -.01)]) == "STOP"
+    assert practice_verdict(0.40, [G(-.10, -.2, -.01), good]) == "STOP"
 
 
 @pytest.mark.parametrize("count", [0, 1, 3])

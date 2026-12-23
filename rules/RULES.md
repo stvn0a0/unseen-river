@@ -48,11 +48,11 @@ the same camera. It shows what a camera's own history is worth.
 | Outcome | Rule | What happens |
 |---|---|---|
 | Go | On close-date pairs, the best model beats the time-of-year guess by a median of at least 0.10, with the whole range above 0, and its all-pairs median is at least 0.35 | Continue |
-| Stop | The range for that gain includes 0 | Stop and decide before any more work |
+| Stop | The range for that gain includes 0 or lies below it | Stop and decide before any more work |
 | In between | Anything else | Stop and decide before any more work, with a recommendation |
 
 The gain is taken over each season method separately. Go needs both to pass.
-Stop applies if either range includes 0.
+Stop applies if either range includes 0 or lies below it.
 
 ## Does the extra training earn its place?
 
@@ -63,9 +63,10 @@ Stop applies if either range includes 0.
 
 The comparison uses the average of the fine-tuned model's three training runs:
 each camera's score is the average of its scores in the three runs. The three
-runs use different random seeds. The shipped fine-tuned model is one seed named
-in advance, not the best of the three. Both the fine-tuned model and the small
-layer go through the final test, and both results are published.
+runs use random seeds 1, 2 and 3. The fine-tuned model that ships is the one from
+seed 1, named here in advance, not the best of the three. Both the fine-tuned
+model and the small layer go through the final test, and both results are
+published.
 
 Fine-tuning gets a fixed budget of 12 practice configurations, including the
 choice of vision model and photo size. Only the winning setup gets three runs.
@@ -81,7 +82,8 @@ All three endings are published.
 | Weak | Anything else | "Not yet, and here's what fooled it" |
 
 If brightness or water amount does as well as the model, the first line of the
-results says so.
+results says so. "Does as well as the model" means that the model's close-date
+gain over that method does not have its whole range above 0.
 
 A bug found after the final test can be fixed, but both the old and the new
 numbers are then published, with the reason.
