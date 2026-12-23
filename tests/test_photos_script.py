@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -106,3 +107,42 @@ def test_a_site_without_its_readings_file_waits(tmp_path, capsys):
     assert photos.run(client, tmp_path, {}) == 0
     assert client.asked == []
     assert capsys.readouterr().out.splitlines()[-1] == "waiting for gauge data: 2"
+
+
+class OddNames(FakeClient):
+    def photo_names(self, cam_id, start, end):
+        return super().photo_names(cam_id, start, end) + ["thumbs.db", f"{cam_id}___latest.jpg"]
+
+
+def test_names_in_another_format_are_ignored_and_counted(tmp_path, capsys):
+    set_up(tmp_path, ["good"])
+    assert photos.run(OddNames(), tmp_path, {}) == 0
+    assert len(read(tmp_path / "samples" / "good.json")["samples"]) == 200
+    out = capsys.readouterr().out
+    assert "(2 bad names ignored)" in out
+    assert "bad photo names ignored: 2" in out.splitlines()
+
+
+def set_up_many(data, count):
+    cams = [f"cam{i:02}" for i in range(count)]
+    for cam in cams:
+        DAYS[cam] = 100
+    set_up(data, cams)
+    return cams
+
+
+def test_stops_after_five_failed_cameras_in_a_row(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sys.modules[__name__], "DAYS", dict(DAYS))
+    cams = set_up_many(tmp_path, 9)
+    client = FakeClient(broken=cams)
+    assert photos.run(client, tmp_path, {}) == 5
+    assert client.asked == cams[:5]
+    assert "Stopping after 5 failures in a row." in capsys.readouterr().out
+
+
+def test_a_success_starts_the_count_of_failures_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "DAYS", dict(DAYS))
+    cams = set_up_many(tmp_path, 10)
+    client = FakeClient(broken=cams[:4] + cams[5:9])
+    assert photos.run(client, tmp_path, {}) == 8
+    assert client.asked == cams

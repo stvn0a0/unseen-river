@@ -36,3 +36,8 @@ def test_final():
     assert final_verdict(0.44, good) == "MODEST"
     assert final_verdict(0.50, good | {"water": G(.01, -.02, .1)}) == "MODEST"
     assert final_verdict(0.50, good | {"season_near": G(.05, 0.0, .1)}) == "WEAK"
+
+
+def test_final_is_weak_when_only_the_season_method_is_not_beaten():
+    good = {k: G(.1, .01, .2) for k in ("season", "season_near", "brightness", "water")}
+    assert final_verdict(0.50, good | {"season": G(.05, 0.0, .1)}) == "WEAK"

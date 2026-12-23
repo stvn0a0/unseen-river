@@ -45,6 +45,12 @@ the same camera. It shows what a camera's own history is worth.
 
 ## First milestone: practice cameras
 
+**Best model.** The 12 fine-tuning configurations (see below) are ranked by their
+close-date median on practice cameras. The winning setup is then judged on its
+three-run average, taken camera by camera. The go or stop rule below is applied
+to the model that would ship: the fine-tuned model or the small layer, as decided
+under "Does the extra training earn its place?".
+
 | Outcome | Rule | What happens |
 |---|---|---|
 | Go | On close-date pairs, the best model beats the time-of-year guess by a median of at least 0.10, with the whole range above 0, and its all-pairs median is at least 0.35 | Continue |

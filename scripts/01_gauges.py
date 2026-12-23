@@ -7,8 +7,6 @@ stopped at any moment: run it again and it goes on where it was.
 """
 
 import argparse
-import json
-import os
 import sys
 import urllib.error
 from datetime import datetime
@@ -16,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from unseen_river.store import read_json, write_atomically, write_json
 from unseen_river.usgs import (NETWORK_ERRORS, BadReply, Client, RateLimited, pick_series,
                                select_candidates)
 
@@ -30,23 +29,6 @@ RUN_WIDE_ATTEMPTS = 3
 
 class Skip(Exception):
     """The service answered, and the site can't be used."""
-
-
-def write_atomically(path: Path, write) -> None:
-    """Fill a temporary file with write(file), then rename it over path."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(path.name + ".part")
-    with open(part, "wb") as file:
-        write(file)
-    os.replace(part, path)
-
-
-def write_json(path: Path, value) -> None:
-    write_atomically(path, lambda file: file.write(json.dumps(value, indent=1).encode()))
-
-
-def read_json(path: Path, default):
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
 def asked_again(call):

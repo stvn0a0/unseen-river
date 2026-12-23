@@ -6,8 +6,9 @@ import sys
 from datetime import datetime, timedelta
 
 import numpy as np
+import pytest
 
-from unseen_river.sampling import Sample, choose, extremes, join, midday, usable
+from unseen_river.sampling import Sample, choose, extremes, join, midday, taken_at, usable
 
 ALASKA = -150.0  # local sun time is UTC - 10 h
 NOON = datetime(2026, 5, 1, 12, 0)
@@ -124,3 +125,16 @@ def test_usable_needs_enough_photos_over_enough_time():
     assert usable(samples(200, days=360)) is None
     assert usable(samples(200, days=365)) is None
     assert usable([]) == "few photos"
+
+
+@pytest.mark.parametrize("name", [
+    "no-separator.jpg", "cam___yesterday.jpg", "cam___2026-05-01T12-00-00Z.png",
+    "cam___2026-13-01T12-00-00Z.jpg", "",
+])
+def test_midday_ignores_a_name_in_another_format(name):
+    assert taken_at(name) is None
+    assert midday([name, photo(NOON)], 0.0) == [(NOON, photo(NOON))]
+
+
+def test_taken_at_reads_the_time_in_the_name():
+    assert taken_at(photo(NOON)) == NOON

@@ -18,7 +18,7 @@ def _above_zero(gain: Gain) -> bool:
 
 
 def practice_verdict(all_pairs_median: float, close_gains_over_season: list[Gain]) -> str:
-    """"GO", "STOP" or "ASK" (stop and decide) for the best model on practice cameras.
+    """Returns "GO", "STOP" or "ASK" (stop and decide) for the best model on practice cameras.
 
     close_gains_over_season holds one gain for each of the two season methods.
     """
@@ -36,7 +36,7 @@ def ship_finetuned(close_gain_over_small: Gain) -> bool:
 
 
 def final_verdict(all_pairs_median: float, close_gains: dict[str, Gain]) -> str:
-    """"STRONG", "MODEST" or "WEAK" for the final test.
+    """Returns "STRONG", "MODEST" or "WEAK" for the final test.
 
     close_gains is keyed by the method beaten: season, season_near, brightness, water.
     """

@@ -8,8 +8,6 @@ couldn't be fetched is tried again on the next run.
 """
 
 import argparse
-import json
-import os
 import sys
 from collections import Counter
 from datetime import datetime
@@ -17,31 +15,23 @@ from pathlib import Path
 
 import numpy as np
 
-from unseen_river.sampling import choose, extremes, join, midday, usable
+from unseen_river.sampling import choose, extremes, join, midday, taken_at, usable
+from unseen_river.store import read_json, write_json
 from unseen_river.usgs import NETWORK_ERRORS, BadReply, Client, select_candidates
 
 ROOT = Path(__file__).resolve().parents[1]
 # A day or two wider than the local dates we keep, which midday() then applies.
 ASK_FROM, ASK_TO = datetime(2025, 6, 14), datetime(2026, 12, 17)
+GIVE_UP_AFTER = 5
 
 
-def read_json(path: Path, default):
-    # Read in one go: step 1 can't replace a file that is open here.
-    return json.loads(path.read_bytes()) if path.exists() else default
-
-
-def write_json(path: Path, value) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(path.name + ".part")
-    part.write_text(json.dumps(value, indent=1, sort_keys=True), encoding="utf-8")
-    os.replace(part, path)
-
-
-def joined_samples(client, record: dict, readings: Path) -> list:
+def joined_samples(client, record: dict, readings: Path) -> tuple[list, int]:
+    """The camera's joined samples, and how many photo names couldn't be read."""
     with np.load(readings) as gauge:
         times, levels = gauge["time"], gauge["level"]
     names = client.photo_names(record["cam_id"], ASK_FROM, ASK_TO)
-    return join(midday(names, record["lon"]), times, levels)
+    bad = sum(taken_at(name) is None for name in names)
+    return join(midday(names, record["lon"]), times, levels), bad
 
 
 def as_json(samples: list) -> list[dict]:
@@ -63,16 +53,18 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
          if r["cam_id"] not in unusable and not (data / "samples" / f"{r['cam_id']}.json").exists()),
         key=lambda r: r["cam_id"])[:limit]
 
-    failed = 0
+    failed = in_a_row = bad_names = 0
     for number, record in enumerate(pending, 1):
         cam_id = record["cam_id"]
         try:
-            samples = joined_samples(client, record, data / "gauges" / f"{record['site']}.npz")
+            samples, bad = joined_samples(client, record, data / "gauges" / f"{record['site']}.npz")
         except (*NETWORK_ERRORS, BadReply) as error:
             # Not a fact about the camera, so it is tried again on the next run.
             failed += 1
+            in_a_row += 1
             outcome = f"failed, left for the next run: {error!r}"
         else:
+            in_a_row = 0
             reason = usable(samples)
             if reason:
                 unusable[cam_id] = reason
@@ -84,11 +76,19 @@ def run(client, data: Path, pilot: dict[str, str], limit: int | None = None) -> 
                 write_json(data / "samples" / f"{cam_id}.json", dict(
                     cam_id=cam_id, site=record["site"], samples=as_json(chosen), extremes=as_json(extra)))
                 outcome = f"saved {len(chosen)} samples and {len(extra)} extremes of {len(samples)} joined"
+            if bad:
+                bad_names += bad
+                outcome += f" ({bad} bad names ignored)"
         print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {number}/{len(pending)} {cam_id} {outcome}", flush=True)
+        if in_a_row == GIVE_UP_AFTER:
+            print(f"Stopping after {GIVE_UP_AFTER} failures in a row.", flush=True)
+            break
 
     waiting = sum(1 for cam in select_candidates(cameras, pilot)
                   if cam["nwisId"] not in ready and cam["nwisId"] not in skipped)
     print(f"Done: {client.requests} requests made, {failed} cameras failed.")
+    if bad_names:
+        print(f"bad photo names ignored: {bad_names}")
     print(f"usable: {len(list((data / 'samples').glob('*.json')))}")
     for reason, count in sorted(Counter(unusable.values()).items()):
         print(f"unusable, {reason}: {count}")

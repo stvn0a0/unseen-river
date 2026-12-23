@@ -1,8 +1,9 @@
 """Which photos each camera contributes, and the gauge reading joined to each.
 
 All times are UTC without a zone. A photo's name ends in the moment it was
-taken, and starts with the camera id and three underscores. Random draws are
-seeded from the camera id and don't depend on the order of what they draw from.
+taken, and starts with the camera id and three underscores; a name in any other
+format is ignored. Random draws are seeded from the camera id and don't depend
+on the order of what they draw from.
 """
 
 import random
@@ -23,6 +24,14 @@ class Sample(NamedTuple):
     level: float
 
 
+def taken_at(name: str) -> datetime | None:
+    """When the photo was taken, going by its name, or None if the name doesn't say."""
+    try:
+        return datetime.strptime(name.partition("___")[2], "%Y-%m-%dT%H-%M-%SZ.jpg")
+    except ValueError:
+        return None
+
+
 def midday(names: list[str], lon: float) -> list[tuple[datetime, str]]:
     """(time, name) of the photos we may use, oldest first.
 
@@ -31,7 +40,9 @@ def midday(names: list[str], lon: float) -> list[tuple[datetime, str]]:
     """
     kept = []
     for name in names:
-        time = datetime.strptime(name.rsplit("___", 1)[1], "%Y-%m-%dT%H-%M-%SZ.jpg")
+        time = taken_at(name)
+        if time is None:
+            continue
         local = time + timedelta(hours=lon / 15)
         if local.hour in MIDDAY_HOURS and FIRST_DAY <= local.date() <= LAST_DAY:
             kept.append((time, name))

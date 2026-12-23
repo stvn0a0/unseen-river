@@ -237,3 +237,9 @@ def test_order_is_fixed_and_does_not_depend_on_the_catalog_order():
     order = [c["nwisId"] for c in select_candidates(cameras, {})]
     assert order == [c["nwisId"] for c in select_candidates(cameras[::-1], {})]
     assert order != sorted(order)
+
+
+@pytest.mark.parametrize("body", [b"{}", b'"a.jpg"', b"null", b"[1]", b'[{"message": "no"}]', b'["a.jpg", null]'])
+def test_an_odd_photo_list_is_a_bad_reply(body):
+    with pytest.raises(BadReply):
+        Client(get=FakeGet(body)).photo_names("cam", datetime(2026, 1, 1), datetime(2026, 1, 3))

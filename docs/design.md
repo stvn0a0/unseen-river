@@ -123,7 +123,7 @@ For reference, not as a rival: the small layer trained on 32 labeled photos from
 | Outcome | Rule | What happens |
 |---|---|---|
 | Go | On close-date pairs, the best model beats the time-of-year guess by a median of at least 0.10, with the whole range above 0, and its all-pairs median is at least 0.35 | Continue |
-| Stop | The range for that gain includes 0 | Stop and review before any more work |
+| Stop | The range for that gain includes 0 or lies below it | Stop and review before any more work |
 | In between | Anything else | Review, write down a recommendation, then decide |
 
 **Does the extra training earn its place?** The fine-tuned model ships if it beats the small layer on close-date pairs from practice cameras, with the whole range of the median gain above 0. The comparison uses the average of its three training runs. Otherwise the small layer ships and the page says the extra training didn't help. Both go through the final test and both results are published. Fine-tuning gets a fixed budget of 12 practice configurations, including the choice of vision model and photo size. Only the winning setup gets three runs.

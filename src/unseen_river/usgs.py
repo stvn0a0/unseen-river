@@ -248,6 +248,8 @@ class Client:
         """File names of the camera's photos from start to end."""
         query = dict(camId=cam_id, after=_stamp(start), before=_stamp(end), limit=self._photo_limit)
         names = self._json(f"{PHOTO_API}/listFiles?{urlencode(query)}")
+        if not (isinstance(names, list) and all(isinstance(name, str) for name in names)):
+            raise BadReply("not a list of photo names")
         if len(names) >= self._photo_limit and end - start > timedelta(days=1):
             # A full reply may be cut off, so ask again for each half.
             middle = start + (end - start) / 2
