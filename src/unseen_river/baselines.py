@@ -60,6 +60,13 @@ def check_card() -> None:
         raise RuntimeError("less than 12 GB free on the graphics card: wait for the other job")
 
 
+def training_photos(cam: store.CameraRecord) -> tuple[np.ndarray, list[str], np.ndarray]:
+    """Times, names and levels of the photos a method learns from: the camera's own, then its extremes."""
+    return (np.concatenate([cam.times, np.array([s.time for s in cam.extra], dtype="datetime64[s]")]),
+            cam.names + [s.name for s in cam.extra],
+            np.concatenate([cam.levels, [s.level for s in cam.extra]]))
+
+
 def _ridge(X: np.ndarray, y: np.ndarray, weights: np.ndarray, penalty: float) -> np.ndarray:
     weighted = X * weights[:, None]
     return np.linalg.solve(weighted.T @ X + penalty * np.eye(X.shape[1]), weighted.T @ y)
@@ -86,9 +93,7 @@ class _Ranker:
     def fit(self, train: list[store.CameraRecord]) -> None:
         features, targets = [], []
         for cam in train:
-            times = np.concatenate([cam.times, np.array([s.time for s in cam.extra], dtype="datetime64[s]")])
-            names = cam.names + [s.name for s in cam.extra]
-            levels = np.concatenate([cam.levels, [s.level for s in cam.extra]])
+            times, names, levels = training_photos(cam)
             features.append(self._relative(cam, times, names))
             targets.append(rank_target(levels))
         counts = np.array([len(t) for t in targets])

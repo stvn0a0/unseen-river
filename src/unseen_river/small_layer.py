@@ -25,7 +25,7 @@ BATCH = 32
 # The precision each device works in. Cached rows of the two are kept apart.
 PRECISIONS = {"cuda": "float16", "cpu": "float32"}
 # Cached features are kept under this number. Raise it whenever how a photo is
-# prepared (_pixels) or how the features are joined (_join) changes.
+# prepared (photo_pixels) or how the features are joined (photo_features) changes.
 FEATURES_VERSION = 1
 
 
@@ -36,21 +36,27 @@ def _load(backbone: str, device: str):
     On the graphics card ("cuda") it needs 12 GB free; "cpu" does without the card.
     """
     import torch
-    from transformers import AutoImageProcessor, AutoModel
 
     if device == "cuda":
         check_card()
-    name, revision = BACKBONES[backbone]
+    model, mean, std = pretrained(backbone, BACKBONES[backbone][1], getattr(torch, PRECISIONS[device]))
+    return model.to(device), mean, std
+
+
+def pretrained(backbone: str, revision: str, dtype):
+    """A new copy of the pinned model, and the mean and spread it expects of photos' colors."""
+    from transformers import AutoImageProcessor, AutoModel
+
+    name = BACKBONES[backbone][0]
     pinned = dict(revision=revision, token=False)
     processor = AutoImageProcessor.from_pretrained(name, **pinned)
-    model = AutoModel.from_pretrained(
-        name, use_safetensors=True, dtype=getattr(torch, PRECISIONS[device]), **pinned)
+    model = AutoModel.from_pretrained(name, use_safetensors=True, dtype=dtype, **pinned)
     if backbone == "siglip2":  # it has a text half too
         model = model.vision_model
-    return model.to(device).eval(), processor.image_mean, processor.image_std
+    return model.eval(), processor.image_mean, processor.image_std
 
 
-def _pixels(images: list[Image.Image], size: int, mean: list[float], std: list[float]) -> np.ndarray:
+def photo_pixels(images: list[Image.Image], size: int, mean: list[float], std: list[float]) -> np.ndarray:
     """The whole of each photo resized to a square and normalized, as (photo, color, row, column)."""
     rows = np.stack([np.asarray(image.resize((size, size), Image.Resampling.BICUBIC), np.float32)
                      for image in images]) / 255
@@ -58,15 +64,18 @@ def _pixels(images: list[Image.Image], size: int, mean: list[float], std: list[f
     return rows.transpose(0, 3, 1, 2)
 
 
-def _join(backbone: str, output) -> np.ndarray:
-    """Each photo's features from the model's output."""
+def photo_features(backbone: str, model, pixels):
+    """Each photo's features, as a tensor, from pixels prepared by photo_pixels."""
     import torch
 
+    # DINOv2 fits its position embeddings to the size by itself. SigLIP2 has to be asked.
+    options = {"interpolate_pos_encoding": True} if backbone == "siglip2" else {}
+    output = model(pixel_values=pixels, **options)
     patches = output.last_hidden_state
     if backbone == "dinov2":  # its first token stands for the whole photo, not a patch
         patches = patches[:, 1:]
     parts = (output.pooler_output.float(), patches.float().mean(dim=1))
-    return torch.cat([torch.nn.functional.normalize(part, dim=1) for part in parts], dim=1).cpu().numpy()
+    return torch.cat([torch.nn.functional.normalize(part, dim=1) for part in parts], dim=1)
 
 
 def _embed(backbone: str, size: int, images: list[Image.Image], device: str) -> np.ndarray:
@@ -74,11 +83,9 @@ def _embed(backbone: str, size: int, images: list[Image.Image], device: str) -> 
 
     model, mean, std = _load(backbone, device)
     weights = next(model.parameters())
-    pixels = torch.from_numpy(_pixels(images, size, mean, std)).to(weights.device, weights.dtype)
-    # DINOv2 fits its position embeddings to the size by itself. SigLIP2 has to be asked.
-    options = {"interpolate_pos_encoding": True} if backbone == "siglip2" else {}
+    pixels = torch.from_numpy(photo_pixels(images, size, mean, std)).to(weights.device, weights.dtype)
     with torch.inference_mode():
-        return _join(backbone, model(pixel_values=pixels, **options))
+        return photo_features(backbone, model, pixels).cpu().numpy()
 
 
 def features(cam_id: str, names: list[str], backbone: str, size: int, device: str = "cuda") -> np.ndarray:

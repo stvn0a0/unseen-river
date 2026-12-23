@@ -218,7 +218,7 @@ def test_features_refuses_what_it_cannot_do(photos, cam_id, names, backbone, siz
 def test_photos_are_resized_whole_to_a_square_and_normalized():
     image = Image.new("RGB", (40, 20), (255, 0, 0))
     image.paste((0, 0, 255), (0, 0, 40, 2))  # a top strip that must not be cut off
-    pixels = small_layer._pixels([image], 20, mean=[0.5, 0.5, 0.5], std=[0.5, 0.25, 0.5])
+    pixels = small_layer.photo_pixels([image], 20, mean=[0.5, 0.5, 0.5], std=[0.5, 0.25, 0.5])
     assert pixels.shape == (1, 3, 20, 20) and pixels.dtype == np.float32
     assert pixels[0, :, 10, 10].tolist() == [1.0, -2.0, -1.0]
     assert pixels[0, 2, 0, 10] > 0.5
@@ -229,4 +229,6 @@ def test_pooled_and_mean_patch_features_are_each_scaled_to_length_1(backbone, pa
     # The first token is DINOv2's class token; SigLIP2 has none, so it is a patch like any other.
     output = SimpleNamespace(pooler_output=torch.tensor([[3.0, 4.0]]),
                              last_hidden_state=torch.tensor([[[6.0, 0.0], [0.0, 8.0]]]))
-    assert small_layer._join(backbone, output)[0] == pytest.approx([0.6, 0.8, *patch_mean])
+    model = lambda pixel_values, **options: output
+    joined = small_layer.photo_features(backbone, model, torch.zeros(1, 3, 2, 2))
+    assert joined[0].tolist() == pytest.approx([0.6, 0.8, *patch_mean])
