@@ -91,15 +91,23 @@ def _cameras(details: dict) -> str:
 
 def _fixes(details: dict) -> str:
     """The section on code that was fixed while the run was stopped, or nothing."""
-    fixes, versions = details.get("fixes", []), details.get("versions", [])
+    fixes = details.get("fixes", [])
     if not fixes:
         return ""
-    lines = [f"- Commit {fix['stopped']} stopped. Reason for the fix: {fix['reason']}" for fix in fixes]
+    lines = []
+    for fix in fixes:
+        lines += [f"- Commit {fix['stopped']} stopped, and commit {fix['fixed']} went on.",
+                  f"  - Reason for the fix: {fix['reason']}",
+                  f"  - Code files changed: {', '.join(fix['files']) or 'none that the test uses'}",
+                  f"  - Finished before the fix, and kept: {', '.join(fix['finished']) or 'no step'}",
+                  f"  - To see the change: `git diff {fix['stopped']} {fix['fixed']}`"]
     return "\n".join([
         "## The code was fixed during the run", "",
         "A bug in the code stopped the run before there was a result. The smallest fix was made, the rehearsal and the "
-        "freeze were repeated, and the run went on from its finished steps. No setting, model, photo or rule changed.",
-        "", *lines, f"- Commit {versions[-1]['commit']} finished the run.", "", ""])
+        "freeze were repeated, and the run went on from its finished steps.", "", *lines, "",
+        "The checksums show that the fitted models, the photos and the rules stayed the same. The rules allow no change "
+        "of a setting either. The program can't check that for a setting inside a code file, but you can: compare the "
+        "two versions with the command above.", "", ""])
 
 
 def _headline(details: dict) -> str:

@@ -7,43 +7,38 @@ Run it after a fresh rehearsal has passed, and commit both files:
 
 It refuses if anything the rehearsal used has changed since. It checks every
 original final photo for being broken or blank, which takes some minutes, and
-refuses if it finds one that isn't recorded as bad.
+refuses if it finds one that isn't recorded as bad. It also refuses if a final
+sample has no usable time, name or level, and says only how many.
 
 --after-fix is only for a final run that a bug in the code has stopped (see
-rules/RULES.md). It writes FREEZE.txt again if nothing but code has changed and
+rules/RULES.md), and only while there is no result. It writes FREEZE.txt again if nothing but code has changed and
 rules/fixes.json has the reason. FREEZE.json stays as it is.
 """
 
 import argparse
 import sys
 
-from unseen_river import freeze, lock, ready, rehearsal, store
+from unseen_river import freeze, lock, ready, store
 
 
 def freeze_once() -> None:
     if (store.ROOT / freeze.FREEZE_FILE).exists():
         raise ready.NotReady(f"{freeze.FREEZE_FILE} already exists: it is written once")
-    check_rehearsed()
+    ready.check_rehearsed()
     store.write_json(store.ROOT / freeze.STATE_FILE, freeze.state())
     lock.write_once(store.ROOT / freeze.FREEZE_FILE, lock.listing(store.ROOT, freeze.names(store.ROOT)))
 
 
 def freeze_after_fix() -> None:
     ready.check_unfinished()
-    stopped = ready.read_started()[-1]
+    ready.check_no_result()
+    stopped = ready.read_started()[0][-1]
     ready.fix_reason(stopped["commit"])
-    check_rehearsed()
+    ready.check_rehearsed()
     listing = lock.listing(store.ROOT, freeze.names(store.ROOT))
     ready.check_only_code_changed(stopped, listing)
     ready.check_data(store.read_object(store.ROOT / freeze.STATE_FILE, "versions", "models", "cameras"))
     store.write_atomically(store.ROOT / freeze.FREEZE_FILE, lambda file: file.write(listing.encode()))
-
-
-def check_rehearsed() -> None:
-    passed = store.read_json(rehearsal.folder(fresh=True) / rehearsal.PASSED, None)
-    if passed != freeze.used(store.ROOT):
-        raise ready.NotReady("no fresh rehearsal has passed with these very files. "
-                             "Run scripts/07_final_test.py --rehearse-fresh first")
 
 
 def main(argv: list[str] | None = None) -> None:

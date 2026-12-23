@@ -854,6 +854,29 @@ def test_every_final_site_needs_its_fields_to_be_frozen(frozen, change, message)
         freeze_step.main([])
 
 
+@pytest.mark.parametrize("field, value", [
+    ("time", "yesterday-77"), ("time", None), ("time", "2026-03-01T18:00:00+02:00"), ("name", ""), ("name", 77),
+    ("level", None), ("level", "77"), ("level", float("nan")), ("level", True), ("time", ...), ("name", ...),
+    ("level", ...)])
+def test_every_final_sample_must_be_usable_to_be_frozen_and_no_value_is_shown(frozen, field, value):
+    remove("rules/FREEZE.txt")(frozen, None)
+    before = (frozen / "rules" / "FREEZE.json").read_bytes()
+
+    def spoil_two(saved):
+        for sample in saved["samples"][3:5]:
+            if value is ...:
+                del sample[field]
+            else:
+                sample[field] = value
+
+    edit("samples/fi3.json", spoil_two)(frozen)
+    with pytest.raises(SystemExit) as stopped:
+        freeze_step.main([])
+    assert "2 of fi3's 16 samples have no usable time, name or level" in str(stopped.value)
+    assert "77" not in str(stopped.value) and "2026" not in str(stopped.value)
+    assert not (frozen / "rules" / "FREEZE.txt").exists() and (frozen / "rules" / "FREEZE.json").read_bytes() == before
+
+
 # The final cameras' data, the computer and the models are the frozen ones
 
 def spoil(name, content=b"x"):
@@ -1003,7 +1026,7 @@ def test_an_original_damaged_after_covering_can_be_restored(frozen, monkeypatch,
         patched.setattr(final, "predict", predict)
         with pytest.raises(OSError):
             step.main([])
-    assert "--resume can't go on yet" in capsys.readouterr().out
+    assert "It checks the photos" in capsys.readouterr().out
     store._final_unlocked = False
     refused(frozen, ["--resume"], "04_photos.py download")
     path.write_bytes(good)
@@ -1043,12 +1066,19 @@ def test_a_fixed_run_goes_on_and_the_result_says_so(frozen, monkeypatch, unbroke
             step.main(["--resume"])
     store._final_unlocked = False
     second = head(frozen)
+    started = (frozen / "results" / "final" / "STARTED.txt").read_text()
     step.main(["--resume"])
+    assert (frozen / "results" / "final" / "STARTED.txt").read_text() == started
     found, text = result(frozen), page(frozen)
     assert kept.items() <= {path.name: path.stat().st_mtime_ns for path in steps.iterdir()}.items()
     assert [version["commit"] for version in found["versions"]] == [first, second]
-    assert found["fixes"] == [dict(stopped=first, reason="A made-up bug.")]
-    assert all(part in text for part in (first, second, "A made-up bug.", "bug in the code"))
+    finished = ["cover", "cameras", "predictions-season", "predictions-season_near", "predictions-brightness"]
+    assert found["fixes"] == [dict(stopped=first, fixed=second, reason="A made-up bug.",
+                                   files=["src/unseen_river/other.py"], finished=finished)]
+    for part in (first, second, "A made-up bug.", "bug in the code", "src/unseen_river/other.py",
+                 f"git diff {first} {second}", ", ".join(finished), "The rules allow no change of a setting"):
+        assert part in text, part
+    assert "No setting" not in text  # which the program can't know
     before = json.loads(unbroken[0]["result.json"])
     assert found["summary"] == before["summary"] and before["fixes"] == []
     assert "bug" not in unbroken[0]["RESULT.md"].decode()
@@ -1066,6 +1096,94 @@ def test_a_fix_needs_a_note_on_the_version_that_stopped(frozen, monkeypatch, not
     with pytest.raises(SystemExit, match="Nothing was unlocked or written"):
         step.main(["--resume"])
     assert files(frozen) == before
+
+
+def test_a_second_fix_is_listed_after_the_first(frozen, monkeypatch):
+    crashed(frozen, monkeypatch, "cover.json")
+    first = fix(frozen)
+    with monkeypatch.context() as patched:
+        crash_at(patched, "predictions-season.json", True)
+        with pytest.raises(Killed):
+            step.main(["--resume"])
+    store._final_unlocked = False
+    second = head(frozen)
+    write("src/unseen_river/score2.py", "# more\n")(frozen, None)
+    store.write_json(frozen / "rules" / "fixes.json", {first: "One.", second: "Two."})
+    step.main(["--rehearse-fresh"])
+    freeze_step.main(["--after-fix"])
+    git(frozen, "add", "src", "rules")
+    git(frozen, "commit", "-q", "-m", "second fix")
+    step.main(["--resume"])
+    fixes = result(frozen)["fixes"]
+    assert [(one["stopped"], one["fixed"], one["reason"]) for one in fixes] == [
+        (first, second, "One."), (second, head(frozen), "Two.")]
+    assert [one["files"] for one in fixes] == [["src/unseen_river/other.py"], ["src/unseen_river/score2.py"]]
+    assert [one["finished"] for one in fixes] == [[], ["cover", "cameras"]]
+    assert "no step" in page(frozen)
+
+
+def fix_by_hand(root, stopped):
+    """A committed fix with its reason, a rehearsal and a FREEZE.txt that freeze.py did not write."""
+    write("src/unseen_river/other.py", "# fixed\n")(root, None)
+    store.write_json(root / "rules" / "fixes.json", {stopped: "A made-up bug."})
+    step.main(["--rehearse-fresh"])
+    freeze_by_hand(root)
+
+
+def freeze_by_hand(root):
+    write("rules/FREEZE.txt", lock.listing(root, freeze.names(root)))(root, None)
+    git(root, "add", "src", "rules")
+    git(root, "commit", "-q", "-m", "fix")
+
+
+@pytest.mark.parametrize("left", ["result.json", "result.json.part", "RESULT.md.part"])
+def test_no_new_code_once_there_is_a_result(frozen, monkeypatch, unbroken, left):
+    crashed(frozen, monkeypatch, "RESULT.md")
+    folder, stopped = frozen / "results" / "final", head(frozen)
+    if left != "result.json":
+        (folder / "result.json").replace(folder / left)
+    with pytest.raises(SystemExit, match="there is a result"):
+        fix(frozen)
+    freeze_by_hand(frozen)
+    refused(frozen, ["--resume"], "there is a result")
+    git(frozen, "reset", "-q", "--hard", stopped)
+    step.main(["--resume"])  # the code that was started with may still write the page
+    assert {**outcome(frozen), f"{left}": b""} == {**unbroken[0], f"{left}": b""}
+
+
+@pytest.mark.parametrize("how", ["deleted", "deleted and committed", "commit taken back"])
+def test_no_new_code_after_a_result_was_committed(frozen, how):
+    stopped = head(frozen)
+    step.main([])
+    store._final_unlocked = False
+    git(frozen, "add", "-A")
+    git(frozen, "commit", "-q", "-m", "result")
+    if how == "commit taken back":
+        git(frozen, "reset", "-q", "--soft", stopped)
+        git(frozen, "reset", "-q")
+    for name in ("RESULT.md", "result.json"):
+        (frozen / "results" / "final" / name).unlink()
+    if how == "deleted and committed":
+        git(frozen, "add", "-A")
+        git(frozen, "commit", "-q", "-m", "no result")
+    fix_by_hand(frozen, stopped)
+    refused(frozen, ["--resume"], "there is a result")
+    with pytest.raises(SystemExit, match="there is a result"):
+        freeze_step.main(["--after-fix"])
+
+
+@pytest.mark.parametrize("rehearsed", ["never", "before the fix"])
+def test_new_code_must_have_passed_a_fresh_rehearsal(frozen, monkeypatch, rehearsed):
+    crashed(frozen, monkeypatch)
+    if rehearsed == "never":
+        shutil.rmtree(frozen / "data" / "rehearsal")
+    stopped = head(frozen)
+    write("src/unseen_river/other.py", "# fixed\n")(frozen, None)
+    store.write_json(frozen / "rules" / "fixes.json", {stopped: "A made-up bug."})
+    freeze_by_hand(frozen)
+    refused(frozen, ["--resume"], "--rehearse-fresh")
+    step.main(["--rehearse-fresh"])
+    step.main(["--resume"])
 
 
 def test_a_note_has_to_be_committed(frozen, monkeypatch):
@@ -1127,8 +1245,13 @@ def test_a_garbled_file_is_named_and_nothing_is_rehearsed_or_frozen(frozen, name
 def test_the_advice_to_resume_is_given_only_when_it_can_work(frozen, monkeypatch, capsys):
     with monkeypatch.context() as patched:
         crash_at(patched, "predictions-water.json", True)
+        real, loaded, hashed = FineTuned.__init__, [], []
+        patched.setattr(FineTuned, "__init__", lambda self, run: loaded.append(1) or real(self, run))
+        same = freeze.changes
+        patched.setattr(freeze, "changes", lambda *a: hashed.append(1) or same(*a))
         with pytest.raises(Killed):
             step.main([])
+        assert (len(loaded), len(hashed)) == (1, 1)  # before the start, and not again for the advice
     assert "go on with --resume" in capsys.readouterr().out
     store._final_unlocked = False
     with monkeypatch.context() as patched:

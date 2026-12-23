@@ -11,8 +11,12 @@ scripts/freeze.py writes two files after a fresh rehearsal has passed:
 
 import hashlib
 import json
+import math
 from collections.abc import Iterator
+from datetime import datetime
 from pathlib import Path
+
+import numpy as np
 
 from unseen_river import environment, finetune, lock, shortcuts, store
 
@@ -93,6 +97,33 @@ def _cameras() -> Iterator[tuple[str, Path, dict]]:
         yield cam_id, store.DATA / "samples" / f"{cam_id}.json", entry
 
 
+def _usable(sample) -> bool:
+    """True if the sample has a time, a name and a level that the final test can use."""
+    try:
+        time, name, level = sample["time"], sample["name"], sample["level"]
+        if datetime.fromisoformat(time).tzinfo is not None:
+            return False
+        np.datetime64(time, "s")  # as store.records() reads it
+        return (isinstance(name, str) and name != "" and isinstance(level, int | float)
+                and not isinstance(level, bool) and math.isfinite(level))
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
+
+
+def check_samples() -> None:
+    """Raise ValueError unless every final sample is usable. Says how many are not, and never a value."""
+    found = []
+    for cam_id, path, _ in _cameras():
+        samples = store.read_object(path, "samples")["samples"]
+        if not isinstance(samples, list):
+            raise ValueError(f"{cam_id}'s samples are not a list")
+        useless = sum(not _usable(sample) for sample in samples)
+        if useless:
+            found.append(f"{useless} of {cam_id}'s {len(samples)} samples have no usable time, name or level")
+    if found:
+        raise ValueError("; ".join(found))
+
+
 def camera_data() -> dict[str, dict]:
     """The checksums of each final camera's data. Its content is only hashed, and its photos only checked.
 
@@ -121,6 +152,7 @@ def camera_data() -> dict[str, dict]:
 
 def state() -> dict:
     """What FREEZE.json holds."""
+    check_samples()
     return dict(versions=environment.versions(), models=environment.model_files(), cameras=camera_data())
 
 

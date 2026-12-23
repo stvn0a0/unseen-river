@@ -7,12 +7,13 @@ wrong, it raises NotReady with the reason.
 
 import contextlib
 import dataclasses
+import itertools
 import subprocess
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
-from unseen_river import baselines, captions, final, freeze, lock, shortcuts, store
+from unseen_river import baselines, captions, final, freeze, lock, rehearsal, shortcuts, store
 
 FIXES = "rules/fixes.json"  # for each commit whose code stopped a run, the reason for the fix
 VERSION = ("commit", "freeze")  # what a version of the code is known by
@@ -42,22 +43,39 @@ class Start:
 
     versions: list[dict[str, str]]  # each version of the code so far, the current one last
     new: bool  # whether STARTED.txt doesn't name the current one yet
-    fixes: list[dict[str, str]]  # for each version but the current one: stopped (its commit) and reason
+    fixes: list[dict]  # one for each version after the first, see _fix()
     frozen: final.Frozen
     cameras: dict  # FREEZE.json's
 
 
 # The run so far
 
-def read_started() -> list[dict[str, str]]:
-    """The versions in STARTED.txt: one when the run was started, and one for each fix since."""
+def started_text(start: Start, time: str) -> str:
+    """What to add to STARTED.txt for the current version of the code."""
+    first = len(start.versions) == 1
+    lines = [f"{'started' if first else 'fixed'} {time}", *(f"{key} {start.versions[-1][key]}" for key in VERSION)]
+    if not first:
+        lines.append(f"finished {' '.join(start.fixes[-1]['finished']) or 'none'}")
+    return "\n".join(lines) + "\n"
+
+
+def read_started() -> tuple[list[dict[str, str]], list[list[str]]]:
+    """The versions in STARTED.txt, and for each one after the first the steps that were finished at that fix."""
     lines = (final.final_folder() / final.STARTED).read_text(encoding="utf-8").splitlines()
     pairs = [line.split(" ", 1) for line in lines]
-    blocks = [dict(pair for pair in pairs[n:n + 3] if len(pair) == 2) for n in range(0, len(pairs), 3)]
-    if not blocks or any(list(block) != ["started" if n == 0 else "fixed", *VERSION]
-                         for n, block in enumerate(blocks)):
+    blocks = [dict(pair for pair in block if len(pair) == 2)
+              for block in [pairs[:3], *(pairs[n:n + 4] for n in range(3, len(pairs), 4))]]
+    if any(list(block) != (["fixed", *VERSION, "finished"] if n else ["started", *VERSION])
+           for n, block in enumerate(blocks)):
         raise NotReady(f"results/final/{final.STARTED} can't be read")
-    return [{key: block[key] for key in VERSION} for block in blocks]
+    finished = [[] if block["finished"] == "none" else block["finished"].split() for block in blocks[1:]]
+    return [{key: block[key] for key in VERSION} for block in blocks], finished
+
+
+def finished_steps() -> list[str]:
+    """The steps that the run has saved so far."""
+    return [step for step in final.STEPS
+            if step != final.UNREADABLE and final.step_file(final.final_folder(), step).exists()]
 
 
 def check_unfinished() -> None:
@@ -120,29 +138,67 @@ def fix_reason(stopped: str) -> str:
     return reason.strip()
 
 
+def check_no_result() -> None:
+    """Raise NotReady if the run has given a result, even one that was deleted since. Then no other code may go on."""
+    names = [f"results/final/{name}" for name in (final.DETAILS, final.PAGE)]
+    found = [name + part for name in names for part in ("", ".part") if (store.ROOT / (name + part)).exists()]
+    # --reflog also finds a commit that was taken back
+    if not found and (git("ls-files", "--", *names).strip()
+                      or git("log", "-1", "--format=%H", "--full-history", "--all", "--reflog", "--", *names).strip()):
+        found = ["it is in git"]
+    if found:
+        raise NotReady(f"there is a result ({', '.join(found)}), so the run can't go on with other code. Only the "
+                       "commit that wrote it may finish the page")
+
+
+def _files_changed(before: str, now: str) -> list[str]:
+    """The files that differ between two FREEZE.txt texts."""
+    before, now = lock.parse(before), lock.parse(now)
+    return [name for name in sorted(before.keys() | now.keys()) if before.get(name) != now.get(name)]
+
+
+def _listing_at(commit: str) -> str:
+    return git("show", f"{commit}:{freeze.FREEZE_FILE}")
+
+
 def check_only_code_changed(stopped: dict[str, str], listing: str) -> None:
     """Raise NotReady unless this FREEZE.txt differs from that of the version that stopped in code files only."""
-    text = git("show", f"{stopped['commit']}:{freeze.FREEZE_FILE}")
-    before, now = lock.parse(text), lock.parse(listing)
-    other = [name for name in sorted(before.keys() | now.keys())
-             if before.get(name) != now.get(name) and not freeze.is_code(name)]
+    other = [name for name in _files_changed(_listing_at(stopped["commit"]), listing) if not freeze.is_code(name)]
     if other:
         raise NotReady(f"only code may change while the final test is stopped, but these did too: {', '.join(other)}")
 
 
-def _versions(resuming: bool) -> tuple[list[dict[str, str]], bool, list[dict[str, str]]]:
+def check_rehearsed() -> None:
+    """Raise NotReady unless a fresh rehearsal has passed with the files, software and models in use now."""
+    passed = store.read_json(rehearsal.folder(fresh=True) / rehearsal.PASSED, None)
+    if passed != freeze.used(store.ROOT):
+        raise NotReady("no fresh rehearsal has passed with these very files. "
+                       "Run scripts/07_final_test.py --rehearse-fresh first")
+
+
+def _fix(before: dict[str, str], after: dict[str, str], finished: list[str]) -> dict:
+    """What the result says about going from one version of the code to the next."""
+    stopped, fixed = before["commit"], after["commit"]
+    return dict(stopped=stopped, fixed=fixed, reason=fix_reason(stopped),
+                files=_files_changed(_listing_at(stopped), _listing_at(fixed)), finished=finished)
+
+
+def _versions(resuming: bool) -> tuple[list[dict[str, str]], bool, list[dict]]:
     """Start's versions, new and fixes."""
     now = dict(commit=git("rev-parse", "HEAD").strip(), freeze=lock.checksum(store.ROOT / freeze.FREEZE_FILE))
     if not resuming:
         return [now], True, []
-    versions = read_started()
+    versions, finished = read_started()
     new = versions[-1] != now
     if new:
+        check_no_result()
         fix_reason(versions[-1]["commit"])
         check_only_code_changed(versions[-1], (store.ROOT / freeze.FREEZE_FILE).read_text(encoding="utf-8"))
+        check_rehearsed()
         versions.append(now)
-    return versions, new, [dict(stopped=version["commit"], reason=fix_reason(version["commit"]))
-                           for version in versions[:-1]]
+        finished.append(finished_steps())
+    return versions, new, [_fix(before, after, steps)
+                           for (before, after), steps in zip(itertools.pairwise(versions), finished, strict=True)]
 
 
 # Photos and data
@@ -192,8 +248,11 @@ def try_models(frozen: final.Frozen) -> None:
         shortcuts.check_cameras(frozen.methods[frozen.decision["ships"]], [cam])  # the snow flag's text half too
 
 
-def check_ready(resuming: bool) -> Start:
-    """Every check, the quick ones first."""
+def check_project(resuming: bool) -> tuple[list[dict[str, str]], bool, list[dict]]:
+    """The checks that load no model and read no photo: the run so far, the project's files and git.
+
+    Returns Start's versions, new and fixes.
+    """
     if resuming:
         check_unfinished()
     else:
@@ -203,7 +262,12 @@ def check_ready(resuming: bool) -> Start:
         freeze.check_files(store.ROOT)
     _check_committed(resuming)
     with refusing(f"results/final/{final.STARTED} and the freeze can't be compared"):
-        versions, new, fixes = _versions(resuming)
+        return _versions(resuming)
+
+
+def check_ready(resuming: bool) -> Start:
+    """Every check, the quick ones first."""
+    versions, new, fixes = check_project(resuming)
     with refusing("the graphics card can't be used"):
         baselines.check_card()
     if not resuming:

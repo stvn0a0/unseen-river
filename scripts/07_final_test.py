@@ -91,23 +91,23 @@ def write_started(start: ready.Start) -> None:
     """Name the current version of the code in STARTED.txt, after those it names already."""
     path = final.final_folder() / final.STARTED
     before = path.read_text(encoding="utf-8") if path.exists() else ""
-    text = before + f"{'fixed' if before else 'started'} {datetime.now(UTC):%Y-%m-%dT%H:%M:%SZ}\n" + "".join(
-        f"{key} {start.versions[-1][key]}\n" for key in ready.VERSION)
+    text = before + ready.started_text(start, f"{datetime.now(UTC):%Y-%m-%dT%H:%M:%SZ}")
     store.write_atomically(path, lambda file: file.write(text.encode()))
 
 
 def say_how_to_go_on() -> None:
-    """After a run has stopped: whether --resume can go on now."""
+    """After a run has stopped: whether --resume can go on, as far as a quick look at the files and git tells."""
     if (final.final_folder() / final.PAGE).exists():
         say("The final test has finished, though an error came after that.")
         return
     try:
-        ready.check_ready(resuming=True)
+        ready.check_project(resuming=True)
     except ready.NotReady as error:
         say(f"The final test stopped before its end. What it had saved is kept, but --resume can't go on yet: {error}")
     else:
-        say("The final test stopped before its end. What it had saved is kept: go on with --resume. If the error is a "
-            "bug in the code it will come again: then see rules/RULES.md.")
+        say("The final test stopped before its end. What it had saved is kept: go on with --resume. It checks the "
+            "photos, the models, the software and the graphics card before it goes on, and may still refuse. If the "
+            "error is a bug in the code it will come again: then see rules/RULES.md.")
 
 
 def final_test(resuming: bool) -> None:
