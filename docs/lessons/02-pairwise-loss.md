@@ -104,8 +104,9 @@ at w = 0 and use a learning rate of 0.1.
 | 1 | 0.100 | 0.200 | 0.598 | 0.450 | +0.090 |
 | 2 | 0.190 | 0.380 | 0.521 | | |
 
-The loss falls and the push gets gentler. The real model does the same with about
-90 million numbers in place of one.
+The loss falls and the push gets gentler. The real model does the same with many
+numbers in place of one: it has about 90 million, and we adjust about 30 million
+of them (with 4 blocks trained).
 
 **Pause.** What if both photos had 3? Then the change is 0.1 x push x 0 = 0.
 Whatever two photos have in common teaches nothing. The camera, the bridge and the

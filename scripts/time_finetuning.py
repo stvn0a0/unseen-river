@@ -63,10 +63,12 @@ def made_up_cameras(folder: Path) -> list[store.CameraRecord]:
 def measure(cams: list[store.CameraRecord], folder: Path) -> list[dict]:
     """Seconds per step, peak memory and seconds per scored photo of every run in RUNS."""
     found = []
+    # A camera with no usable pair of photos is left out of training, so it counts for no steps.
+    cameras = len(finetune.PairSampler(cams, 1)) // finetune.PAIRS_PER_CAMERA
     for backbone, size, blocks, steps in RUNS:
         batch = finetune.BATCH_PAIRS[size]
-        finetune.PAIRS_PER_CAMERA = math.ceil(steps * batch / len(cams))
-        steps = math.ceil(len(cams) * finetune.PAIRS_PER_CAMERA / batch)  # in one epoch
+        finetune.PAIRS_PER_CAMERA = math.ceil(steps * batch / cameras)
+        steps = math.ceil(cameras * finetune.PAIRS_PER_CAMERA / batch)  # in one epoch
         config = finetune.Config(backbone, size, 1e-5, blocks, epochs=1, augment=True, seed=1)
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
@@ -114,13 +116,15 @@ def report(found: list[dict], total: float, pairs_per_camera: int, real: bool) -
     photos = ("real photos from training cameras" if real else
               "**made-up photos** (noise, 1280x720 JPEGs), because the real ones weren't available yet.\n"
               "It will be repeated on real training photos before the full run")
+    reading = ("Reading and preparing the photos is included." if real else
+               "Reading and preparing the photos is included, but they were read over and over, so mostly\n"
+               "from memory and not from the disk.")
     rows = [f"| {r['backbone']} | {r['size']} | {r['blocks']} | {r['batch']} | {r['steps']} | {r['step']:.3f} | "
             f"{r['peak']:.1f} | {hours(r, 1, pairs_per_camera) * 60:.0f} | {r['score'] * 1000:.0f} |" for r in found]
     return f"""# How long fine-tuning takes
 
 Measured on {torch.cuda.get_device_name(0)} with {photos}.
-Reading and preparing the photos is included, but they were read over and over, so mostly
-from memory and not from the disk. Other programs were running too. Written by `scripts/time_finetuning.py`.
+{reading} Other programs were running too. Written by `scripts/time_finetuning.py`.
 
 | Model | Photo size | Blocks trained | Pairs per step | Steps timed | Seconds per step | Peak memory, GB | Minutes per epoch* | Scoring, ms per photo |
 |---|---|---|---|---|---|---|---|---|

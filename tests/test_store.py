@@ -1,5 +1,6 @@
 """Shared paths and files, the camera records and the final-test guard."""
 
+import os
 import numpy as np
 import pytest
 
@@ -103,3 +104,14 @@ def test_bad_photos_are_left_out_of_every_record(data):
         assert cam.levels.tolist() == [level] and len(cam.times) == 1
         assert cam.times.tolist()[0].day == day
         assert cam.extra == []
+
+
+def test_a_file_is_on_the_disk_before_it_takes_the_name(tmp_path, monkeypatch):
+    synced = []
+
+    def fsync(number):
+        synced.append(((tmp_path / "a.json.part").read_bytes(), (tmp_path / "a.json").exists()))
+
+    monkeypatch.setattr(os, "fsync", fsync)
+    store.write_json(tmp_path / "a.json", 1)
+    assert synced == [(b"1", False)]  # flushed, and not yet renamed

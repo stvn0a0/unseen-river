@@ -192,7 +192,9 @@ class RiverRanker(torch.nn.Module):
 
     def forward(self, pixels: torch.Tensor) -> torch.Tensor:
         features = small_layer.photo_features(self.name, self.backbone, pixels)
-        # In full precision always: half precision would give close photos the same score.
+        # The head runs in float32, because half precision would give close photos the same score.
+        # Only the head does: in training the features come out of a bfloat16 pass, and
+        # SigLIP2's pooled one arrives already rounded to bfloat16.
         with torch.autocast(pixels.device.type, enabled=False):
             return self.head(features.float()).squeeze(1)
 
@@ -304,6 +306,13 @@ def _save(out: Path, run: dict, model: RiverRanker, optimizer: torch.optim.Optim
                 path.unlink()
 
 
+def _use_card() -> None:
+    """Check that the graphics card has 12 GB free, and keep this process to CARD_LIMIT of it."""
+    check_card()
+    total = torch.cuda.get_device_properties(0).total_memory
+    torch.cuda.set_per_process_memory_fraction(min(1.0, CARD_LIMIT / total))
+
+
 def train(config: Config, train_cams: list[store.CameraRecord], out: Path, device: str = "cuda") -> Path:
     """Fine-tune on the training cameras, in the folder out, and return out, for FineTuned.
 
@@ -324,9 +333,7 @@ def train(config: Config, train_cams: list[store.CameraRecord], out: Path, devic
         print(f"{out.name}: finished already", flush=True)
         return out
     if device == "cuda":
-        check_card()
-        total = torch.cuda.get_device_properties(0).total_memory
-        torch.cuda.set_per_process_memory_fraction(min(1.0, CARD_LIMIT / total))
+        _use_card()
     try:
         _train(config, train_cams, out, run, device)
     except torch.OutOfMemoryError as error:
@@ -385,7 +392,7 @@ class FineTuned:
         if run["epoch"] != self.config.epochs:
             raise ValueError(f"{checkpoint} holds {run['epoch']} of {self.config.epochs} epochs: finish it first")
         if device == "cuda":
-            check_card()
+            _use_card()
         self.device = device
         model = RiverRanker(self.config.backbone, self.config.trainable_blocks, run["revision"])
         model.load_state_dict(safetensors.torch.load_file(_weights_file(checkpoint, run["epoch"])))

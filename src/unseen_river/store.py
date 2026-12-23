@@ -56,11 +56,13 @@ class CameraRecord:
 
 
 def write_atomically(path: Path, write) -> None:
-    """Fill a temporary file with write(file), then rename it over path."""
+    """Fill a temporary file with write(file), put it on the disk, then rename it over path."""
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_name(path.name + ".part")
     with open(part, "wb") as file:
         write(file)
+        file.flush()
+        os.fsync(file.fileno())  # or a crash could leave the new name on an empty file
     os.replace(part, path)
 
 

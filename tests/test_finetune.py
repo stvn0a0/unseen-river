@@ -396,3 +396,28 @@ def test_an_unfinished_run_is_not_used(project, monkeypatch):
     store.write_json(out / "run.json", saved | dict(epoch=1))
     with pytest.raises(ValueError, match="1 of 2 epochs"):
         FineTuned(out, device="cpu")
+
+
+# The card
+
+def test_the_card_is_capped_at_eleven_and_a_half_gigabytes(monkeypatch):
+    seen = []
+    monkeypatch.setattr(finetune, "check_card", lambda: seen.append("checked"))
+    monkeypatch.setattr(torch.cuda, "get_device_properties",
+                        lambda device: SimpleNamespace(total_memory=16 * 1024**3))
+    monkeypatch.setattr(torch.cuda, "set_per_process_memory_fraction", seen.append)
+    finetune._use_card()
+    assert seen == ["checked", pytest.approx(11.5 / 16)]
+
+
+def test_training_and_scoring_on_the_card_both_cap_it(project, monkeypatch):
+    out = train(CONFIG, project.train, project.out / "done", device="cpu")
+
+    def capped():
+        raise Killed  # before anything can reach a real card
+
+    monkeypatch.setattr(finetune, "_use_card", capped)
+    with pytest.raises(Killed):
+        FineTuned(out)
+    with pytest.raises(Killed):
+        train(CONFIG, project.train, project.out / "new")
