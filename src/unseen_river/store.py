@@ -7,6 +7,7 @@ cameras until unlock_final() has been called.
 
 import io
 import json
+import math
 import os
 from dataclasses import dataclass
 from datetime import datetime
@@ -78,6 +79,15 @@ def read_json(path: Path, default):
     return json.loads(path.read_bytes()) if path.exists() else default
 
 
+def without_nan(value):
+    """The same value with None for every NaN, which plain JSON can't hold."""
+    if isinstance(value, dict):
+        return {key: without_nan(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [without_nan(item) for item in value]
+    return None if isinstance(value, float) and math.isnan(value) else value
+
+
 def unlock_final() -> None:
     """Let this process read the final-test levels. Only for the final-test script."""
     global _final_unlocked
@@ -119,6 +129,19 @@ def save_photo(path: Path, data: bytes) -> bool:
     return True
 
 
+def bad_photos() -> dict[str, dict[str, str]]:
+    """For each camera, the photos that are no use and why."""
+    return read_json(DATA / "bad_photos.json", {})
+
+
+def record_bad(bad: dict, photos: list[tuple[str, str, str]]) -> None:
+    """Add (camera, name, reason) entries to bad, which bad_photos() gave, and save it."""
+    for cam_id, name, reason in photos:
+        bad.setdefault(cam_id, {})[name] = reason
+    if photos:
+        write_json(DATA / "bad_photos.json", bad)
+
+
 def group_of(cam_id: str) -> str:
     split = json.loads(SPLIT.read_bytes())
     for group in GROUPS:
@@ -154,7 +177,7 @@ def records(group: str) -> list[CameraRecord]:
     check_unlocked(group)
     split = json.loads(SPLIT.read_bytes())
     sites = {record["site"]: record for record in json.loads((DATA / "sites.json").read_bytes())}
-    bad = read_json(DATA / "bad_photos.json", {})
+    bad = bad_photos()
     cameras = []
     for cam_id in split[group]:
         locked = split["cameras"][cam_id]

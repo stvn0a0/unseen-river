@@ -131,6 +131,8 @@ def features(cam_id: str, names: list[str], backbone: str, size: int, device: st
 class SmallLayer(_Ranker):
     """A ridge on the features of one backbone at one size."""
 
+    _settings = ("backbone", "size", "penalty")
+
     def __init__(self, backbone: str, size: int, penalty: float, device: str = "cuda"):
         self.backbone, self.size, self.penalty, self.device = backbone, size, penalty, device
 

@@ -241,6 +241,23 @@ def test_the_gap_of_two_low_precision_scores_is_not_rounded(saved):
     assert chance == probability(float(first) - float(second), 2.0)
 
 
+def test_applying_the_rule_to_many_pairs_answers_what_judging_each_does(saved):
+    first, right = np.array([1.0, 1.2, 0.4, 0.0, 6.0]), np.array([1, 0, 1, 0.5, 1])
+    weights = np.array([1.0, 2, 3, 4, 5])
+    judge = abstain.load_rule("m1", saved)
+    told = np.array([judge(score, 0.0)[0] != abstain.CANNOT_TELL for score in first])
+    assert told.tolist() == [True, True, False, False, True]
+    found = abstain.apply_rule(abstain.saved_rule("m1", saved), first, right, weights)
+    assert found == pytest.approx((8 / 15, 6 / 8))
+
+
+def test_applying_the_rule_with_nothing_to_answer(saved):
+    rule = abstain.saved_rule("m1", saved)
+    assert np.isnan(abstain.apply_rule(rule, *[np.empty(0)] * 3)).all()
+    answered, accuracy = abstain.apply_rule(rule, np.array([0.1]), np.ones(1), np.ones(1))
+    assert answered == 0 and np.isnan(accuracy)
+
+
 def test_a_rule_made_for_another_model_is_refused(saved):
     with pytest.raises(ValueError, match="another model"):
         abstain.load_rule("m2", saved)

@@ -339,7 +339,7 @@ def test_nothing_is_fitted_when_a_locked_file_has_changed(project, tmp_path, mon
 
 
 def test_a_score_that_is_missing_is_written_as_null(tmp_path):
-    assert practice.without_nan(dict(a=[float("nan"), 0.5], b="x", c=3)) == dict(a=[None, 0.5], b="x", c=3)
+    assert store.without_nan(dict(a=[float("nan"), 0.5], b="x", c=3)) == dict(a=[None, 0.5], b="x", c=3)
 
 
 @pytest.mark.parametrize("remove, message", [

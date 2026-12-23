@@ -93,14 +93,6 @@ def fetch(client, cam_id: str, name: str) -> str | None:
     return None if saved else store.photo_problem(data)
 
 
-def record(bad: dict, photos: list[tuple[str, str, str]]) -> None:
-    """Add (camera, name, reason) entries to data/bad_photos.json."""
-    for cam_id, name, reason in photos:
-        bad.setdefault(cam_id, {})[name] = reason
-    if photos:
-        store.write_json(store.DATA / "bad_photos.json", bad)
-
-
 def still_works(client, wanted: dict[str, list[str]]) -> bool:
     """True if a photo saved earlier can be fetched right now, so we aren't blocked."""
     saved = next(((cam_id, name) for cam_id, names in wanted.items() for name in names
@@ -127,7 +119,7 @@ def download(client, stop: threading.Event | None = None) -> int:
     stop is set when the run ends, to cut short the client's waits.
     """
     stop = stop or threading.Event()
-    bad = store.read_json(store.DATA / "bad_photos.json", {})
+    bad = store.bad_photos()
     wanted = {}
     for group in ("train", "practice", "final"):
         wanted |= store.download_list(group)
@@ -158,15 +150,15 @@ def download(client, stop: threading.Event | None = None) -> int:
                     refusals += 1
                 else:
                     if reason in (None, "missing (404)"):
-                        record(bad, held)
+                        store.record_bad(bad, held)
                         held, refusals = [], 0
                     if reason:
-                        record(bad, [(cam_id, name, reason)])
+                        store.record_bad(bad, [(cam_id, name, reason)])
             if refusals == GIVE_UP_AFTER and checks_passed < MAX_CHECKS and still_works(client, wanted):
                 checks_passed += 1
                 print(f"{refusals} refusals in a row, but a saved photo can still be fetched: "
                       "recorded as bad.", flush=True)
-                record(bad, held)
+                store.record_bad(bad, held)
                 held, refusals = [], 0
             if GIVE_UP_AFTER in (in_a_row, refusals):
                 what = "refusals (401 or 403)" if refusals == GIVE_UP_AFTER else "failures"
@@ -184,7 +176,7 @@ def download(client, stop: threading.Event | None = None) -> int:
                 print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {number}/{len(pending)}", flush=True)
         else:
             if held and still_works(client, wanted):
-                record(bad, held)
+                store.record_bad(bad, held)
             elif held:
                 print(f"{len(held)} refused photos not recorded as bad: no saved photo could be "
                       "fetched again, so we may be blocked.")
@@ -212,29 +204,7 @@ def summarize(wanted: dict[str, list[str]], bad: dict[str, dict[str, str]]) -> N
 
 def cover() -> int:
     """Cover training and practice photos. Returns how many aren't downloaded yet."""
-    bad = store.read_json(store.DATA / "bad_photos.json", {})
-    covered = missing = 0
-    for group in ("train", "practice"):
-        for cam_id, names in store.download_list(group).items():
-            for name in names:
-                if name in bad.get(cam_id, {}) or store.photo_path(cam_id, name, masked=True).exists():
-                    continue
-                if not store.photo_path(cam_id, name, masked=False).exists():
-                    missing += 1
-                    continue
-                try:
-                    captions.cover_photo(cam_id, name)
-                except (OSError, ValueError, SyntaxError):
-                    original = store.photo_path(cam_id, name, masked=False)
-                    problem = store.photo_problem(original.read_bytes())
-                    if not problem:  # the original is fine, so something else is wrong
-                        raise
-                    record(bad, [(cam_id, name, problem)])
-                    print(f"unreadable, recorded as bad: {name}", flush=True)
-                    continue
-                covered += 1
-                if covered % PROGRESS_EVERY == 0:
-                    print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {covered} covered", flush=True)
+    covered, missing = captions.cover_cameras(store.download_list("train") | store.download_list("practice"))
     print(f"Done: {covered} photos covered, not downloaded yet: {missing}.")
     return missing
 

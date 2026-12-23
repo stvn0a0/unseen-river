@@ -53,6 +53,7 @@ BATCHES_AHEAD = 3
 CARD_LIMIT = 11.5 * 1024**3  # for tensors; what CUDA needs for itself comes on top
 
 RUN_FILE = "run.json"
+SCORES_FILE = "practice_scores.json"  # next to it: the run's scores on the practice cameras
 
 
 @dataclasses.dataclass(frozen=True)
@@ -287,6 +288,11 @@ def run_settings(config: Config, cams: list[store.CameraRecord]) -> dict:
 
 def _weights_file(out: Path, epoch: int) -> Path:
     return out / f"epoch-{epoch}.safetensors"
+
+
+def saved_weights(out: Path) -> Path:
+    """The weights of the last epoch saved in a run's folder."""
+    return _weights_file(out, json.loads((out / RUN_FILE).read_bytes())["epoch"])
 
 
 def _optimizer_file(out: Path, epoch: int) -> Path:

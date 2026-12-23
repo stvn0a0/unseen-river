@@ -10,6 +10,9 @@ on the camera's photos and, for training cameras, its extremes too. Every camera
 counts the same in a fit, however many photos it has.
 """
 
+import json
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
@@ -87,6 +90,25 @@ class _Ranker:
     """
 
     penalty = 1.0
+    _settings = ("penalty",)  # what has to be the same for a saved fit to be of use
+    _needed = ("_divisor", "_coefficients")  # of the fit, to predict
+
+    def _made_for(self) -> str:
+        return json.dumps([type(self).__name__, {name: getattr(self, name) for name in self._settings}])
+
+    def save_fit(self, path: Path) -> None:
+        """Save what predict needs, without pickle."""
+        found = {name: getattr(self, name) for name in self._needed}
+        store.write_atomically(path, lambda file: np.savez(file, made_for=np.array(self._made_for()), **found))
+
+    def load_fit(self, path: Path) -> None:
+        """Take a fit from save_fit instead of fitting. Raises ValueError if the method or a setting was another."""
+        with np.load(path, allow_pickle=False) as file:
+            if file["made_for"].item() != self._made_for():
+                raise ValueError(f"{path} holds another method's fit: {file['made_for'].item()}, "
+                                 f"not {self._made_for()}")
+            for name in self._needed:
+                setattr(self, name, file[name])
 
     def _features(self, cam: store.CameraRecord, times: np.ndarray, names: list[str]) -> np.ndarray:
         raise NotImplementedError
@@ -142,6 +164,8 @@ class SeasonNear(Season):
     """
 
     penalty = 0.1
+    _settings = ("penalty", "km")
+    _needed = ("_divisor", "_X", "_y", "_weights", "_lats", "_lons")
 
     def __init__(self, km: float = 500):
         self.km = km

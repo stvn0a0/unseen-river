@@ -323,11 +323,10 @@ def _eye_check_line(check: dict | None) -> str:
     return f"Snow flag checked by eye: {result}"
 
 
-def report_text(scores: pd.DataFrame, tags: pd.DataFrame, heading: str, eye_check: dict | None = None) -> str:
-    """shortcuts.md from check_cameras' two tables.
+def check_sections(scores: pd.DataFrame, tags: pd.DataFrame, snow_flag_line: str) -> str:
+    """The Markdown sections on each shortcut, from check_cameras' two tables.
 
-    heading says which model and cameras. eye_check is the result of the check of
-    the snow flag by eye: right, shown and threshold, or None.
+    snow_flag_line says how well the snow flag itself was checked.
     """
     by_method = {method: rows for method, rows in scores.groupby("method", sort=False)}
     painted = by_method[PAINTED]
@@ -345,18 +344,11 @@ def report_text(scores: pd.DataFrame, tags: pd.DataFrame, heading: str, eye_chec
             for group in groups])
         for title, (column, groups) in splits.items())
 
-    return f"""# Shortcut checks
-
-{heading}
-
-Each score is the median over cameras with its 95% range from resampling river basins. A group of fewer than
-{FEW_CAMERAS} cameras is marked: its number means little, and so does its range.
-
-## Snow and ice
+    return f"""## Snow and ice
 
 {tags.snowy.sum()} of {tags.photos.sum()} photos are flagged as showing snow or ice (threshold {SNOW_THRESHOLD:g}).
 {lost} camera{" has" if lost == 1 else "s have"} no close-date score without snowy photos, though with them there is one.
-{_eye_check_line(eye_check)}
+{snow_flag_line}
 
 {_table("Photos", [_score_row("all photos", painted),
                    _score_row("without snowy photos", by_method[NO_SNOW])])}
@@ -374,11 +366,27 @@ barely differ.
 A view counts as moved if monthly median photos are shifted by more than {SHIFT_THRESHOLD:.0%} of the width for at
 least {MIN_MOVED_MONTHS} months. "{UNKNOWN}" means too few months, or months too unlike to be matched, so a move
 could be hiding there. "{NOT_MOVED}" can also hide a move when some months couldn't be compared. Level change is the range of a camera's sampled gauge levels, and an exact 2 or 5 ft
-counts in the lower group. Regions are the US Census regions of the camera's state.
+counts in the lower group. Regions are the US Census regions of the camera's state."""
+
+
+def report_text(scores: pd.DataFrame, tags: pd.DataFrame, heading: str, eye_check: dict | None = None) -> str:
+    """shortcuts.md from check_cameras' two tables.
+
+    heading says which model and cameras. eye_check is the result of the check of
+    the snow flag by eye: right, shown and threshold, or None.
+    """
+    return f"""# Shortcut checks
+
+{heading}
+
+Each score is the median over cameras with its 95% range from resampling river basins. A group of fewer than
+{FEW_CAMERAS} cameras is marked: its number means little, and so does its range.
+
+{check_sections(scores, tags, _eye_check_line(eye_check))}
 
 ## Each camera
 
 Scores are on painted-over photos, all of them.
 
-{_camera_table(painted, tags)}
+{_camera_table(scores[scores.method == PAINTED], tags)}
 """

@@ -4,7 +4,7 @@ A pair's gap is the difference of its two photos' scores. The probability that
 the higher score is the higher water is sigmoid(|gap| / scale). The model says
 "cannot tell" when that is below the cutoff. scripts/06c_abstain.py fits the
 scale and the cutoff once, on practice cameras, and saves them in
-rules/abstain.json. load_rule() is how the final test and the game use them.
+rules/abstain.json. The final test uses them through apply_rule(), the game through load_rule().
 
 Equal scores (gap 0) give probability 0.5 whatever the scale, so they say nothing
 about it, and count as half right. They name no photo, so they are never
@@ -173,14 +173,36 @@ def model_id(decision: dict, settings: dict, root: Path | None = None) -> str:
     none saved, so it is known by what it is fitted from.
     """
     if decision["ships"] == "finetuned":
-        folder = (root or store.ROOT) / decision["run"]
-        epoch = json.loads((folder / finetune.RUN_FILE).read_bytes())["epoch"]
-        with open(folder / f"epoch-{epoch}.safetensors", "rb") as file:
+        with open(finetune.saved_weights((root or store.ROOT) / decision["run"]), "rb") as file:
             return f"finetuned:{hashlib.file_digest(file, 'sha256').hexdigest()}"
     made_from = dict(settings=settings, train=decision["inputs"]["train"],
                      revision=small_layer.BACKBONES[settings["backbone"]][1],
                      features=small_layer.FEATURES_VERSION)
     return f"small_layer:{hashlib.sha256(json.dumps(made_from, sort_keys=True).encode()).hexdigest()}"
+
+
+def saved_rule(model: str, path: Path | None = None) -> dict:
+    """What scripts/06c_abstain.py saved. Raises ValueError if it was made for another model than this one."""
+    path = path or store.ROOT / "rules" / "abstain.json"
+    saved = store.read_json(path, None)
+    if saved is None:
+        raise FileNotFoundError(f"{path} is missing: run scripts/06c_abstain.py first")
+    if saved["model"] != model:
+        raise ValueError(f"{path} was made for another model ({saved['model']}), not {model}")
+    return saved
+
+
+def apply_rule(rule: dict, gaps: np.ndarray, right: np.ndarray, weights: np.ndarray) -> tuple[float, float]:
+    """The share of camera_pairs' pairs that a saved_rule() answers, and the share of those that are right.
+
+    Both are by weight. The first is NaN without any pair, the second if none is answered.
+    """
+    if not len(gaps):
+        return float("nan"), float("nan")
+    prob = probability(gaps, rule["scale"])
+    told = (prob > 0.5) & (prob >= rule["cutoff"])
+    accuracy = np.average(right[told], weights=weights[told]) if told.any() else float("nan")
+    return float(weights[told].sum() / weights.sum()), float(accuracy)
 
 
 def load_rule(model: str, path: Path | None = None) -> Callable[[float, float], tuple[str, float]]:
@@ -189,13 +211,8 @@ def load_rule(model: str, path: Path | None = None) -> Callable[[float, float], 
     It returns ("first", "second" or CANNOT_TELL, the probability that the higher
     score is right). Raises ValueError if the rule was made for another model.
     """
-    path = path or store.ROOT / "rules" / "abstain.json"
-    saved = store.read_json(path, None)
-    if saved is None:
-        raise FileNotFoundError(f"{path} is missing: run scripts/06c_abstain.py first")
-    if saved["model"] != model:
-        raise ValueError(f"{path} was made for another model ({saved['model']}), not {model}")
-    scale, cutoff = saved["scale"], saved["cutoff"]
+    rule = saved_rule(model, path)
+    scale, cutoff = rule["scale"], rule["cutoff"]
 
     def judge(score_first: float, score_second: float) -> tuple[str, float]:
         chance = probability(float(score_first) - float(score_second), scale)

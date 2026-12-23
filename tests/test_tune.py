@@ -614,6 +614,7 @@ def test_which_model_ships_is_saved_for_later_steps(project, finetuned, ships):
     saved = json.loads((project / "results" / "practice" / "decision.json").read_bytes())
     train, practice = tune.load()
     assert saved == dict(ships=ships, run="data/runs/tune/siglip2-224-lr1e-05-blocks4-epochs6-seed1",
+                         gain_over_small=dict.fromkeys(("median", "low", "high"), pytest.approx(finetuned - 0.4)),
                          inputs=tune.decision_inputs(project / "results" / "practice" / "simple.json", train, practice))
     assert f"**{'Fine-tuned model' if ships == 'finetuned' else 'Small layer'} ships.**" in decision(project)
 

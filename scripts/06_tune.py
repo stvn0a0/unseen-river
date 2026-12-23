@@ -33,7 +33,8 @@ import pandas as pd
 
 from unseen_river import finetune, report, store
 from unseen_river.baselines import NEEDED_MEMORY, CardBusy
-from unseen_river.finetune import Config
+from unseen_river.finetune import SCORES_FILE, Config
+from unseen_river.report import with_range
 from unseen_river.score import pairs_right
 from unseen_river.verdict import practice_verdict, ship_finetuned
 
@@ -45,7 +46,6 @@ _SPEC.loader.exec_module(simple_step)
 RESULTS = Path(__file__).resolve().parents[1] / "results" / "practice"
 SIMPLE_METHODS = ("season", "season_near", "brightness", "water", "small_layer")
 FINETUNED = "finetuned"  # the model's name in tables of scores
-SCORES_FILE = "practice_scores.json"  # in a run's folder
 COLUMNS = list(simple_step.COLUMNS)  # all_pairs, close_date
 
 BASE_LR, BASE_BLOCKS, BASE_EPOCHS = 1e-5, 4, 6
@@ -138,12 +138,11 @@ def save_scores(out: Path, config: Config, train: list, practice: list, scores: 
                 minutes: float) -> None:
     store.write_json(out / SCORES_FILE, dict(
         run=finetune.run_settings(config, train), practice=finetune.fingerprint(practice),
-        scores=simple_step.without_nan(scores.to_dict("records")), minutes=minutes))
+        scores=store.without_nan(scores.to_dict("records")), minutes=minutes))
 
 
 def _table(rows: list[dict]) -> pd.DataFrame:
-    table = pd.DataFrame(rows, columns=report.COLUMNS).astype(dict.fromkeys(COLUMNS, float))
-    return table.round(dict.fromkeys(COLUMNS, DECIMALS))
+    return report.table(rows).round(dict.fromkeys(COLUMNS, DECIMALS))
 
 
 def close_median(scores: pd.DataFrame) -> float:
@@ -272,14 +271,10 @@ def write_configs(rows: list[dict]) -> None:
     store.write_atomically(RESULTS / "configs.csv", lambda file: file.write(text.getvalue().encode()))
 
 
-def _with_range(gain: dict) -> str:
-    return f"{gain['median']:+.3f} [{gain['low']:+.3f}, {gain['high']:+.3f}]"
-
-
 def _method_cells(found: dict) -> str:
     if not found["cameras"]:
         return "no score | | 0"
-    return f"{_with_range(found)} | {100 * pairs_right(found['median']):.0f} | {found['cameras']}"
+    return f"{with_range(found)} | {100 * pairs_right(found['median']):.0f} | {found['cameras']}"
 
 
 def shipping_model(scores: pd.DataFrame) -> str:
@@ -305,21 +300,21 @@ def decision_text(scores: pd.DataFrame, number: int, winner: Config, repeats: li
     pairs.append((FINETUNED, "small_layer"))
     gains = "\n".join(
         f"| {names[method]} over {other} | " + " | ".join(
-            _with_range(report.gain(scores, method, other, column)._asdict()) for column in COLUMNS) + " |"
+            with_range(report.gain(scores, method, other, column)._asdict()) for column in COLUMNS) + " |"
         for method, other in pairs)
 
     over_small = report.gain(scores, FINETUNED, "small_layer", "close_date")
     shipping = shipping_model(scores)
     if shipping == FINETUNED:
         ships = f"""**Fine-tuned model ships.** On close-date pairs its gain over the small layer is {
-            _with_range(over_small._asdict())}.
+            with_range(over_small._asdict())}.
 The whole range is above 0.
 
 What happens next: it is the model. The one that ships is the seed 1 run. The small layer goes through the
 final test too, and both results are published."""
     else:
         ships = f"""**Small layer ships.** On close-date pairs the fine-tuned model's gain over it is {
-            _with_range(over_small._asdict())}.
+            with_range(over_small._asdict())}.
 Its range does not lie wholly above 0.
 
 What happens next: the small layer is the model, and the page says the extra training didn't help. Both go
@@ -362,8 +357,8 @@ A gain is the median over cameras of the first method's score minus the second's
 ## Go or stop
 
 **{verdict}.** Judged on the {model}, the model that would ship. Its all-pairs median is {median:+.3f}
-(Go needs at least 0.35). Its close-date gain over season is {_with_range(seasons[0]._asdict())} and over season_near
-{_with_range(seasons[1]._asdict())} (Go needs both medians at least 0.10 with the whole range above 0; a range that
+(Go needs at least 0.35). Its close-date gain over season is {with_range(seasons[0]._asdict())} and over season_near
+{with_range(seasons[1]._asdict())} (Go needs both medians at least 0.10 with the whole range above 0; a range that
 includes 0 or lies below it means Stop).
 
 What happens next: {NEXT[verdict]}
@@ -440,10 +435,10 @@ def tune(launch=in_child) -> None:
     everything = pd.concat([simple, average(seeds)], ignore_index=True)
     text = decision_text(everything, number, winner, repeats)
     store.write_atomically(RESULTS / "decision.md", lambda file: file.write(text.encode()))
-    # The same choice for scripts to read: which model ships, and the fine-tuned run that would.
+    # The same choice for scripts to read: which model ships and why, and the fine-tuned run that would.
     store.write_json(RESULTS / "decision.json", dict(
         ships=shipping_model(everything), run=run_folder(winner).relative_to(store.DATA.parent).as_posix(),
-        inputs=inputs))
+        gain_over_small=report.gain(everything, FINETUNED, "small_layer", "close_date")._asdict(), inputs=inputs))
     print(f"\n{text}\nWrote {RESULTS / 'decision.md'}", flush=True)
 
 

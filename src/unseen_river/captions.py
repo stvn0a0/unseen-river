@@ -7,6 +7,7 @@ detector runs: what the writing says is never read.
 
 import functools
 import math
+from datetime import datetime
 
 from PIL import Image
 
@@ -21,6 +22,8 @@ GRAY = (128, 128, 128)
 # Cached results from covered photos are kept under this number. Raise it, and
 # delete data/photos/masked, whenever a setting above or how a box is widened changes.
 COVER_VERSION = 1
+
+PROGRESS_EVERY = 500  # photos covered
 
 # left, top, right, bottom, in pixels; right and bottom are just outside the box
 Box = tuple[int, int, int, int]
@@ -74,3 +77,34 @@ def cover_photo(cam_id: str, name: str) -> None:
     covered = cover_text(image, find_text(image))
     store.write_atomically(store.photo_path(cam_id, name, masked=True),
                            lambda file: covered.save(file, "JPEG", quality=95))
+
+
+def cover_cameras(wanted: dict[str, list[str]], say=functools.partial(print, flush=True)) -> tuple[int, int]:
+    """Cover these photos of each camera, but for bad ones and those with a copy already.
+
+    An original that turns out to be unreadable is recorded as bad. Returns how
+    many photos were covered and how many aren't downloaded yet.
+    """
+    bad = store.bad_photos()
+    covered = missing = 0
+    for cam_id, names in wanted.items():
+        for name in names:
+            if name in bad.get(cam_id, {}) or store.photo_path(cam_id, name, masked=True).exists():
+                continue
+            if not store.photo_path(cam_id, name, masked=False).exists():
+                missing += 1
+                continue
+            try:
+                cover_photo(cam_id, name)
+            except (OSError, ValueError, SyntaxError):
+                original = store.photo_path(cam_id, name, masked=False)
+                problem = store.photo_problem(original.read_bytes())
+                if not problem:  # the original is fine, so something else is wrong
+                    raise
+                store.record_bad(bad, [(cam_id, name, problem)])
+                say(f"unreadable, recorded as bad: {name}")
+                continue
+            covered += 1
+            if covered % PROGRESS_EVERY == 0:
+                say(f"{datetime.now():%Y-%m-%d %H:%M:%S} {covered} covered")
+    return covered, missing

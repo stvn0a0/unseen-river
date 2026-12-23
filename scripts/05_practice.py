@@ -10,7 +10,6 @@ data/cache, so a second run is much quicker.
 """
 
 import argparse
-import math
 import sys
 from pathlib import Path
 
@@ -43,15 +42,6 @@ def load() -> tuple[list, list]:
     if missing:
         sys.exit(f"{missing} photos have no covered copy: run scripts/04_photos.py download, then cover.")
     return train, practice
-
-
-def without_nan(value):
-    """The same value with None for every NaN, which plain JSON can't hold."""
-    if isinstance(value, dict):
-        return {key: without_nan(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [without_nan(item) for item in value]
-    return None if isinstance(value, float) and math.isnan(value) else value
 
 
 def shown(entry: dict) -> str:
@@ -116,7 +106,7 @@ def run(out: Path, segmenter=None) -> None:
         "same camera, and scored on fewer photos (the ones it was not fitted on)",
         ["own_camera"], {column: {"own_camera": results["own_camera"]["summary"][column]} for column in COLUMNS})
 
-    store.write_json(out, without_nan(results))
+    store.write_json(out, store.without_nan(results))
     print(f"\nWrote {out}")
 
 

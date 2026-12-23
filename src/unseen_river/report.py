@@ -54,6 +54,16 @@ def evaluate_own_camera(cams: list[store.CameraRecord], settings: dict) -> pd.Da
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
+def table(rows: list[dict]) -> pd.DataFrame:
+    """The table that rows, one dict per line with None for no score, were saved from."""
+    return pd.DataFrame(rows, columns=COLUMNS).astype(dict.fromkeys(COLUMNS[3:], float))
+
+
+def with_range(entry: dict) -> str:
+    """A median and its range from a dict with median, low and high."""
+    return f"{entry['median']:+.3f} [{entry['low']:+.3f}, {entry['high']:+.3f}]"
+
+
 def gain(df: pd.DataFrame, a: str, b: str, column: str) -> Gain:
     """Median over cameras of a's score minus b's, with its range over basins.
 
