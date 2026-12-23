@@ -18,6 +18,7 @@ results/practice/timing.md. Run it after scripts/05_practice.py:
 import argparse
 import csv
 import dataclasses
+import hashlib
 import importlib.util
 import io
 import json
@@ -286,6 +287,13 @@ def shipping_model(scores: pd.DataFrame) -> str:
     return FINETUNED if ship_finetuned(report.gain(scores, FINETUNED, "small_layer", "close_date")) else "small_layer"
 
 
+def decision_inputs(simple: Path, train: list, practice: list) -> dict:
+    """What a decision was made from, so that a later step can tell if it is out of date."""
+    text = json.dumps(store.read_json(simple, None), sort_keys=True)
+    return dict(simple=hashlib.sha256(text.encode()).hexdigest(), train=finetune.fingerprint(train),
+                practice=finetune.fingerprint(practice))
+
+
 def decision_text(scores: pd.DataFrame, number: int, winner: Config, repeats: list[str]) -> str:
     """decision.md from every method's per-camera scores, the model's averaged over its seeds."""
     names = {method: method for method in SIMPLE_METHODS} | {FINETUNED: "fine-tuned"}
@@ -388,6 +396,7 @@ def tune(launch=in_child) -> None:
     """
     train, practice = load()
     simple = simple_scores(practice)
+    inputs = decision_inputs(RESULTS / "simple.json", train, practice)  # as they are now, before the runs
     # A decision from an earlier start must not pass for this one's while the runs go on.
     for name in ("decision.md", "decision.json"):
         (RESULTS / name).unlink(missing_ok=True)
@@ -433,7 +442,8 @@ def tune(launch=in_child) -> None:
     store.write_atomically(RESULTS / "decision.md", lambda file: file.write(text.encode()))
     # The same choice for scripts to read: which model ships, and the fine-tuned run that would.
     store.write_json(RESULTS / "decision.json", dict(
-        ships=shipping_model(everything), run=run_folder(winner).relative_to(store.DATA.parent).as_posix()))
+        ships=shipping_model(everything), run=run_folder(winner).relative_to(store.DATA.parent).as_posix(),
+        inputs=inputs))
     print(f"\n{text}\nWrote {RESULTS / 'decision.md'}", flush=True)
 
 

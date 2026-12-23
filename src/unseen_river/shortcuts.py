@@ -1,14 +1,15 @@
 """Checks that a model reads the water, and not a shortcut such as snow, writing
 in the photo or a camera that moved.
 
-snowy() flags photos with snow or ice, view_shifted() says whether a camera's
-view moved, and check_cameras() and report_text() score a model with and without
-each shortcut. Nothing here knows which group of cameras it is given, and
+snowy() flags photos with snow or ice, view_change() and view_shifted() say
+whether a camera's view moved, and check_cameras() and report_text() score a
+model with and without each shortcut. Nothing here knows which group of cameras it is given, and
 everything that opens a photo refuses the final-test cameras until the final test.
 """
 
 import dataclasses
 import functools
+import math
 from typing import Protocol
 
 import cv2
@@ -35,9 +36,12 @@ MIN_MONTH_PHOTOS = 5  # a month with fewer is ignored: its median still shows pa
 # camera that was turned or remounted moves it by far more.
 SHIFT_THRESHOLD = 0.05
 # Phase correlation says how clear its best match is, from 0 to 1. Below this the
-# two months can't be matched, and the shift it names means nothing.
-MIN_RESPONSE = 0.1
+# two months can't be matched, and the shift it names counts for nothing. Chosen on
+# made-up views from sharp to very faint: of the floors tried, it gave no false
+# alarm and hardly any move read as "not moved".
+MIN_RESPONSE = 0.2
 MIN_MOVED_MONTHS = 2  # one odd month is not a lasting move
+MOVED, NOT_MOVED, UNKNOWN = "moved", "not moved", "couldn't tell"
 # Pixels this close to the caption cover's gray, in at least COVERED_SHARE of a
 # camera's photos, are left out: a box that never moves would hide a move.
 GRAY_WITHIN = 4
@@ -53,6 +57,7 @@ REGIONS = {
 # How much a camera's level moved. An exact 2 or 5 ft belongs to the group below.
 LEVEL_GROUPS = {"1 to 2 ft": 2.0, "over 2 to 5 ft": 5.0, "over 5 ft": float("inf")}
 FEW_CAMERAS = 5  # a group with fewer says little
+PASS_SHARE = 0.9  # of the photos checked by eye, for the snow flag to pass
 
 # The names of check_cameras' three ways of scoring.
 PAINTED, LEFT_IN, NO_SNOW = "painted over", "captions left in", "without snowy"
@@ -90,7 +95,7 @@ def _text_features() -> np.ndarray:
     """The two sentences' vectors, kept in data/cache next to the photos' features."""
     name, revision = small_layer.BACKBONES[SNOW_BACKBONE]
     return _cached_text(store.DATA / "cache" / "features" / name.replace("/", "--") / revision
-                        / f"text-{small_layer.FEATURES_VERSION}" / "snow.npz")
+                        / f"text-{small_layer.FEATURES_VERSION}" / f"snow-{TEXT_LENGTH}.npz")
 
 
 def snow_lead(cam: store.CameraRecord, device: str = "cuda") -> np.ndarray:
@@ -141,24 +146,29 @@ def _monthly_edges(cam: store.CameraRecord) -> list[np.ndarray]:
         if len(months[month]) >= MIN_MONTH_PHOTOS:
             median = np.median(np.stack(months[month]), axis=0).astype(np.float32)
             strength = cv2.magnitude(cv2.Sobel(median, cv2.CV_32F, 1, 0), cv2.Sobel(median, cv2.CV_32F, 0, 1))
+            # An edge strength is never below 0, and that average level under the window
+            # would be the same fixed shape in every month, which a match locks onto.
+            if not boxes.all():
+                strength -= strength[~boxes].mean()
             strength[boxes] = 0
             edges.append(strength)
     return edges
 
 
-def view_shifted(cam: store.CameraRecord) -> bool:
-    """Whether the camera's view moved and stayed moved.
+def view_change(cam: store.CameraRecord) -> str:
+    """MOVED, NOT_MOVED or UNKNOWN: whether the camera's view moved and stayed moved.
 
     Every month's median is matched with every other's. The month that the most
     others agree with is the reference, so it can be from before a move or after
-    it. The view moved if at least MIN_MOVED_MONTHS months (one, if there are
-    only two) are shifted against the reference. A camera with fewer than two
-    usable months counts as not moved, as does a month that can't be matched.
+    it. A match that isn't clear counts neither way. The view MOVED if at least
+    MIN_MOVED_MONTHS months (one, if there are only two) are shifted against the
+    reference. Otherwise it did NOT_MOVE if at least half of the other months are
+    found in place. Failing both, or with fewer than two usable months, UNKNOWN.
     """
     store.check_camera(cam.cam_id)
     edges = _monthly_edges(cam)
     if len(edges) < 2:
-        return False
+        return UNKNOWN
     window = cv2.createHanningWindow(VIEW_SIZE, cv2.CV_32F)
     moved = np.zeros((len(edges), len(edges)), bool)
     same = moved.copy()
@@ -170,7 +180,15 @@ def view_shifted(cam: store.CameraRecord) -> bool:
                 moved[i, j] = moved[j, i] = far
                 same[i, j] = same[j, i] = not far
     reference = int(np.argmax(same.sum(axis=1)))
-    return bool(moved[reference].sum() >= min(MIN_MOVED_MONTHS, len(edges) - 1))
+    others = len(edges) - 1
+    if moved[reference].sum() >= min(MIN_MOVED_MONTHS, others):
+        return MOVED
+    return NOT_MOVED if 2 * same[reference].sum() >= others else UNKNOWN
+
+
+def view_shifted(cam: store.CameraRecord) -> bool:
+    """True if view_change() finds that the view MOVED."""
+    return view_change(cam) == MOVED
 
 
 # Groups
@@ -220,14 +238,16 @@ def check_cameras(model: Model, cams: list[store.CameraRecord],
 
     The first table is report.evaluate's, with every camera scored as PAINTED,
     LEFT_IN and NO_SNOW. The second has a row per camera: cam_id, photos, snowy
-    (how many), tidal, view, level and region. device is for the snow flag; the
-    model has its own.
+    (how many), tidal, view (from view_change), change (of the level, in ft), level
+    (its group), state and region. device is for the snow flag; the model has its
+    own.
     """
     snow = [snowy(cam, device=device) for cam in cams]
     tags = pd.DataFrame([dict(
         cam_id=cam.cam_id, photos=len(cam.names), snowy=int(flags.sum()),
-        tidal="tidal" if cam.tidal else "not tidal", view="moved" if view_shifted(cam) else "not moved",
-        level=level_group(cam), region=region(cam.state)) for cam, flags in zip(cams, snow)])
+        tidal="tidal" if cam.tidal else "not tidal", view=view_change(cam),
+        change=level_change(cam.levels) if cam.names else np.nan, level=level_group(cam),
+        state=cam.state, region=region(cam.state)) for cam, flags in zip(cams, snow)])
     scores = pd.concat([
         report.evaluate({PAINTED: model, LEFT_IN: _CaptionsLeftIn(model)}, cams),
         report.evaluate({NO_SNOW: model}, [without(cam, flags) for cam, flags in zip(cams, snow)]),
@@ -273,15 +293,45 @@ def _table(first: str, rows: list[str]) -> str:
     return head + "\n".join(rows)
 
 
-def report_text(scores: pd.DataFrame, tags: pd.DataFrame, heading: str) -> str:
-    """shortcuts.md from check_cameras' two tables. heading says which model and cameras."""
+def _camera_table(painted: pd.DataFrame, tags: pd.DataFrame) -> str:
+    """One line per camera, with its scores on the painted-over photos."""
+    scores = painted.set_index("cam_id")
+    lines = ["| Camera | State | Level change | Tidal | View | All pairs | Close-date pairs |",
+             "|---|---|---|---|---|---|---|"]
+    for tag in tags.itertuples():
+        both = [scores.at[tag.cam_id, column] for column in ("all_pairs", "close_date")]
+        both = ["no score" if np.isnan(score) else f"{score:+.3f}" for score in both]
+        change = "no photos" if np.isnan(tag.change) else f"{tag.change:.1f} ft"
+        lines.append(f"| {tag.cam_id} | {tag.state} | {change} | {tag.tidal} | {tag.view} | {both[0]} | {both[1]} |")
+    return "\n".join(lines)
+
+
+def _eye_check_line(check: dict | None) -> str:
+    """How the check of the snow flag by eye went, from snow_check.json's content."""
+    if check is None:
+        result = "not checked yet."
+    elif check["threshold"] != SNOW_THRESHOLD:
+        result = f"not checked yet (the last check was at threshold {check['threshold']:g})."
+    else:
+        needed = math.ceil(PASS_SHARE * check["shown"])
+        passed = "passes" if check["right"] >= needed else f"fails (it takes {needed})"
+        result = f"{check['right']} of {check['shown']} right, which {passed}."
+    return f"Snow flag checked by eye: {result}"
+
+
+def report_text(scores: pd.DataFrame, tags: pd.DataFrame, heading: str, eye_check: dict | None = None) -> str:
+    """shortcuts.md from check_cameras' two tables.
+
+    heading says which model and cameras. eye_check is the result of the check of
+    the snow flag by eye: right, shown and threshold, or None.
+    """
     by_method = {method: rows for method, rows in scores.groupby("method", sort=False)}
     painted = by_method[PAINTED]
     unscored = {method: set(rows.cam_id[rows.close_date.isna()]) for method, rows in by_method.items()}
     lost = len(unscored[NO_SNOW] - unscored[PAINTED])
     splits = {
         "Tidal": ("tidal", ["tidal", "not tidal"]),
-        "View shift": ("view", ["moved", "not moved"]),
+        "View shift": ("view", [MOVED, NOT_MOVED, UNKNOWN]),
         "Level change": ("level", list(LEVEL_GROUPS)),
         "Region": ("region", [*REGIONS, "other"]),
     }
@@ -302,6 +352,7 @@ Each score is the median over cameras with its 95% range from resampling river b
 
 {tags.snowy.sum()} of {tags.photos.sum()} photos are flagged as showing snow or ice (threshold {SNOW_THRESHOLD:g}).
 {lost} camera{" has" if lost == 1 else "s have"} no close-date score without snowy photos, though with them there is one.
+{_eye_check_line(eye_check)}
 
 {_table("Photos", [_score_row("all photos", painted),
                    _score_row("without snowy photos", by_method[NO_SNOW])])}
@@ -317,6 +368,13 @@ barely differ.
 {split_tables}
 
 A view counts as moved if monthly median photos are shifted by more than {SHIFT_THRESHOLD:.0%} of the width for at
-least {MIN_MOVED_MONTHS} months. Level change is the range of a camera's sampled gauge levels, and an exact 2 or 5 ft
+least {MIN_MOVED_MONTHS} months. "{UNKNOWN}" means too few months, or months too unlike to be matched, so a move
+could be hiding there. Level change is the range of a camera's sampled gauge levels, and an exact 2 or 5 ft
 counts in the lower group. Regions are the US Census regions of the camera's state.
+
+## Each camera
+
+Scores are on painted-over photos, all of them.
+
+{_camera_table(painted, tags)}
 """

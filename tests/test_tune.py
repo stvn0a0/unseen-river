@@ -612,7 +612,9 @@ def test_a_real_run_trains_scores_and_saves(project, monkeypatch):
 def test_which_model_ships_is_saved_for_later_steps(project, finetuned, ships):
     tune.tune(FakeTraining(scripted([], otherwise=finetuned)))
     saved = json.loads((project / "results" / "practice" / "decision.json").read_bytes())
-    assert saved == dict(ships=ships, run="data/runs/tune/siglip2-224-lr1e-05-blocks4-epochs6-seed1")
+    train, practice = tune.load()
+    assert saved == dict(ships=ships, run="data/runs/tune/siglip2-224-lr1e-05-blocks4-epochs6-seed1",
+                         inputs=tune.decision_inputs(project / "results" / "practice" / "simple.json", train, practice))
     assert f"**{'Fine-tuned model' if ships == 'finetuned' else 'Small layer'} ships.**" in decision(project)
 
 

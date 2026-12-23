@@ -1,10 +1,13 @@
 """Step 6a: pages of photos for checking the snow flag by eye.
 
-Picks 100 photos, 50 flagged as snowy or icy and 50 not, at most 3 from one
-camera, and writes them, covered and in mixed order, to
+Picks 100 photos, 50 flagged as snowy or icy and 50 not, each half with at most
+2 from one camera, and writes them, covered and in mixed order, to
 data/sheets/snow_<group>_<draw>_<page>.jpg. The sheets don't say which photos
 are flagged. That is in snow_<group>_<draw>_key.csv: open it only after writing
-down, for every number, whether you see snow or ice.
+down, for every number, whether you see snow or ice. Then put the result of the
+last practice draw in results/practice/snow_check.json, for shortcuts.md:
+
+    {"right": 93, "shown": 100, "threshold": 0.0}
 
     .venv/Scripts/python.exe scripts/snow_sheet.py                    100 practice photos
     .venv/Scripts/python.exe scripts/snow_sheet.py --group train      training photos, to adjust the threshold on
@@ -15,6 +18,7 @@ graphics card must have 12 GB free for any that aren't in data/cache.
 """
 
 import argparse
+import collections
 import csv
 import importlib.util
 import io
@@ -33,8 +37,7 @@ _SPEC.loader.exec_module(simple_step)
 
 SEED = 2026
 EACH = 50  # flagged photos, and as many that aren't
-PER_CAMERA = 3
-PASS_SHARE = 0.9  # of the photos the flag must be right about
+PER_CAMERA = 2  # in each half, so a camera with flagged photos can also show its unflagged ones
 COLUMNS, ROWS = 4, 5
 WIDTH, HEIGHT, LABEL = 720, 540, 24
 
@@ -52,13 +55,13 @@ def pick(cams: list, leads: dict, group: str, draw: int, exclude: set = frozense
               if (cam.cam_id, name) not in exclude]
     rng = random.Random(f"{SEED} {group} {draw}")
     rng.shuffle(photos)
-    picked, of_camera = [], {}
-    for flagged in (True, False):  # flagged first: they are the scarce ones
-        count = 0
+    picked = []
+    for flagged in (True, False):
+        count, of_camera = 0, collections.Counter()
         for photo in photos:
-            if count < EACH and photo["flagged"] == flagged and of_camera.get(photo["cam_id"], 0) < PER_CAMERA:
+            if count < EACH and photo["flagged"] == flagged and of_camera[photo["cam_id"]] < PER_CAMERA:
                 picked.append(photo)
-                of_camera[photo["cam_id"]] = of_camera.get(photo["cam_id"], 0) + 1
+                of_camera[photo["cam_id"]] += 1
                 count += 1
     rng.shuffle(picked)
     return [dict(number=number, **photo) for number, photo in enumerate(picked, 1)]
@@ -131,7 +134,9 @@ def main(argv: list[str] | None = None) -> None:
         print(f"There are only {flagged} flagged photos to show, with at most {PER_CAMERA} from a camera.")
     print(f"{len(picked)} photos, threshold {shortcuts.SNOW_THRESHOLD:g}. The key is {key}: don't open it "
           f"before every number is judged.\nThe flag passes if it is right about at least "
-          f"{math.ceil(PASS_SHARE * len(picked))} of the {len(picked)}.")
+          f"{math.ceil(shortcuts.PASS_SHARE * len(picked))} of the {len(picked)}."
+          "\nFor a practice draw, then write results/practice/snow_check.json: "
+          f'{{"right": N, "shown": {len(picked)}, "threshold": {shortcuts.SNOW_THRESHOLD:g}}}')
 
 
 if __name__ == "__main__":

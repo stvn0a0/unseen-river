@@ -2,8 +2,9 @@
 
 Reads which model ships from results/practice/decision.json (step 6), scores the
 practice cameras painted over, with captions left in and without snowy photos,
-and writes results/practice/shortcuts.md. It never asks for the final-test
-cameras. Run it after step 6 and after the snow flag has been checked by eye
+and writes results/practice/shortcuts.md, with the result of the check by eye from
+results/practice/snow_check.json if that is there. It never asks for the
+final-test cameras. Run it after step 6 and after the snow flag has been checked by eye
 (scripts/snow_sheet.py):
 
     .venv/Scripts/python.exe scripts/06b_shortcuts.py
@@ -18,10 +19,18 @@ from pathlib import Path
 
 from unseen_river import finetune, shortcuts, small_layer, store
 
-# Step 5 has the checks to pass before any fitting, the lock among them.
-_SPEC = importlib.util.spec_from_file_location("simple_step", Path(__file__).with_name("05_practice.py"))
-simple_step = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(simple_step)
+
+def _script(name: str, file: str):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(file))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# Step 5 has the checks to pass before any fitting, the lock among them, and step 6
+# says what its decision was made from.
+simple_step = _script("simple_step", "05_practice.py")
+tune = _script("tune", "06_tune.py")
 
 RESULTS = Path(__file__).resolve().parents[1] / "results" / "practice"
 
@@ -48,6 +57,9 @@ def main(argv: list[str] | None = None) -> None:
     decision = saved("decision.json", "06_tune.py")
     settings = saved("simple.json", "05_practice.py")["settings"]
     train, practice = simple_step.load()
+    if decision.get("inputs") != tune.decision_inputs(RESULTS / "simple.json", train, practice):
+        sys.exit(f"{RESULTS / 'decision.json'} does not belong to the current simple.json and cameras: "
+                 "run scripts/06_tune.py again.")
     missing = sum(not store.photo_path(cam.cam_id, name, masked=False).exists()
                   for cam in practice for name in cam.names)
     if missing:
@@ -57,7 +69,8 @@ def main(argv: list[str] | None = None) -> None:
     model, called = shipping_model(decision, settings, train)
     scores, tags = shortcuts.check_cameras(model, practice)
     text = shortcuts.report_text(scores, tags, f"{called}, the model that would ship, "
-                                 f"on {len(practice)} practice cameras.")
+                                 f"on {len(practice)} practice cameras.",
+                                 store.read_json(RESULTS / "snow_check.json", None))
     path = RESULTS / "shortcuts.md"
     store.write_atomically(path, lambda file: file.write(text.encode()))
     print(f"{text}\nWrote {path}")

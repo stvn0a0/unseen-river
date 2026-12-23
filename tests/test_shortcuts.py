@@ -140,9 +140,57 @@ def test_caption_boxes_that_never_move_do_not_hide_a_move(project):
     assert shortcuts.view_shifted(month_camera([0] * 6, cam_id="p0", land=faint, boxes=words)) is False
 
 
+def soft_scene(seed, contrast=40.0) -> np.ndarray:
+    """A landscape with no sharp outlines: smooth random shading, mostly broad shapes."""
+    rng = np.random.default_rng(seed)
+    across = WIDTH + 2 * MARGIN
+    frequency = np.hypot(np.fft.fftfreq(across)[None, :], np.fft.fftfreq(HEIGHT)[:, None])
+    frequency[0, 0] = 1
+    image = np.fft.ifft2(np.fft.fft2(rng.normal(size=(HEIGHT, across))) / frequency ** 2).real
+    image -= image.mean()
+    return 120 + contrast * image / image.std()
+
+
+WORDS = [(x, y, x + 44, y + 22) for x in range(8, 600, 64) for y in (8, 44)]
+
+
+@pytest.mark.parametrize("boxes", [(), WORDS], ids=["no boxes", "boxes"])
+# (seed, contrast, how much darker the last three months are). With the edges' average left in, the moved
+# cameras of the first four came out as "not moved": the match locked onto no shift at all.
+@pytest.mark.parametrize("seed, contrast, darker", [
+    (0, 40, 1.0), (3, 30, 1.0), (7, 25, 1.0), (5, 20, 1.0), (1, 40, 0.7), (2, 25, 0.7), (3, 25, 0.7)])
+def test_on_a_soft_view_a_move_is_found_and_none_is_made_up(project, seed, contrast, darker, boxes):
+    land, light = soft_scene(seed, contrast), lambda month: darker if month >= 3 else 1.0
+    moved = month_camera([0, 0, 0, 0.15, 0.15, 0.15], land=land, boxes=boxes, brightness=light)
+    assert shortcuts.view_change(moved) == "moved"
+    still = month_camera([0] * 6, cam_id="p0", land=land, boxes=boxes, brightness=light)
+    assert shortcuts.view_change(still) == "not moved"
+
+
+@pytest.mark.parametrize("moved", [[0] * 6, [0, 0, 0, 0.15, 0.15, 0.15]], ids=["still", "moved"])
+@pytest.mark.parametrize("seed", [0, 1])
+def test_months_too_faint_to_match_are_never_called_moved(project, seed, moved):
+    cam = month_camera(moved, land=soft_scene(seed, contrast=5))
+    assert shortcuts.view_change(cam) == "couldn't tell"
+    assert shortcuts.view_shifted(cam) is False
+
+
+def test_a_match_that_cannot_be_trusted_is_not_a_move(project):
+    # So faint that the month to month noise decides the best match: this once came out as moved.
+    cam = month_camera([0] * 6, land=soft_scene(1, contrast=3))
+    assert shortcuts.view_change(cam) == "couldn't tell"
+
+
+def test_one_usable_month_cannot_tell(project):
+    assert shortcuts.view_change(month_camera([0.15])) == "couldn't tell"
+    assert shortcuts.view_change(month_camera([0, 0], cam_id="p0")) == "not moved"
+    assert shortcuts.view_change(camera("p1", levels=[])) == "couldn't tell"
+
+
 def test_the_view_of_a_final_test_camera_stays_locked(project):
-    with pytest.raises(store.FinalTestLocked):
-        shortcuts.view_shifted(camera("fi", levels=[]))
+    for check in (shortcuts.view_change, shortcuts.view_shifted):
+        with pytest.raises(store.FinalTestLocked):
+            check(camera("fi", levels=[]))
 
 
 # Snow
@@ -204,6 +252,21 @@ def test_the_two_sentences_are_read_once_by_the_pinned_model(project, monkeypatc
         padding="max_length", max_length=64, return_tensors="pt")
 
 
+def test_the_sentences_are_read_again_if_their_length_changes(project, monkeypatch):
+    lengths = []
+
+    def embed(sentences):
+        lengths.append(shortcuts.TEXT_LENGTH)
+        return np.eye(2, dtype=np.float32)
+
+    monkeypatch.setattr(shortcuts, "_embed_text", embed)
+    for length in (64, 64, 32):
+        monkeypatch.setattr(shortcuts, "TEXT_LENGTH", length)
+        shortcuts._cached_text.cache_clear()
+        shortcuts._text_features()
+    assert lengths == [64, 32]
+
+
 # Groups
 
 @pytest.mark.parametrize("state, region", [
@@ -249,7 +312,8 @@ def checked(project, monkeypatch):
     snow["p6"][:] = True
     snow["p0"][:2] = True
     monkeypatch.setattr(shortcuts, "snowy", lambda cam, threshold=0.0, device="cuda": snow[cam.cam_id])
-    monkeypatch.setattr(shortcuts, "view_shifted", lambda cam: cam.cam_id == "p0")
+    views = {"p0": "moved", "p1": "couldn't tell"}
+    monkeypatch.setattr(shortcuts, "view_change", lambda cam: views.get(cam.cam_id, "not moved"))
     return shortcuts.check_cameras(MadeUpModel(), cams)
 
 
@@ -275,6 +339,8 @@ def test_the_report_gives_every_split_both_columns_and_says_when_a_group_is_smal
     assert f"| tidal | {one} | 1 | {one} | 1 | {few} |" in text
     assert f"| not tidal | {one} | 6 | {one} | 6 |  |" in text
     assert f"| moved | {one} | 1 | {one} | 1 | {few} |" in text
+    assert f"| not moved | {one} | 5 | {one} | 5 |  |" in text
+    assert f"| couldn't tell | {one} | 1 | {one} | 1 | {few} |" in text
     assert f"| over 5 ft | {one} | 7 | {one} | 7 |  |" in text
     assert f"| 1 to 2 ft | no score | 0 | no score | 0 | {few} |" in text
     assert f"| South | {one} | 1 | {one} | 1 | {few} |" in text
@@ -284,6 +350,32 @@ def test_the_report_gives_every_split_both_columns_and_says_when_a_group_is_smal
 
 def test_the_report_copes_with_every_photo_being_snowy(project, monkeypatch):
     monkeypatch.setattr(shortcuts, "snowy", lambda cam, threshold=0.0, device="cuda": np.ones(len(cam.names), bool))
-    monkeypatch.setattr(shortcuts, "view_shifted", lambda cam: False)
+    monkeypatch.setattr(shortcuts, "view_change", lambda cam: "not moved")
     scores, tags = shortcuts.check_cameras(MadeUpModel(), [camera("p0", levels=np.arange(8))])
     assert "| without snowy photos | no score | 0 | no score | 0 |" in shortcuts.report_text(scores, tags, "x")
+
+
+def test_the_report_ends_with_one_line_for_each_camera(checked):
+    text = shortcuts.report_text(*checked, "x")
+    last = text[text.index("## Each camera"):]
+    assert last.count("\n## ") == 0
+    assert "| p0 | TX | 7.0 ft | tidal | moved | +1.000 | +1.000 |" in last
+    assert "| p1 | NY | 7.0 ft | not tidal | couldn't tell | +1.000 | +1.000 |" in last
+    assert len([line for line in last.splitlines() if line.startswith("| p")]) == 7
+
+
+def test_a_camera_with_no_score_says_so_in_its_line(project, monkeypatch):
+    monkeypatch.setattr(shortcuts, "snowy", lambda cam, threshold=0.0, device="cuda": np.zeros(len(cam.names), bool))
+    monkeypatch.setattr(shortcuts, "view_change", lambda cam: "not moved")
+    text = shortcuts.report_text(*shortcuts.check_cameras(MadeUpModel(), [camera("p0", levels=[1, 1, 1])]), "x")
+    assert "| p0 | NY | 0.0 ft | not tidal | not moved | no score | no score |" in text
+
+
+@pytest.mark.parametrize("check, line", [
+    (None, "not checked yet."),
+    (dict(right=93, shown=100, threshold=0.0), "93 of 100 right, which passes."),
+    (dict(right=89, shown=100, threshold=0.0), "89 of 100 right, which fails (it takes 90)."),
+    (dict(right=93, shown=100, threshold=0.02), "not checked yet (the last check was at threshold 0.02)."),
+])
+def test_the_report_says_how_the_check_by_eye_went(checked, check, line):
+    assert f"Snow flag checked by eye: {line}" in shortcuts.report_text(*checked, "x", check)
