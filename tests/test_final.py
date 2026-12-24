@@ -936,6 +936,45 @@ def test_anything_made_from_a_final_photo_before_the_start_stops_it(frozen, name
     refused(frozen, [], f"data/{name.split('/fi1')[0]}/fi1")
 
 
+def version_file():
+    return store.DATA / "photos" / "masked" / captions.VERSION_FILE
+
+
+@pytest.mark.parametrize("found, message", [("1\n", "copies of cover version '1'"), (None, "no version file")])
+def test_copies_of_another_or_an_unknown_cover_version_are_not_ready(frozen, monkeypatch, found, message):
+    version_file().unlink() if found is None else version_file().write_text(found)
+    monkeypatch.setattr(store, "open_photo", lambda *a, **k: pytest.fail("a photo was opened"))
+    with pytest.raises(ready.NotReady, match=message):
+        ready.check_ready(resuming=False)
+
+
+def test_copies_of_this_cover_version_are_ready(frozen):
+    assert version_file().read_text() == f"{captions.COVER_VERSION}\n"
+    assert ready.check_ready(resuming=False).new
+
+
+@pytest.mark.parametrize("folder", [True, False], ids=["empty", "missing"])
+def test_no_covered_copies_are_ready_and_the_check_writes_nothing(frozen, folder):
+    masked = version_file().parent
+    shutil.rmtree(masked)
+    if folder:
+        masked.mkdir()
+    assert ready.check_ready(resuming=False).new
+    assert masked.exists() == folder and not version_file().exists()
+
+
+def test_a_wrong_cover_version_stops_the_final_test_before_it_is_marked_as_started(frozen):
+    version_file().write_text("1\n")
+    refused(frozen, [], "copies of cover version '1'")
+    assert not (frozen / "results" / "final" / "STARTED.txt").exists()
+
+
+def test_a_wrong_cover_version_stops_a_resume(frozen, monkeypatch):
+    crashed(frozen, monkeypatch)
+    version_file().write_text("1\n")
+    refused(frozen, ["--resume"], "copies of cover version '1'")
+
+
 # The models are tried before anything is started
 
 def fails(*_, **__):

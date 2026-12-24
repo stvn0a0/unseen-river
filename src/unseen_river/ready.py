@@ -268,6 +268,8 @@ def check_project(resuming: bool) -> tuple[list[dict[str, str]], bool, list[dict
 def check_ready(resuming: bool) -> Start:
     """Every check, the quick ones first."""
     versions, new, fixes = check_project(resuming)
+    with refusing("the covered photos can't be used"):
+        captions.check_version()
     with refusing("the graphics card can't be used"):
         baselines.check_card()
     if not resuming:

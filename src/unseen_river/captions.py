@@ -397,8 +397,8 @@ def _one_after_another(jobs: Iterator, run: Callable) -> Iterator[tuple]:
         pool.shutdown(cancel_futures=True)
 
 
-def _check_version() -> None:
-    """Raise WrongVersion unless the folder's copies were made by COVER_VERSION. A folder with none gets the file."""
+def check_version() -> None:
+    """Raise WrongVersion if the folder holds copies not known to be made by COVER_VERSION. Writes nothing."""
     folder = store.derived() / "photos" / "masked"
     path = folder / VERSION_FILE
     if path.exists():
@@ -409,7 +409,6 @@ def _check_version() -> None:
     elif any(folder.glob("*/*")):
         problem = f"has copies but no version file ({VERSION_FILE})"
     else:
-        store.write_atomically(path, lambda file: file.write(f"{COVER_VERSION}\n".encode()))
         return
     raise WrongVersion(f"{folder} {problem}, and the settings are now version {COVER_VERSION}. "
                        "Delete that folder and cover the photos again")
@@ -431,7 +430,10 @@ def cover_cameras(wanted: dict[str, list[str]], say=functools.partial(print, flu
     record(cam_id, name, problem), called before a photo is recorded as bad. cover
     runs on the threads; record, and all recording, on the caller's, in order.
     """
-    _check_version()
+    check_version()
+    version = store.derived() / "photos" / "masked" / VERSION_FILE
+    if not version.exists():  # then there are no copies yet
+        store.write_atomically(version, lambda file: file.write(f"{COVER_VERSION}\n".encode()))
     cover = cover or cover_photo
     bad = store.bad_photos()
     covered = missing = 0
