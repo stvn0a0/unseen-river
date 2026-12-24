@@ -16,7 +16,7 @@ from unseen_river.score import basin_range, close_date_mask, rank_agreement
 from unseen_river.verdict import Gain
 
 COLUMNS = ["cam_id", "huc4", "method", "all_pairs", "close_date"]
-PENALTIES = (1, 3, 10, 30)
+PENALTIES = (1, 3, 10, 30, 100, 300, 1000)
 FOLDS = 5
 LABELED_PHOTOS = 32
 

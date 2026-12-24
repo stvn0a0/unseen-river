@@ -167,9 +167,9 @@ def choose(quality, cams=None):
 def test_each_training_camera_is_scored_by_a_model_that_never_saw_its_basin():
     cams = training_cameras()
     _, scores, log = choose(lambda *settings: 8, cams)
-    assert len(scores) == 16
+    assert len(scores) == 28
     assert {(s["backbone"], s["size"], s["penalty"]) for s in scores} == {
-        (b, s, p) for b in ("siglip2", "dinov2") for s in (224, 448) for p in (1, 3, 10, 30)}
+        (b, s, p) for b in ("siglip2", "dinov2") for s in (224, 448) for p in (1, 3, 10, 30, 100, 300, 1000)}
     assert all(s["close_date"] == 1.0 for s in scores)
     for settings in {entry[0] for entry in log}:
         predicted = [cam.cam_id for found, _, cam in log if found == settings]
@@ -190,11 +190,11 @@ def test_the_highest_median_close_date_score_wins():
 
 
 def test_ties_go_to_the_larger_penalty_then_the_smaller_size():
-    assert choose(lambda *settings: 8)[0] == dict(backbone="siglip2", size=224, penalty=30)
+    assert choose(lambda *settings: 8)[0] == dict(backbone="siglip2", size=224, penalty=1000)
     chosen = choose(lambda backbone, size, penalty: 8 if (size, penalty) in [(224, 3), (448, 10)] else 6)[0]
     assert (chosen["size"], chosen["penalty"]) == (448, 10)
     chosen = choose(lambda backbone, size, penalty: 8 if (backbone, size) != ("siglip2", 224) else 6)[0]
-    assert chosen == dict(backbone="dinov2", size=224, penalty=30)
+    assert chosen == dict(backbone="dinov2", size=224, penalty=1000)
 
 
 def test_own_camera_reference_is_scored_on_the_photos_it_was_not_fitted_on(monkeypatch):
@@ -289,7 +289,7 @@ def test_the_script_scores_all_methods_and_writes_the_same_bytes_twice(project, 
     results = json.loads(text)
     methods = ["season", "season_near", "brightness", "water", "small_layer"]
     assert set(results["settings"]) == {"backbone", "size", "penalty"}
-    assert len(results["cross_validation"]) == 16
+    assert len(results["cross_validation"]) == 28
     for column in ("all_pairs", "close_date"):
         assert set(results["summary"][column]) == set(methods)
         assert set(results["gains"][column]) == set(methods[:-1])
