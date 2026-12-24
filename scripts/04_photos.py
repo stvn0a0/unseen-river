@@ -22,7 +22,8 @@ requests are ever out at once, that check included.
 painted over. Final-test photos are covered only by the final-test script.
 It runs only once the rules are locked (scripts/lock_rules.py).
 It covers several photos at once and leaves existing copies alone, so delete
-data/photos/masked after changing any caption setting.
+data/photos/masked after changing any caption setting. It stops if the copies
+there were made by another COVER_VERSION.
 
 Both leave finished photos alone, so run them again after an interruption.
 """
@@ -213,7 +214,10 @@ def cover() -> int:
         lock.check(store.ROOT)
     except lock.LockBroken as error:
         sys.exit(f"Nothing covered: {error}")
-    covered, missing = captions.cover_cameras(store.download_list("train") | store.download_list("practice"))
+    try:
+        covered, missing = captions.cover_cameras(store.download_list("train") | store.download_list("practice"))
+    except captions.WrongVersion as error:
+        sys.exit(f"Nothing covered: {error}")
     print(f"Done: {covered} photos covered, not downloaded yet: {missing}.")
     return missing
 

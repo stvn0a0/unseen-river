@@ -89,6 +89,7 @@ GRAY = (128, 128, 128)
 # delete data/photos/masked, whenever a setting above or anything else in how the
 # boxes are found changes.
 COVER_VERSION = 2
+VERSION_FILE = "COVER_VERSION.txt"  # in the folder of copies: the version that made them
 
 SMALLEST = 32  # pixels: a picture with a shorter side can't hold a caption
 PROGRESS_EVERY = 500  # photos covered
@@ -97,6 +98,10 @@ WORKERS = max(1, (os.cpu_count() or 1) - 4)
 
 # left, top, right, bottom, in pixels; right and bottom are just outside the box
 Box = tuple[int, int, int, int]
+
+
+class WrongVersion(Exception):
+    """The folder of covered copies was made with other settings than today's."""
 
 
 class Piece(NamedTuple):
@@ -392,12 +397,31 @@ def _one_after_another(jobs: Iterator, run: Callable) -> Iterator[tuple]:
         pool.shutdown(cancel_futures=True)
 
 
+def _check_version() -> None:
+    """Raise WrongVersion unless the folder's copies were made by COVER_VERSION. A folder with none gets the file."""
+    folder = store.derived() / "photos" / "masked"
+    path = folder / VERSION_FILE
+    if path.exists():
+        found = path.read_text(encoding="utf-8", errors="replace").strip()
+        if found == str(COVER_VERSION):
+            return
+        problem = f"has copies of cover version {found!r}"
+    elif any(folder.glob("*/*")):
+        problem = f"has copies but no version file ({VERSION_FILE})"
+    else:
+        store.write_atomically(path, lambda file: file.write(f"{COVER_VERSION}\n".encode()))
+        return
+    raise WrongVersion(f"{folder} {problem}, and the settings are now version {COVER_VERSION}. "
+                       "Delete that folder and cover the photos again")
+
+
 def cover_cameras(wanted: dict[str, list[str]], say=functools.partial(print, flush=True),
                   cover=None, record=None) -> tuple[int, int]:
     """Cover these photos of each camera, but for bad ones and those with a copy already.
 
     An original that turns out to be unreadable is recorded as bad. Returns how
-    many photos were covered and how many aren't downloaded yet.
+    many photos were covered and how many aren't downloaded yet. Raises
+    WrongVersion if the copies there already were made by another COVER_VERSION.
 
     WORKERS photos are covered at once, on threads. A photo's copy depends on that
     photo alone and appears only when it is whole, so a run can be stopped and
@@ -407,6 +431,7 @@ def cover_cameras(wanted: dict[str, list[str]], say=functools.partial(print, flu
     record(cam_id, name, problem), called before a photo is recorded as bad. cover
     runs on the threads; record, and all recording, on the caller's, in order.
     """
+    _check_version()
     cover = cover or cover_photo
     bad = store.bad_photos()
     covered = missing = 0

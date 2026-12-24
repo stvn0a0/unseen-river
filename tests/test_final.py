@@ -670,6 +670,7 @@ def test_a_fresh_rehearsal_makes_everything_anew_and_leaves_the_caches_alone(fro
     assert len(looked) >= 6 * PHOTOS
     fresh = frozen / "data" / "rehearsal" / "fresh" / "derived"
     assert len(list((fresh / "photos" / "masked" / "pr0").iterdir())) == PHOTOS
+    assert (fresh / "photos" / "masked" / captions.VERSION_FILE).read_text() == f"{captions.COVER_VERSION}\n"
     assert files(frozen / "data", but=["rehearsal"]) == before
 
 

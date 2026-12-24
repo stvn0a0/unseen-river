@@ -381,7 +381,7 @@ def test_text_is_covered_on_training_and_practice_photos(data):
     photos.download(FakeClient({name("tr", 1): 404}))
     assert photos.cover() == 0
     masked = data / "photos" / "masked"
-    assert sorted(p.name for p in masked.iterdir()) == ["pr", "tr"]
+    assert sorted(p.name for p in masked.iterdir()) == [captions.VERSION_FILE, "pr", "tr"]
     assert len(list((masked / "tr").iterdir())) == 21
     assert store.open_photo("tr", name("tr", 2), masked=True).getpixel((5, 5)) == pytest.approx(GRAY, abs=2)
 
@@ -393,6 +393,14 @@ def test_nothing_is_covered_before_the_rules_are_locked(data, name):
     with pytest.raises(SystemExit, match=f"{name} is missing"):
         photos.cover()
     assert not (data / "photos" / "masked").exists()
+
+
+def test_copies_of_another_version_stop_the_step_with_a_message(data):
+    photos.download(FakeClient())
+    photos.cover()
+    (data / "photos" / "masked" / captions.VERSION_FILE).write_text("1\n")
+    with pytest.raises(SystemExit, match="Nothing covered: .*version '1'"):
+        photos.cover()
 
 
 def test_covering_reports_photos_not_downloaded(data, capsys):
@@ -520,8 +528,12 @@ def test_an_unreadable_saved_photo_is_recorded_and_covering_goes_on(data):
 def test_covering_stops_if_the_copy_cannot_be_written(data, monkeypatch):
     photos.download(FakeClient())
 
+    real = store.write_atomically
+
     def full(path, write):
-        raise OSError(errno.ENOSPC, "No space left on device")
+        if path.suffix == ".jpg":
+            raise OSError(errno.ENOSPC, "No space left on device")
+        real(path, write)
 
     monkeypatch.setattr(store, "write_atomically", full)
     with pytest.raises(OSError, match="No space"):

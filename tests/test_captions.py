@@ -1,6 +1,7 @@
 """Finding small and faint captions, and covering several photos at once. All on made-up pictures."""
 
 import hashlib
+import os
 import subprocess
 import sys
 import threading
@@ -24,13 +25,13 @@ def leaves(seed: int, contrast: int = 100) -> Image.Image:
     return Image.fromarray(np.clip(shades + (90, 110, 70), 0, 255).astype(np.uint8))
 
 
-def write(image: Image.Image, size: int, shade: int, top: int = 2) -> list[tuple[int, ...]]:
-    """Put LINES at the left and return the place of each."""
+def write(image: Image.Image, size: int, shade: int, top: int = 2, right: bool = False) -> list[tuple[int, ...]]:
+    """Put LINES at the left or right and return the place of each."""
     draw, font, places = ImageDraw.Draw(image), ImageFont.load_default(size), []
     for number, line in enumerate(LINES):
-        at = (4, top + number * (size + 3))
-        draw.text(at, line, fill=(shade,) * 3, font=font)
-        places.append(tuple(int(value) for value in draw.textbbox(at, line, font=font)))
+        at, anchor = (image.width - 4 if right else 4, top + number * (size + 3)), "ra" if right else "la"
+        draw.text(at, line, fill=(shade,) * 3, font=font, anchor=anchor)
+        places.append(tuple(int(value) for value in draw.textbbox(at, line, font=font, anchor=anchor)))
     return places
 
 
@@ -51,6 +52,37 @@ def test_a_small_or_faint_caption_over_leaves_is_covered(seed, size, shade, top)
     for left, top, right, bottom in places:
         assert part[top:bottom, left:right].mean() > 0.98
     assert part.mean() < 0.05
+
+
+@pytest.mark.parametrize("seed", [1, 3])
+def test_a_faint_caption_at_the_right_is_covered(seed):
+    image = leaves(seed)
+    places = write(image, 8, 190, right=True)
+    part = covered_part(image)
+    for left, top, right, bottom in places:
+        assert part[top:bottom, left:right].mean() > 0.98
+
+
+@pytest.mark.parametrize("bottom, top", [(False, 2), (True, 378)], ids=["top", "bottom"])
+def test_the_reader_finds_a_caption_the_detector_does_not_see(monkeypatch, bottom, top):
+    image = leaves(2)
+    assert captions._unseen_caption(np.asarray(image), bottom) is None
+    places = write(image, 9, 190, top)
+    block = captions._unseen_caption(np.asarray(image), bottom)
+    assert block.left == 0 and (block.bottom == 405 if bottom else block.top == 0)
+    monkeypatch.setattr(captions, "_chances", lambda pixels: np.zeros(pixels.shape[:2], np.float32))
+    part = covered_part(image)
+    for left, top, right, bottom in places:
+        assert part[top:bottom, left:right].mean() > 0.98
+    assert part.mean() < 0.05
+
+
+@pytest.mark.parametrize("size", [18, 22, 24])
+def test_a_logo_is_not_filled_up_to_the_size_of_a_caption(size):
+    image = Image.new("RGB", (720, 405), (120, 160, 200))
+    ImageDraw.Draw(image).text((10, 6), "USGS", fill="white", font=ImageFont.load_default(size))
+    [(left, top, right, bottom)] = captions.find_text(image)
+    assert right < 130
 
 
 @pytest.mark.parametrize("seed", range(1, 6))
@@ -101,7 +133,7 @@ def run(cams, folder, workers, monkeypatch, **options):
 
 
 def copies(folder) -> dict[str, str]:
-    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.rglob("*") if path.is_file()}
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.rglob("*.jpg")}
 
 
 def test_the_copies_are_the_same_bytes_whatever_the_order_and_the_number_at_once(cams, tmp_path, monkeypatch):
@@ -116,8 +148,7 @@ def test_the_copies_are_the_same_bytes_whatever_the_order_and_the_number_at_once
 def test_photos_are_covered_at_the_same_time_and_some_threads_stay_free(cams, tmp_path, monkeypatch):
     together = threading.Barrier(4, timeout=10)  # breaks unless 4 are being covered at once
     assert run(cams, tmp_path / "x", 4, monkeypatch, cover=lambda cam, name: together.wait()) == (16, 0)
-    monkeypatch.setattr(captions.os, "cpu_count", lambda: 16)
-    assert captions.WORKERS <= max(1, captions.os.cpu_count() - 2)
+    assert 1 <= captions.WORKERS <= max(1, (os.cpu_count() or 1) - 2)
 
 
 def test_a_stopped_run_leaves_whole_copies_and_the_next_one_makes_the_rest(cams, tmp_path, monkeypatch):
@@ -155,3 +186,38 @@ def test_bad_photos_are_recorded_once_in_order_by_the_caller(cams, tmp_path, mon
     assert recorded == broken and threads == {threading.current_thread()}
     assert store.bad_photos() == {"a": {"a-1.jpg": "broken", "a-2.jpg": "broken"}, "b": {"b-7.jpg": "broken"}}
     assert run(twice, tmp_path / "x", 8, monkeypatch, record=record) == (0, 0) and len(recorded) == 3
+
+
+# Copies of one version in one folder
+
+@pytest.mark.parametrize("folder_exists", [False, True])
+def test_a_new_folder_of_copies_gets_the_version(cams, tmp_path, monkeypatch, folder_exists):
+    masked = tmp_path / "x" / "photos" / "masked"
+    if folder_exists:
+        masked.mkdir(parents=True)
+    seen = []
+    run(cams, tmp_path / "x", 2, monkeypatch,
+        cover=lambda cam, name: seen.append((masked / captions.VERSION_FILE).read_text()))
+    assert set(seen) == {f"{captions.COVER_VERSION}\n"}  # there before the first copy
+
+
+def test_copies_of_the_same_version_are_gone_on_with(cams, tmp_path, monkeypatch):
+    run({"a": cams["a"]}, tmp_path / "x", 2, monkeypatch)
+    version = tmp_path / "x" / "photos" / "masked" / captions.VERSION_FILE
+    written = version.stat().st_mtime_ns
+    assert run(cams, tmp_path / "x", 2, monkeypatch) == (8, 0)
+    assert version.stat().st_mtime_ns == written
+
+
+@pytest.mark.parametrize("found, message", [(None, "no version file"), ("1\n", "version '1'"), ("", "version ''")])
+def test_copies_of_another_or_an_unknown_version_stop_the_run(cams, tmp_path, monkeypatch, found, message):
+    run({"a": cams["a"]}, tmp_path / "x", 2, monkeypatch)
+    version, before = tmp_path / "x" / "photos" / "masked" / captions.VERSION_FILE, copies(tmp_path / "x")
+    if found is None:
+        version.unlink()
+    else:
+        version.write_text(found)
+    with pytest.raises(captions.WrongVersion, match=message):
+        run(cams, tmp_path / "x", 2, monkeypatch)
+    assert copies(tmp_path / "x") == before
+    assert (version.read_text() if version.exists() else None) == found
