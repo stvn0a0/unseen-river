@@ -21,8 +21,8 @@ requests are ever out at once, that check included.
 "cover" saves a copy of every training and practice photo with its writing
 painted over. Final-test photos are covered only by the final-test script.
 It runs only once the rules are locked (scripts/lock_rules.py).
-It leaves existing copies alone, so delete data/photos/masked after changing any
-caption setting.
+It covers several photos at once and leaves existing copies alone, so delete
+data/photos/masked after changing any caption setting.
 
 Both leave finished photos alone, so run them again after an interruption.
 """

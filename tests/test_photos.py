@@ -8,7 +8,6 @@ import threading
 import time
 import urllib.error
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -125,10 +124,12 @@ def test_the_detector_finds_nothing_in_a_plain_picture():
 
 
 def test_text_boxes_are_widened_by_their_height_on_each_side(monkeypatch):
-    corners = np.array([[[100, 50], [160, 50], [160, 70], [100, 70]],
-                        [[5, 0], [710, 0], [710, 30], [5, 30]]], float)
-    monkeypatch.setattr(captions, "_detector", lambda: lambda *a, **k: SimpleNamespace(boxes=corners))
-    assert captions.find_text(Image.new("RGB", (720, 405))) == [(80, 50, 180, 70), (0, 0, 720, 30)]
+    def look(pixels, area, scale, edge, sharpen=False):
+        if not edge:
+            yield captions.Piece(100, 150, 160, 170, 20, 60), True
+            yield captions.Piece(5, 200, 710, 230, 30, 705), True
+    monkeypatch.setattr(captions, "_look", look)
+    assert captions.find_text(Image.new("RGB", (720, 405))) == [(0, 200, 720, 230), (80, 150, 180, 170)]
 
 
 # The guard, downloading and covering, with one camera per group
@@ -407,11 +408,27 @@ def test_the_sheet_shows_covered_training_photos(data):
     assert len(sheet.pick(5)) == 5
 
     [first, second] = sheet.draw(picked)
-    assert first == data / "sheets" / "captions_1.jpg" and second.name == "captions_2.jpg"
+    assert first == data / "sheets" / "captions_2026_1.jpg" and second.name == "captions_2026_2.jpg"
     with Image.open(first) as page:
         assert page.width == 4 * 720
         assert page.convert("RGB").getpixel((5, 5)) == pytest.approx(GRAY, abs=3)
     assert not (data / "photos" / "masked").exists()
+
+
+def test_the_sheet_has_enlarged_strips_with_the_same_numbers(data):
+    photos.download(FakeClient())
+    pages = sheet.draw_strips(sheet.pick(10), 7)
+    assert [page.name for page in pages] == ["strips_7_1.jpg", "strips_7_2.jpg"]
+    with Image.open(pages[0]) as page:
+        assert page.width == 2 * 720 and page.convert("RGB").getpixel((5, 5)) == pytest.approx(GRAY, abs=3)
+
+
+def test_another_seed_takes_other_photos_and_can_leave_out_the_cameras_tuned_on(data, monkeypatch):
+    photos.download(FakeClient())
+    assert sheet.pick(5, 2028) == sheet.pick(5, 2028) != sheet.pick(5)
+    assert sheet.pick(5, 2028, new_cameras=True) == []  # tr is the only camera, and in the tuning draws
+    monkeypatch.setattr(sheet, "TUNED_ON", ())
+    assert len(sheet.pick(5, 2028, new_cameras=True)) == 5
 
 
 def test_an_error_leaves_the_queued_downloads_unrun(data):

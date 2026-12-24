@@ -1000,9 +1000,10 @@ def test_a_covered_copy_that_is_gone_is_made_again_by_resume(frozen, monkeypatch
 def test_a_photo_changed_but_readable_stops_the_covering(frozen, monkeypatch):
     path = store.photo_path("fi2", "fi2-5.jpg", masked=False)
     good, real = path.read_bytes(), captions.cover_photo
+    names = store.download_list("final")["fi1"]
     with monkeypatch.context() as patched:
         def cover(cam_id, name):
-            if cam_id == "fi1":  # covered before it
+            if name == names[0]:  # covered long before it
                 path.write_bytes(store.photo_path("fi2", "fi2-6.jpg", masked=False).read_bytes())
             real(cam_id, name)
         patched.setattr(captions, "cover_photo", cover)
