@@ -31,7 +31,7 @@ CAMERAS, PHOTOS = 32, 24  # made up
 SCORED = 256  # photos
 
 # What Task 11 will run, for the estimate.
-TRAINING_CAMERAS, PRACTICE_PHOTOS = 230, 70 * 200
+TRAINING_CAMERAS, PRACTICE_PHOTOS = 324, 70 * 200
 EPOCHS = 6  # of a plain configuration; one of the 12 has half as many and one twice as many
 
 
