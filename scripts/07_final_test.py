@@ -35,7 +35,7 @@ import shutil
 import sys
 from datetime import UTC, datetime
 
-from unseen_river import baselines, final, freeze, lock, ready, rehearsal, store
+from unseen_river import baselines, captions, final, freeze, lock, ready, rehearsal, store
 
 say = functools.partial(print, flush=True)
 
@@ -51,6 +51,7 @@ def rehearse(fresh: bool) -> None:
         with ready.refusing("the rehearsal can't be prepared"):
             lock.check(store.ROOT)
             used = freeze.used(store.ROOT)
+            captions.check_version()  # before an old rehearsal is deleted. A fresh one is compared with these copies
             baselines.check_card()
             ready.check_photos("practice")
             frozen = final.load_frozen()

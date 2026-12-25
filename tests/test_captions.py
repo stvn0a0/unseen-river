@@ -61,6 +61,7 @@ def test_a_faint_caption_at_the_right_is_covered(seed):
     part = covered_part(image)
     for left, top, right, bottom in places:
         assert part[top:bottom, left:right].mean() > 0.98
+    assert part.mean() < 0.06  # 0.04 of it at the top left, where the reader takes these leaves for letters
 
 
 @pytest.mark.parametrize("bottom, top", [(False, 2), (True, 378)], ids=["top", "bottom"])

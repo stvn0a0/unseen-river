@@ -969,6 +969,19 @@ def test_a_wrong_cover_version_stops_the_final_test_before_it_is_marked_as_start
     assert not (frozen / "results" / "final" / "STARTED.txt").exists()
 
 
+@pytest.mark.parametrize("option, name", [("--rehearse", "quick"), ("--rehearse-fresh", "fresh")])
+@pytest.mark.parametrize("found, message", [("1\n", "copies of cover version '1'"), (None, "no version file")])
+def test_a_wrong_cover_version_stops_a_rehearsal_and_keeps_the_last_one(frozen, option, name, found, message):
+    old = frozen / "data" / "rehearsal" / name / "RESULT.md"
+    old.parent.mkdir(parents=True, exist_ok=True)
+    old.write_text("an old rehearsal\n")
+    version_file().unlink() if found is None else version_file().write_text(found)
+    before = files(frozen)
+    with pytest.raises(SystemExit, match=f"REHEARSAL not started: .*{message}"):
+        step.main([option])
+    assert files(frozen) == before
+
+
 def test_a_wrong_cover_version_stops_a_resume(frozen, monkeypatch):
     crashed(frozen, monkeypatch)
     version_file().write_text("1\n")
