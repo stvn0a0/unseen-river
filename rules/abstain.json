@@ -1,0 +1,12 @@
+{
+ "accuracy": 0.800000550201,
+ "answered": 0.775104872581,
+ "cameras": 70,
+ "cutoff": 0.5950068213319711,
+ "floor": 0.2,
+ "model": "finetuned:32a3a9af32ca576e495eb910f8c38cbbadf2712db7b0afee8b11629284e2a3c1",
+ "pairs": 266355,
+ "reached": true,
+ "scale": 5.060735132444862,
+ "target": 0.8
+}
