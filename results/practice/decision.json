@@ -1,0 +1,14 @@
+{
+ "gain_over_small": {
+  "high": 0.15735650529,
+  "low": 0.054999017874999945,
+  "median": 0.09194322394000004
+ },
+ "inputs": {
+  "practice": "4cc69171a6c52550b71a35a8934dbf0a0d51c495dfa3853851e9cca73cee39e8",
+  "simple": "6a112c060ccfa7fb4a5ffbbb12feb7f1bbacdcf491c8d6cb2886033c4216296c",
+  "train": "0b769c694ff640f8c1ecc05e638cd5141f9bab2366f2c12782d7d5d9243afdb4"
+ },
+ "run": "data/runs/tune/dinov2-448-lr1e-05-blocks4-epochs6-seed1",
+ "ships": "finetuned"
+}
