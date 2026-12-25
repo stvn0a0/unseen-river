@@ -1,5 +1,6 @@
 """Shared paths and files, the camera records and the final-test guard."""
 
+import json
 import os
 import numpy as np
 import pytest
@@ -72,6 +73,28 @@ def test_the_final_test_is_locked_until_unlocked(data):
     store.check_unlocked("practice")
     store.unlock_final()
     assert [c.cam_id for c in store.records("final")] == ["fi"]
+
+
+def test_a_changed_split_counts_at_once(data):
+    store.check_camera("tr")
+    with pytest.raises(store.FinalTestLocked):
+        store.check_camera("fi")
+    split, before = json.loads(store.SPLIT.read_bytes()), store.SPLIT.stat()
+    store.write_json(store.SPLIT, split | dict(train=["fi"], final=["tr"]))
+    os.utime(store.SPLIT, ns=(before.st_atime_ns, before.st_mtime_ns))
+    after = store.SPLIT.stat()
+    assert (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)  # nothing gives it away
+    store.check_camera("fi")
+    with pytest.raises(store.FinalTestLocked):
+        store.check_camera("tr")
+
+
+def test_the_split_is_not_worked_through_again_for_every_photo(data, monkeypatch):
+    times, real = [], json.loads
+    monkeypatch.setattr(json, "loads", lambda text: (times.append(1), real(text))[1])
+    for _ in range(3):
+        assert store.group_of("pr") == "practice"
+    assert len(times) <= 1
 
 
 @pytest.mark.parametrize("group", ["dropped", "cameras", "Final", "all"])

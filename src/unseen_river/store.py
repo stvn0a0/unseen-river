@@ -6,6 +6,7 @@ cameras until unlock_final() has been called.
 """
 
 import contextlib
+import functools
 import io
 import json
 import math
@@ -177,8 +178,13 @@ def record_bad(bad: dict, photos: list[tuple[str, str, str]]) -> None:
         write_json(DATA / "bad_photos.json", bad)
 
 
+# Every photo that is opened asks for its camera's group. The file is still read each
+# time, so a changed split counts at once: only the same bytes aren't worked through again.
+_parsed_split = functools.lru_cache(maxsize=1)(json.loads)
+
+
 def group_of(cam_id: str) -> str:
-    split = json.loads(SPLIT.read_bytes())
+    split = _parsed_split(SPLIT.read_bytes())
     for group in GROUPS:
         if cam_id in split[group]:
             return group

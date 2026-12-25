@@ -11,6 +11,7 @@ counts the same in a fit, however many photos it has.
 """
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -208,6 +209,10 @@ class BeitSegmenter:
 
     The model is loaded at the first photo, in half precision on the graphics
     card. That needs 12 GB of its memory free; device="cpu" does without it.
+
+    Calling it does a photo in one go. prepare() is the part that runs on the
+    processor and share() the rest, so that the next photo can be prepared on
+    another thread while the graphics card looks at this one.
     """
 
     name = WATER_MODEL
@@ -232,15 +237,22 @@ class BeitSegmenter:
         self._model = model.to(self.device).eval()
 
     def __call__(self, image: Image.Image) -> float:
-        import torch
+        return self.share(self.prepare(image))
 
+    def prepare(self, image: Image.Image) -> tuple:
+        """What share() needs of a photo. Never on two threads at once: the first call loads the model."""
         if self._model is None:
             self._load()
-        inputs = self._processor(images=image, return_tensors="pt").to(self.device, self._model.dtype)
+        return self._processor(images=image, return_tensors="pt"), (image.height, image.width)
+
+    def share(self, prepared: tuple) -> float:
+        import torch
+
+        inputs, height_and_width = prepared
+        inputs = inputs.to(self.device, self._model.dtype)
         with torch.inference_mode():
             outputs = self._model(**inputs)
-        [labels] = self._processor.post_process_semantic_segmentation(
-            outputs, target_sizes=[(image.height, image.width)])
+        [labels] = self._processor.post_process_semantic_segmentation(outputs, target_sizes=[height_and_width])
         water = torch.isin(labels, torch.tensor(self._water, device=labels.device))
         return water.float().mean().item()
 
@@ -249,8 +261,9 @@ class WaterAmount:
     """The share of the masked photo that is water. Nothing is fitted.
 
     segmenter(image) gives the share, and segmenter.name and segmenter.revision
-    say which model it is. Shares are kept in data/cache, so each photo is looked
-    at once per model.
+    say which model it is. If it has prepare() and share() too, as BeitSegmenter
+    does, the next photo is prepared while it looks at one. Shares are kept in
+    data/cache, so each photo is looked at once per model.
     """
 
     def __init__(self, segmenter=None):
@@ -261,14 +274,21 @@ class WaterAmount:
 
     def predict(self, cam: store.CameraRecord) -> np.ndarray:
         store.check_camera(cam.cam_id)  # before any cached share is read
-        return np.array([self._share(cam.cam_id, name) for name in cam.names])
+        folder = (store.derived() / "cache" / "water_amount" / self.segmenter.name.replace("/", "--")
+                  / self.segmenter.revision / f"cover-{captions.COVER_VERSION}" / cam.cam_id)
+        shares = {name: store.read_json(folder / f"{name}.json", None) for name in cam.names}
+        missing = [name for name, share in shares.items() if share is None]
+        in_two = hasattr(self.segmenter, "prepare")
 
-    def _share(self, cam_id: str, name: str) -> float:
-        model = self.segmenter.name.replace("/", "--")
-        path = (store.derived() / "cache" / "water_amount" / model / self.segmenter.revision
-                / f"cover-{captions.COVER_VERSION}" / cam_id / f"{name}.json")
-        share = store.read_json(path, None)
-        if share is None:
-            share = self.segmenter(store.open_photo(cam_id, name, masked=True))
-            store.write_json(path, share)
-        return share
+        def ready(name: str):
+            image = store.open_photo(cam.cam_id, name, masked=True)
+            return self.segmenter.prepare(image) if in_two else image
+
+        with ThreadPoolExecutor(1) as helper:
+            coming = helper.submit(ready, missing[0]) if missing else None
+            for number, name in enumerate(missing):
+                photo = coming.result()
+                coming = helper.submit(ready, missing[number + 1]) if number + 1 < len(missing) else None
+                shares[name] = self.segmenter.share(photo) if in_two else self.segmenter(photo)
+                store.write_json(folder / f"{name}.json", shares[name])
+        return np.array([shares[name] for name in cam.names])

@@ -8,6 +8,7 @@ so they are taken relative to their camera's mean.
 import dataclasses
 import functools
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -22,6 +23,7 @@ BACKBONES = {
 }
 SIZES = (224, 448)
 BATCH = 32
+LOADERS = 4  # threads that open and resize photos, so that the graphics card waits less
 # The precision each device works in. Cached rows of the two are kept apart.
 PRECISIONS = {"cuda": "float16", "cpu": "float32"}
 # Cached features are kept under this number. Raise it whenever how a photo is
@@ -58,10 +60,20 @@ def pretrained(backbone: str, revision: str, dtype):
 
 def photo_pixels(images: list[Image.Image], size: int, mean: list[float], std: list[float]) -> np.ndarray:
     """The whole of each photo resized to a square and normalized, as (photo, color, row, column)."""
-    rows = np.stack([np.asarray(image.resize((size, size), Image.Resampling.BICUBIC), np.float32)
-                     for image in images]) / 255
-    rows = (rows - np.array(mean, np.float32)) / np.array(std, np.float32)
-    return rows.transpose(0, 3, 1, 2)
+    mean, std = np.array(mean, np.float32), np.array(std, np.float32)
+
+    def normalized(image: Image.Image) -> np.ndarray:
+        pixels = np.asarray(image.resize((size, size), Image.Resampling.BICUBIC), np.float32) / 255
+        return (pixels - mean) / std
+
+    if len(images) == 1:  # fine-tuning asks for one at a time, from threads of its own
+        rows = [normalized(images[0])]
+    else:
+        with ThreadPoolExecutor(LOADERS) as pool:
+            rows = list(pool.map(normalized, images))
+    # Turned only after stacking: the model gets the numbers in this order in memory, and
+    # the graphics card may round differently with another.
+    return np.stack(rows).transpose(0, 3, 1, 2)
 
 
 def photo_features(backbone: str, model, pixels):
@@ -118,10 +130,16 @@ def features(cam_id: str, names: list[str], backbone: str, size: int, device: st
         with np.load(path, allow_pickle=False) as file:
             saved = dict(zip(file["names"].tolist(), file["features"]))
     missing = [name for name in names if name not in saved]
-    for first in range(0, len(missing), BATCH):
-        batch = missing[first:first + BATCH]
-        images = [store.open_photo(cam_id, name, masked) for name in batch]
-        saved.update(zip(batch, _embed(backbone, size, images, device)))
+    batches = [missing[first:first + BATCH] for first in range(0, len(missing), BATCH)]
+    with ThreadPoolExecutor(LOADERS) as pool:
+        def opened(batch: list[str]) -> list:
+            return [pool.submit(store.open_photo, cam_id, name, masked) for name in batch]
+
+        coming = opened(batches[0]) if batches else []
+        for number, batch in enumerate(batches):
+            images = [photo.result() for photo in coming]
+            coming = opened(batches[number + 1]) if number + 1 < len(batches) else []  # while the model works
+            saved.update(zip(batch, _embed(backbone, size, images, device)))
     if missing:
         store.write_atomically(path, lambda file: np.savez(
             file, names=np.array(list(saved)), features=np.stack(list(saved.values()))))

@@ -1,5 +1,6 @@
 """The small trained layer, on made-up features and photos. No model is loaded."""
 
+import threading
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -147,6 +148,30 @@ def test_features_are_computed_once_and_come_in_the_order_asked(photos):
     np.testing.assert_array_equal(more[[2, 0]], first)
 
 
+def test_the_next_photos_are_opened_while_the_model_works(photos, monkeypatch):
+    names = ["0.jpg", "1.jpg", "2.jpg"]
+    at_once = small_layer.features("tr", names, "siglip2", 224)
+    opened, open_photo, embed = {name: threading.Event() for name in names}, store.open_photo, small_layer._embed
+
+    def opening(cam_id, name, masked):
+        image = open_photo(cam_id, name, masked)
+        opened[name].set()
+        return image
+
+    def looking(backbone, size, images, device):
+        row = embed(backbone, size, images, device)
+        for name in names[len(photos) - 1:len(photos)]:  # the next one; none after the last
+            assert opened[name].wait(10)
+        return row
+
+    monkeypatch.setattr(small_layer, "BATCH", 1)
+    monkeypatch.setattr(store, "open_photo", opening)
+    monkeypatch.setattr(small_layer, "_embed", looking)
+    one_by_one = small_layer.features("tr", names, "siglip2", 448)
+    assert photos == [("siglip2", 224, 3)] + [("siglip2", 448, 1)] * 3
+    np.testing.assert_array_equal(one_by_one[:, 0], at_once[:, 0])  # each row is its own photo's
+
+
 def test_features_are_kept_apart_by_model_revision_size_and_cover_version(photos, monkeypatch, tmp_path):
     def ask(backbone="siglip2", size=224):
         small_layer.features("tr", ["0.jpg"], backbone, size)
@@ -222,6 +247,16 @@ def test_photos_are_resized_whole_to_a_square_and_normalized():
     assert pixels.shape == (1, 3, 20, 20) and pixels.dtype == np.float32
     assert pixels[0, :, 10, 10].tolist() == [1.0, -2.0, -1.0]
     assert pixels[0, 2, 0, 10] > 0.5
+
+
+def test_photos_prepared_together_are_the_same_as_one_by_one():
+    random = np.random.default_rng(0)
+    images = [Image.fromarray(random.integers(0, 256, (20 + 9 * n, 50, 3), dtype=np.uint8)) for n in range(6)]
+    how = dict(size=28, mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    together = small_layer.photo_pixels(images, **how)
+    np.testing.assert_array_equal(together, np.stack([small_layer.photo_pixels([image], **how)[0] for image in images]))
+    # In memory the three colors of a pixel stay side by side, as in a photo.
+    assert together.dtype == np.float32 and together.transpose(0, 2, 3, 1).flags.c_contiguous
 
 
 @pytest.mark.parametrize("backbone, patch_mean", [("siglip2", [0.6, 0.8]), ("dinov2", [0.0, 1.0])])
