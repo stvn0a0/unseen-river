@@ -78,13 +78,14 @@ def _cameras(details: dict) -> str:
               for column in ("close_date", "all_pairs")}
     basins = {cam["huc4"] for cam in cameras}
     scored_basins = {cam["huc4"] for cam in cameras if cam["cam_id"] in scored["close_date"]}
+    left_out = "" if all(len(found) == len(cameras) for found in scored.values()) else (
+        " The others have fewer than 10 pairs with different water levels and are left out, as the rules say.")
     empty = sum(not cam["photos"] for cam in cameras)
     before, during = (sum(map(len, details["bad_photos"][when].values())) for when in ("before", "during"))
     return (f"{len(cameras)} cameras in {len(basins)} river basins were tested, with "
             f"{sum(cam['photos'] for cam in cameras)} photos. {len(scored['close_date'])} of them have a close-date "
-            f"score, in {len(scored_basins)} basins, and {len(scored['all_pairs'])} an all-pairs score. The others "
-            "have fewer than 10 pairs with different water levels and are left out, as the rules say. "
-            f"{empty} {'has' if empty == 1 else 'have'} no usable photo.\n\n"
+            f"score, in {len(scored_basins)} basins, and {len(scored['all_pairs'])} an all-pairs score."
+            f"{left_out} {empty} {'has' if empty == 1 else 'have'} no usable photo.\n\n"
             f"{before} photo{' was' if before == 1 else 's were'} left out as bad before the run, and {during} became "
             "unreadable during it. `result.json` lists them.")
 
@@ -143,7 +144,10 @@ def _why_it_shipped(details: dict) -> str:
     else:
         why = (f"The small trained layer shipped, because on close-date pairs from the practice cameras the fine-tuned "
                f"model's gain over it was {gain}, without its whole range above 0. The extra training didn't help.")
-    return why + " That was decided before the final test. Both went through it, and both results are here."
+    # True whichever ships: scripts/06_tune.py decides on the average of the three runs, and seed 1 is in rules/RULES.md.
+    runs = (" That gain averages the fine-tuned model's score on each camera over three training runs. The fine-tuned "
+            "model tested here is the one with random seed 1, named in advance and not picked as the best of the three.")
+    return why + runs + " This was decided before the final test. Both went through it, and both results are here."
 
 
 def _cannot_tell(details: dict) -> str:

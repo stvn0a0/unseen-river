@@ -453,7 +453,6 @@ def test_a_crash_in_the_report_loses_no_scores(frozen, monkeypatch, unbroken):
 
 
 NOT_RESUMABLE = {
-    "another commit": (commit(write("README.md")), "commit"),
     "change not committed": (write("README.md"), "README.md"),
     "a file that is not the run's": (write("results/final/notes.txt"), "results/final/notes.txt"),
     "rules changed": (write("rules/RULES.md"), "rules/RULES.md has changed"),
@@ -470,6 +469,52 @@ def test_resume_refuses_anything_but_the_same_run(frozen, monkeypatch, change, m
     crashed(frozen, monkeypatch)
     change(frozen, monkeypatch)
     refused(frozen, ["--resume"], message)
+
+
+def test_a_harmless_commit_during_a_stopped_run_changes_nothing(frozen, monkeypatch, unbroken):
+    crashed(frozen, monkeypatch)
+    first = head(frozen)
+    started = frozen / "results" / "final" / "STARTED.txt"
+    before = started.read_text()
+    commit(write("exercises/one.md"))(frozen, monkeypatch)  # with what the run has saved so far
+    assert head(frozen) != first and "results/final/steps/cover.json" in git(frozen, "ls-files")
+    step.main(["--resume"])
+    assert outcome(frozen) == unbroken[0] and started.read_text() == before
+    found, text = result(frozen), page(frozen)
+    assert [version["commit"] for version in found["versions"]] == [first] and found["fixes"] == []
+    assert "bug" not in text and "fixed during the run" not in text
+
+
+def test_a_harmless_commit_before_the_page_is_written_changes_nothing(frozen, monkeypatch, unbroken):
+    crashed(frozen, monkeypatch, "RESULT.md")
+    commit(write("README.md"))(frozen, monkeypatch)
+    step.main(["--resume"])
+    assert outcome(frozen) == unbroken[0]
+
+
+def test_a_harmless_commit_does_not_let_a_finished_run_go_on(frozen):
+    step.main([])
+    store._final_unlocked = False
+    commit(lambda *_: None)(frozen, None)
+    commit(remove("results/final/RESULT.md"))(frozen, None)
+    refused(frozen, ["--resume"], "the final test has finished")
+
+
+def test_a_fix_after_a_harmless_commit_still_needs_its_reason(frozen, monkeypatch):
+    crashed(frozen, monkeypatch)
+    first = head(frozen)
+    commit(write("README.md"))(frozen, monkeypatch)
+    with pytest.raises(SystemExit, match="rules/fixes.json"):
+        fix(frozen, False)
+    freeze_by_hand(frozen)
+    refused(frozen, ["--resume"], first)
+    store.write_json(frozen / "rules" / "fixes.json", {first: "A made-up bug."})
+    git(frozen, "add", "rules")
+    git(frozen, "commit", "-q", "-m", "reason")
+    step.main(["--resume"])
+    [found] = result(frozen)["fixes"]
+    assert (found["stopped"], found["fixed"], found["reason"]) == (first, head(frozen), "A made-up bug.")
+    assert "A bug in the code stopped the run" in page(frozen)
 
 
 def test_resume_needs_a_started_run(frozen):
@@ -550,6 +595,31 @@ def test_the_page_holds_everything_it_must(frozen):
         assert part in text, part
     assert "fi0" not in text  # no camera is singled out
     assert "nan" not in text.lower()
+
+
+def test_cameras_without_a_score_are_explained_only_if_there_are_any(frozen):
+    step.main([])
+    details, said = result(frozen), "fewer than 10 pairs with different water levels"
+    assert said in final_report.page(details, "")
+    scored = {row["cam_id"] for row in details["scores"] if row["close_date"] is not None}
+    details["cameras"] = [cam for cam in details["cameras"] if cam["cam_id"] in scored]
+    text = final_report.page(details, "")
+    assert said not in text and "The others" not in text and "6 an all-pairs score. 0 have no usable photo." in text
+    for row in details["scores"]:
+        if row["cam_id"] == min(scored):
+            row["close_date"] = None  # and still an all-pairs score
+    assert said in final_report.page(details, "")
+
+
+@pytest.mark.parametrize("ships", ["finetuned", "small_layer"])
+def test_the_page_says_that_the_deciding_gain_is_over_three_runs(built, tmp_path, monkeypatch, ships):
+    root = copy(built, ships, tmp_path, monkeypatch)
+    step.main(["--rehearse"])
+    text = (root / "data" / "rehearsal" / "quick" / "RESULT.md").read_text(encoding="utf-8")
+    assert ("fine-tuned model shipped" in text) == (ships == "finetuned")
+    assert ("averages the fine-tuned model's score on each camera over three training runs. The fine-tuned model "
+            "tested here is the one with random seed 1, named in advance and not picked as the best of the three."
+            ) in text
 
 
 def test_the_scores_are_the_ones_the_scoring_code_gives(frozen):

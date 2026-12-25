@@ -16,7 +16,9 @@ from pathlib import Path
 from unseen_river import baselines, captions, final, freeze, lock, rehearsal, shortcuts, store
 
 FIXES = "rules/fixes.json"  # for each commit whose code stopped a run, the reason for the fix
-VERSION = ("commit", "freeze")  # what a version of the code is known by
+# What STARTED.txt says of a version of the code. The freeze tells versions apart: it covers all code, fits, rules, data
+# and packages. The commit is where the version was first run; later ones with the same freeze change nothing in the test.
+VERSION = ("commit", "freeze")
 
 
 class NotReady(Exception):
@@ -138,17 +140,21 @@ def fix_reason(stopped: str) -> str:
     return reason.strip()
 
 
+def _was_committed(names: list[str]) -> bool:
+    """Whether any of these files is or ever was in git. --reflog also finds a commit that was taken back."""
+    return bool(git("ls-files", "--", *names).strip()
+                or git("log", "-1", "--format=%H", "--full-history", "--all", "--reflog", "--", *names).strip())
+
+
 def check_no_result() -> None:
     """Raise NotReady if the run has given a result, even one that was deleted since. Then no other code may go on."""
     names = [f"results/final/{name}" for name in (final.DETAILS, final.PAGE)]
     found = [name + part for name in names for part in ("", ".part") if (store.ROOT / (name + part)).exists()]
-    # --reflog also finds a commit that was taken back
-    if not found and (git("ls-files", "--", *names).strip()
-                      or git("log", "-1", "--format=%H", "--full-history", "--all", "--reflog", "--", *names).strip()):
+    if not found and _was_committed(names):
         found = ["it is in git"]
     if found:
         raise NotReady(f"there is a result ({', '.join(found)}), so the run can't go on with other code. Only the "
-                       "commit that wrote it may finish the page")
+                       "code that wrote it may finish the page")
 
 
 def _files_changed(before: str, now: str) -> list[str]:
@@ -189,7 +195,7 @@ def _versions(resuming: bool) -> tuple[list[dict[str, str]], bool, list[dict]]:
     if not resuming:
         return [now], True, []
     versions, finished = read_started()
-    new = versions[-1] != now
+    new = versions[-1]["freeze"] != now["freeze"]
     if new:
         check_no_result()
         fix_reason(versions[-1]["commit"])
@@ -197,6 +203,8 @@ def _versions(resuming: bool) -> tuple[list[dict[str, str]], bool, list[dict]]:
         check_rehearsed()
         versions.append(now)
         finished.append(finished_steps())
+    elif versions[-1]["commit"] != now["commit"] and _was_committed([f"results/final/{final.PAGE}"]):
+        raise NotReady("the final test has finished, and it runs once")  # though its page was deleted since
     return versions, new, [_fix(before, after, steps)
                            for (before, after), steps in zip(itertools.pairwise(versions), finished, strict=True)]
 
