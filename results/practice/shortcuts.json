@@ -1,0 +1,2246 @@
+{
+ "scores": [
+  {
+   "all_pairs": 0.5646244759836355,
+   "cam_id": "CO_Colorado_River_above_Roaring_Fork_River_at_Glenwood_Springs",
+   "close_date": 0.25203252032520324,
+   "huc4": "1401",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5576544269912622,
+   "cam_id": "CO_Colorado_River_above_Roaring_Fork_River_at_Glenwood_Springs",
+   "close_date": 0.24586487244182786,
+   "huc4": "1401",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6388775510204082,
+   "cam_id": "CO_Colorado_River_at_Windy_Gap_near_Granby",
+   "close_date": 0.6014760147601476,
+   "huc4": "1401",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.623265306122449,
+   "cam_id": "CO_Colorado_River_at_Windy_Gap_near_Granby",
+   "close_date": 0.5873308733087331,
+   "huc4": "1401",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.43050222700046076,
+   "cam_id": "CO_Colorado_River_below_Baker_Gulch_nr_Grand_Lake",
+   "close_date": 0.13273809523809524,
+   "huc4": "1401",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.43029744534889675,
+   "cam_id": "CO_Colorado_River_below_Baker_Gulch_nr_Grand_Lake",
+   "close_date": 0.12380952380952381,
+   "huc4": "1401",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.32579827673593514,
+   "cam_id": "CO_Colorado_River_near_Cameo",
+   "close_date": 0.030795072788353865,
+   "huc4": "1401",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.3284338570704511,
+   "cam_id": "CO_Colorado_River_near_Cameo",
+   "close_date": 0.037513997760358346,
+   "huc4": "1401",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6028906770539696,
+   "cam_id": "CO_Roaring_Fork_River_at_Glenwood_Springs",
+   "close_date": 0.5593319660123058,
+   "huc4": "1401",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.60975859771411,
+   "cam_id": "CO_Roaring_Fork_River_at_Glenwood_Springs",
+   "close_date": 0.5599179607383533,
+   "huc4": "1401",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6776272722694999,
+   "cam_id": "GA_Withlacoochee_River_at_Skipper_Bridge_Road_near_Bemiss",
+   "close_date": 0.6339568345323741,
+   "huc4": "0311",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6967621733219196,
+   "cam_id": "GA_Withlacoochee_River_at_Skipper_Bridge_Road_near_Bemiss",
+   "close_date": 0.6552517985611511,
+   "huc4": "0311",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.22251875723853165,
+   "cam_id": "IL_Illinois_River_at_Florence",
+   "close_date": 0.13408902405308268,
+   "huc4": "0713",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.2047937962636588,
+   "cam_id": "IL_Illinois_River_at_Florence",
+   "close_date": 0.13464196848216753,
+   "huc4": "0713",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5789686347795343,
+   "cam_id": "IL_Illinois_River_at_Henry",
+   "close_date": 0.5442533034156071,
+   "huc4": "0713",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.57765543714329,
+   "cam_id": "IL_Illinois_River_at_Henry",
+   "close_date": 0.5457491897282474,
+   "huc4": "0713",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.7725529767911201,
+   "cam_id": "IL_Vermilion_River_near_Danville",
+   "close_date": 0.7370600414078675,
+   "huc4": "0512",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.7721493440968719,
+   "cam_id": "IL_Vermilion_River_near_Danville",
+   "close_date": 0.7308488612836439,
+   "huc4": "0512",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.8057861635220126,
+   "cam_id": "IN_WABASH_RIVER_AT_NEW_HARMONY",
+   "close_date": 0.6952064283735107,
+   "huc4": "0512",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.8097106918238993,
+   "cam_id": "IN_WABASH_RIVER_AT_NEW_HARMONY",
+   "close_date": 0.7062898309781103,
+   "huc4": "0512",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.4987891019172553,
+   "cam_id": "IN_White_River_at_Michigan_Street_at_Indianapolis",
+   "close_date": 0.4608294930875576,
+   "huc4": "0512",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4922300706357215,
+   "cam_id": "IN_White_River_at_Michigan_Street_at_Indianapolis",
+   "close_date": 0.4573732718894009,
+   "huc4": "0512",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5505572646124364,
+   "cam_id": "LA_Black_River_at_Jonesville",
+   "close_date": 0.4063680518078791,
+   "huc4": "0804",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5380503303242725,
+   "cam_id": "LA_Black_River_at_Jonesville",
+   "close_date": 0.38694009713977334,
+   "huc4": "0804",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.4902359641985354,
+   "cam_id": "LA_Red_River_at_Alexandria",
+   "close_date": 0.3869796032411288,
+   "huc4": "0804",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4808787632221318,
+   "cam_id": "LA_Red_River_at_Alexandria",
+   "close_date": 0.37077395920648226,
+   "huc4": "0804",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6348436371142533,
+   "cam_id": "MD_SWAN_CREEK_AT_SWAN_CREEK",
+   "close_date": 0.5392579810181191,
+   "huc4": "0206",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6416554856022293,
+   "cam_id": "MD_SWAN_CREEK_AT_SWAN_CREEK",
+   "close_date": 0.546735691688237,
+   "huc4": "0206",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.43149516770892554,
+   "cam_id": "MD_West_Branch_Herring_Run_at_Idlewylde",
+   "close_date": 0.3520393404686144,
+   "huc4": "0206",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.44617292883353143,
+   "cam_id": "MD_West_Branch_Herring_Run_at_Idlewylde",
+   "close_date": 0.3746022562915823,
+   "huc4": "0206",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.38359133126934986,
+   "cam_id": "MD_Whitemarsh_Run_at_White_Marsh",
+   "close_date": 0.44725855830782074,
+   "huc4": "0206",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.3829721362229102,
+   "cam_id": "MD_Whitemarsh_Run_at_White_Marsh",
+   "close_date": 0.45894795435569163,
+   "huc4": "0206",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5149155574262114,
+   "cam_id": "NJ_Big_Brook_near_Marlboro",
+   "close_date": 0.4778146694838515,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5032356500236755,
+   "cam_id": "NJ_Big_Brook_near_Marlboro",
+   "close_date": 0.46513733776033805,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.14575294541338685,
+   "cam_id": "NJ_Elizabeth_River_at_Ursino_Lake_at_Elizabeth",
+   "close_date": 0.19313046098222356,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.11910274219272521,
+   "cam_id": "NJ_Elizabeth_River_at_Ursino_Lake_at_Elizabeth",
+   "close_date": 0.1340765290750226,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.0989093242087254,
+   "cam_id": "NJ_Hackensack_River_at_New_Milford",
+   "close_date": 0.11772486772486772,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.10639435414884517,
+   "cam_id": "NJ_Hackensack_River_at_New_Milford",
+   "close_date": 0.12698412698412698,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5861961759676667,
+   "cam_id": "NJ_Hohokus_Brook_at_HoHoKus",
+   "close_date": 0.6030956329463792,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5838126327789005,
+   "cam_id": "NJ_Hohokus_Brook_at_HoHoKus",
+   "close_date": 0.6108347153123272,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.016231323229065894,
+   "cam_id": "NJ_Lawrence_Brook_at_Westons_Mills",
+   "close_date": 0.06924586487244183,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.011179189508760614,
+   "cam_id": "NJ_Lawrence_Brook_at_Westons_Mills",
+   "close_date": 0.06307821698906645,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6509429140900496,
+   "cam_id": "NJ_Middle_Brook_at_Burnt_Mills",
+   "close_date": 0.6152811407048695,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6549292175601779,
+   "cam_id": "NJ_Middle_Brook_at_Burnt_Mills",
+   "close_date": 0.6255044390637611,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6016694660762457,
+   "cam_id": "NJ_Millstone_River_at_Blackwells_Mills",
+   "close_date": 0.6674803363167887,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6160228024634804,
+   "cam_id": "NJ_Millstone_River_at_Blackwells_Mills",
+   "close_date": 0.6772443721182533,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.50364438969305,
+   "cam_id": "NJ_North_Branch_Raritan_River_near_Raritan",
+   "close_date": 0.4878525551521921,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5059028847140951,
+   "cam_id": "NJ_North_Branch_Raritan_River_near_Raritan",
+   "close_date": 0.4895280647863725,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5496226906062972,
+   "cam_id": "NJ_Pascack_Brook_at_Woodcliff_Lake_Outlet_at_Hillsdale",
+   "close_date": 0.5101321585903084,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5850117096018735,
+   "cam_id": "NJ_Pascack_Brook_at_Woodcliff_Lake_Outlet_at_Hillsdale",
+   "close_date": 0.55359765051395,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5909090909090909,
+   "cam_id": "NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls",
+   "close_date": 0.6167832167832168,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5823041101437538,
+   "cam_id": "NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls",
+   "close_date": 0.6061538461538462,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.770333958343891,
+   "cam_id": "NJ_Passaic_River_near_Chatham",
+   "close_date": 0.7983320697498104,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.7824963259514519,
+   "cam_id": "NJ_Passaic_River_near_Chatham",
+   "close_date": 0.8129896386151124,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6077686299345577,
+   "cam_id": "NJ_Peckman_River_at_Ozone_Ave_at_Verona",
+   "close_date": 0.5364238410596026,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6150517204982057,
+   "cam_id": "NJ_Peckman_River_at_Ozone_Ave_at_Verona",
+   "close_date": 0.5370258880192655,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5845167905665214,
+   "cam_id": "NJ_Pequannock_River_at_Macopin_Intake_Dam",
+   "close_date": 0.5722772277227722,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6012304537298129,
+   "cam_id": "NJ_Pequannock_River_at_Macopin_Intake_Dam",
+   "close_date": 0.5824611032531825,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6168814758655548,
+   "cam_id": "NJ_Pompton_River_at_Mountain_View",
+   "close_date": 0.6505958829902492,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6111195350012636,
+   "cam_id": "NJ_Pompton_River_at_Mountain_View",
+   "close_date": 0.6522210184182016,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6997473471450227,
+   "cam_id": "NJ_Pompton_River_at_Pompton_Plains",
+   "close_date": 0.6316102198455139,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6975240020212229,
+   "cam_id": "NJ_Pompton_River_at_Pompton_Plains",
+   "close_date": 0.6292335115864528,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6775028470856196,
+   "cam_id": "NJ_Rahway_River_at_Rahway",
+   "close_date": 0.6706670387943064,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6751216482037478,
+   "cam_id": "NJ_Rahway_River_at_Rahway",
+   "close_date": 0.6879709740440971,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.31122579326554595,
+   "cam_id": "NJ_Ramapo_River_above_dam_at_Pompton_Lakes",
+   "close_date": 0.1619377162629758,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.344540391395432,
+   "cam_id": "NJ_Ramapo_River_above_dam_at_Pompton_Lakes",
+   "close_date": 0.19204152249134948,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.4605377276669558,
+   "cam_id": "NJ_Ramapo_River_at_Dawes_Highway_at_Pompton",
+   "close_date": 0.40150880134115674,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4710473955410438,
+   "cam_id": "NJ_Ramapo_River_at_Dawes_Highway_at_Pompton",
+   "close_date": 0.4082145850796312,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.827718765806778,
+   "cam_id": "NJ_Ramapo_River_at_Pompton_Lakes",
+   "close_date": 0.8395261173936457,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.8644410723318159,
+   "cam_id": "NJ_Ramapo_River_at_Pompton_Lakes",
+   "close_date": 0.8653742595584276,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.7719688542825361,
+   "cam_id": "NJ_Ramapo_River_at_West_Oakland_Avenue_at_Oakland",
+   "close_date": 0.6596481107585809,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.7684295682070988,
+   "cam_id": "NJ_Ramapo_River_at_West_Oakland_Avenue_at_Oakland",
+   "close_date": 0.6602249783674646,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5494511105437835,
+   "cam_id": "NJ_Raritan_River_at_Manville",
+   "close_date": 0.5389408099688473,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5553740107224917,
+   "cam_id": "NJ_Raritan_River_at_Manville",
+   "close_date": 0.5372415746247522,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.7533811475409836,
+   "cam_id": "NJ_Rockaway_River_at_Main_Street_at_Boonton",
+   "close_date": 0.6788450206246317,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.7552254098360656,
+   "cam_id": "NJ_Rockaway_River_at_Main_Street_at_Boonton",
+   "close_date": 0.6865055981143194,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.8237146921357448,
+   "cam_id": "NJ_Rockaway_River_at_Warren_Street_at_Dover",
+   "close_date": 0.8215367667309281,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.8177199756147124,
+   "cam_id": "NJ_Rockaway_River_at_Warren_Street_at_Dover",
+   "close_date": 0.8121729551087855,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.342852576056263,
+   "cam_id": "NJ_Second_River_at_Belleville",
+   "close_date": 0.16027531956735497,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.34828706910330864,
+   "cam_id": "NJ_Second_River_at_Belleville",
+   "close_date": 0.16027531956735497,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.7489837398373984,
+   "cam_id": "NJ_Stony_Brook_at_Princeton",
+   "close_date": 0.7314450563860477,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.7433943089430894,
+   "cam_id": "NJ_Stony_Brook_at_Princeton",
+   "close_date": 0.7204301075268817,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6388503264949354,
+   "cam_id": "NJ_Whippany_River_at_Morristown",
+   "close_date": 0.6242245199409158,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6894441873618181,
+   "cam_id": "NJ_Whippany_River_at_Morristown",
+   "close_date": 0.6484490398818316,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.47435310863707997,
+   "cam_id": "NJ_Whippany_River_near_Morristown",
+   "close_date": 0.5518908160363947,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4712012607391592,
+   "cam_id": "NJ_Whippany_River_near_Morristown",
+   "close_date": 0.5592834802388399,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.47378771412306575,
+   "cam_id": "NY_Bronx_River_at_NY_Botanical_Garden_at_Bronx",
+   "close_date": 0.5125448028673835,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4840345702013145,
+   "cam_id": "NY_Bronx_River_at_NY_Botanical_Garden_at_Bronx",
+   "close_date": 0.534647550776583,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.38167580266249024,
+   "cam_id": "NY_Carlls_River_at_Babylon",
+   "close_date": 0.386678390855133,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.3671626207256591,
+   "cam_id": "NY_Carlls_River_at_Babylon",
+   "close_date": 0.40030775994724116,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.7365927419354839,
+   "cam_id": "NY_Chenango_River_at_Oxford",
+   "close_date": 0.7257327238504975,
+   "huc4": "0205",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.738508064516129,
+   "cam_id": "NY_Chenango_River_at_Oxford",
+   "close_date": 0.7370260822801828,
+   "huc4": "0205",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6992665036674817,
+   "cam_id": "NY_Titicus_River_below_June_Road_at_Salem_Center",
+   "close_date": 0.6098654708520179,
+   "huc4": "0203",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6949877750611247,
+   "cam_id": "NY_Titicus_River_below_June_Road_at_Salem_Center",
+   "close_date": 0.600489196901753,
+   "huc4": "0203",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.3244390539721043,
+   "cam_id": "OK_Lake_Hefner_at_Oklahoma_City",
+   "close_date": 0.3457165372058989,
+   "huc4": "1105",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.33424297554073173,
+   "cam_id": "OK_Lake_Hefner_at_Oklahoma_City",
+   "close_date": 0.35472250365867386,
+   "huc4": "1105",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.4950949697349196,
+   "cam_id": "PA_Codorus_Creek_at_Spring_Grove",
+   "close_date": 0.5176642335766424,
+   "huc4": "0205",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.48465873512836566,
+   "cam_id": "PA_Codorus_Creek_at_Spring_Grove",
+   "close_date": 0.5194160583941606,
+   "huc4": "0205",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.3033821302372539,
+   "cam_id": "PA_Susquehanna_River_at_Towanda",
+   "close_date": 0.512639029322548,
+   "huc4": "0205",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.2734982332155477,
+   "cam_id": "PA_Susquehanna_River_at_Towanda",
+   "close_date": 0.4974721941354904,
+   "huc4": "0205",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.4956661963313848,
+   "cam_id": "PA_West_Branch_Susquehanna_River_at_Lewisburg",
+   "close_date": 0.4478041756659467,
+   "huc4": "0205",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4932473291675066,
+   "cam_id": "PA_West_Branch_Susquehanna_River_at_Lewisburg",
+   "close_date": 0.4586033117350612,
+   "huc4": "0205",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.445640528544462,
+   "cam_id": "SD_Black_Pipe_Creek_near_Belvidere",
+   "close_date": 0.48643006263048016,
+   "huc4": "1014",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.44084485485434416,
+   "cam_id": "SD_Black_Pipe_Creek_near_Belvidere",
+   "close_date": 0.4822546972860125,
+   "huc4": "1014",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5171018012548068,
+   "cam_id": "SD_White_River_near_White_River",
+   "close_date": 0.5161199887860948,
+   "huc4": "1014",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5218579234972678,
+   "cam_id": "SD_White_River_near_White_River",
+   "close_date": 0.518362769834595,
+   "huc4": "1014",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.1695445824497627,
+   "cam_id": "UT_Bear_R_Bay_Outflow_at_Causeway_Brg_nr_Warren",
+   "close_date": 0.1651685393258427,
+   "huc4": "1602",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.19054831869130567,
+   "cam_id": "UT_Bear_R_Bay_Outflow_at_Causeway_Brg_nr_Warren",
+   "close_date": 0.1556179775280899,
+   "huc4": "1602",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.7187183127154735,
+   "cam_id": "UT_Weber_River_at_Gateway_UTAH",
+   "close_date": 0.5633916554508749,
+   "huc4": "1602",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.7198337051308051,
+   "cam_id": "UT_Weber_River_at_Gateway_UTAH",
+   "close_date": 0.566621803499327,
+   "huc4": "1602",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.618425053207662,
+   "cam_id": "WI_Big_Eau_Pleine_River_at_Stratford",
+   "close_date": 0.5197551474680022,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6133576568359177,
+   "cam_id": "WI_Big_Eau_Pleine_River_at_Stratford",
+   "close_date": 0.5203116304952699,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.40440359559640443,
+   "cam_id": "WI_Big_Rib_River_at_Rib_Falls",
+   "close_date": 0.4187995469988675,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.3907686092313908,
+   "cam_id": "WI_Big_Rib_River_at_Rib_Falls",
+   "close_date": 0.4160815402038505,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.34795663901470814,
+   "cam_id": "WI_Big_Roche_A_Cri_Creek_at_HWY_G_near_Leola",
+   "close_date": 0.4159237626806025,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.30306885846607967,
+   "cam_id": "WI_Big_Roche_A_Cri_Creek_at_HWY_G_near_Leola",
+   "close_date": 0.3987088841069782,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.03503133536879319,
+   "cam_id": "WI_Black_Earth_Creek_near_Park_St_Bridge_at_Black_Earth",
+   "close_date": 0.3225643614336194,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.06797364615137394,
+   "cam_id": "WI_Black_Earth_Creek_near_Park_St_Bridge_at_Black_Earth",
+   "close_date": 0.309439676930843,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6058386630905714,
+   "cam_id": "WI_Eau_Claire_River_at_Kelly",
+   "close_date": 0.4910071942446043,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6460697338559934,
+   "cam_id": "WI_Eau_Claire_River_at_Kelly",
+   "close_date": 0.4802158273381295,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.2544649830773236,
+   "cam_id": "WI_Kickapoo_River_at_HWY_131_at_Ontario",
+   "close_date": 0.312178034205646,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.25758916948711275,
+   "cam_id": "WI_Kickapoo_River_at_HWY_131_at_Ontario",
+   "close_date": 0.31300226663919223,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.8146955208857575,
+   "cam_id": "WI_Lemonweir_River_at_New_Lisbon",
+   "close_date": 0.8146754468485419,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.8182184197282335,
+   "cam_id": "WI_Lemonweir_River_at_New_Lisbon",
+   "close_date": 0.8142050799623707,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5419542874674029,
+   "cam_id": "WI_Little_Plover_River_near_Plover",
+   "close_date": 0.4420471650777722,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5484992585774915,
+   "cam_id": "WI_Little_Plover_River_near_Plover",
+   "close_date": 0.43953838434520826,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6415671870217324,
+   "cam_id": "WI_Prairie_River_near_Merrill",
+   "close_date": 0.5960276644795176,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.5944291398836853,
+   "cam_id": "WI_Prairie_River_near_Merrill",
+   "close_date": 0.5339599219719808,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.591530612244898,
+   "cam_id": "WI_South_Branch_Tenmile_Creek_near_Bancroft",
+   "close_date": 0.47167725891130147,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.595,
+   "cam_id": "WI_South_Branch_Tenmile_Creek_near_Bancroft",
+   "close_date": 0.46780878695772316,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.5178271705406643,
+   "cam_id": "WI_Tenmile_Creek_near_Nekoosa",
+   "close_date": 0.5222894881673088,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4895478358170998,
+   "cam_id": "WI_Tenmile_Creek_near_Nekoosa",
+   "close_date": 0.5041276829939461,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6117581808097615,
+   "cam_id": "WI_Wisconsin_River_at_Muscoda",
+   "close_date": 0.48844707146695326,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6045983966117078,
+   "cam_id": "WI_Wisconsin_River_at_Muscoda",
+   "close_date": 0.48414830736163356,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6336056009334889,
+   "cam_id": "WI_Wisconsin_River_at_Rainbow_Lake_nr_Lake_Tomahawk",
+   "close_date": 0.6399660345315595,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6414184972857795,
+   "cam_id": "WI_Wisconsin_River_at_Rainbow_Lake_nr_Lake_Tomahawk",
+   "close_date": 0.6410982168129069,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.4012894055535814,
+   "cam_id": "WI_Wisconsin_River_at_Wisconsin_Rapids",
+   "close_date": 0.3427201917315758,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.4083963652977308,
+   "cam_id": "WI_Wisconsin_River_at_Wisconsin_Rapids",
+   "close_date": 0.3559017375674056,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.6560503093620043,
+   "cam_id": "WI_Yellow_River_at_Babcock",
+   "close_date": 0.5555555555555556,
+   "huc4": "0707",
+   "method": "painted over"
+  },
+  {
+   "all_pairs": 0.6568617506846536,
+   "cam_id": "WI_Yellow_River_at_Babcock",
+   "close_date": 0.5486573047548657,
+   "huc4": "0707",
+   "method": "captions left in"
+  },
+  {
+   "all_pairs": 0.548232544551563,
+   "cam_id": "CO_Colorado_River_above_Roaring_Fork_River_at_Glenwood_Springs",
+   "close_date": 0.25138974675725756,
+   "huc4": "1401",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6347965524153137,
+   "cam_id": "CO_Colorado_River_at_Windy_Gap_near_Granby",
+   "close_date": 0.6496152105024898,
+   "huc4": "1401",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5058615350586153,
+   "cam_id": "CO_Colorado_River_below_Baker_Gulch_nr_Grand_Lake",
+   "close_date": 0.16500237755587258,
+   "huc4": "1401",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.3281793979111202,
+   "cam_id": "CO_Colorado_River_near_Cameo",
+   "close_date": 0.03209459459459459,
+   "huc4": "1401",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6237875848690592,
+   "cam_id": "CO_Roaring_Fork_River_at_Glenwood_Springs",
+   "close_date": 0.61133069828722,
+   "huc4": "1401",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6776272722694999,
+   "cam_id": "GA_Withlacoochee_River_at_Skipper_Bridge_Road_near_Bemiss",
+   "close_date": 0.6339568345323741,
+   "huc4": "0311",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.2702228900576008,
+   "cam_id": "IL_Illinois_River_at_Florence",
+   "close_date": 0.13043478260869565,
+   "huc4": "0713",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5940200887643075,
+   "cam_id": "IL_Illinois_River_at_Henry",
+   "close_date": 0.5468959957000806,
+   "huc4": "0713",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7719790020895979,
+   "cam_id": "IL_Vermilion_River_near_Danville",
+   "close_date": 0.7394476289734236,
+   "huc4": "0512",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.8078253350626892,
+   "cam_id": "IN_WABASH_RIVER_AT_NEW_HARMONY",
+   "close_date": 0.6935300794551645,
+   "huc4": "0512",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5205375528340739,
+   "cam_id": "IN_White_River_at_Michigan_Street_at_Indianapolis",
+   "close_date": 0.4752168525402726,
+   "huc4": "0512",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5505572646124364,
+   "cam_id": "LA_Black_River_at_Jonesville",
+   "close_date": 0.4063680518078791,
+   "huc4": "0804",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.4902359641985354,
+   "cam_id": "LA_Red_River_at_Alexandria",
+   "close_date": 0.3869796032411288,
+   "huc4": "0804",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6859070017310333,
+   "cam_id": "MD_SWAN_CREEK_AT_SWAN_CREEK",
+   "close_date": 0.5660260384376937,
+   "huc4": "0206",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.41984563273918596,
+   "cam_id": "MD_West_Branch_Herring_Run_at_Idlewylde",
+   "close_date": 0.34803337306317045,
+   "huc4": "0206",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.4172966992439609,
+   "cam_id": "MD_Whitemarsh_Run_at_White_Marsh",
+   "close_date": 0.4713140037014189,
+   "huc4": "0206",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5307936113355292,
+   "cam_id": "NJ_Big_Brook_near_Marlboro",
+   "close_date": 0.5087837837837837,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.12437294585711814,
+   "cam_id": "NJ_Elizabeth_River_at_Ursino_Lake_at_Elizabeth",
+   "close_date": 0.17103136113805367,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.08601583113456464,
+   "cam_id": "NJ_Hackensack_River_at_New_Milford",
+   "close_date": 0.08614529575228265,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6198951844160981,
+   "cam_id": "NJ_Hohokus_Brook_at_HoHoKus",
+   "close_date": 0.6169715842740366,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.005638134290107637,
+   "cam_id": "NJ_Lawrence_Brook_at_Westons_Mills",
+   "close_date": 0.07405177603853101,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6596191889218596,
+   "cam_id": "NJ_Middle_Brook_at_Burnt_Mills",
+   "close_date": 0.6286626051639106,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.611014087786704,
+   "cam_id": "NJ_Millstone_River_at_Blackwells_Mills",
+   "close_date": 0.6651323360184119,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5477610961778011,
+   "cam_id": "NJ_North_Branch_Raritan_River_near_Raritan",
+   "close_date": 0.4905897114178168,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.554049520230826,
+   "cam_id": "NJ_Pascack_Brook_at_Woodcliff_Lake_Outlet_at_Hillsdale",
+   "close_date": 0.5122771611167172,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6064973690231068,
+   "cam_id": "NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls",
+   "close_date": 0.6384943181818182,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.8293670526390566,
+   "cam_id": "NJ_Passaic_River_near_Chatham",
+   "close_date": 0.836626363904453,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6484281105699286,
+   "cam_id": "NJ_Peckman_River_at_Ozone_Ave_at_Verona",
+   "close_date": 0.5588526211671613,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6039792168292992,
+   "cam_id": "NJ_Pequannock_River_at_Macopin_Intake_Dam",
+   "close_date": 0.5724009900990099,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6886275557931311,
+   "cam_id": "NJ_Pompton_River_at_Mountain_View",
+   "close_date": 0.6591120769947222,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.730343300110742,
+   "cam_id": "NJ_Pompton_River_at_Pompton_Plains",
+   "close_date": 0.6450463292943692,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6719564045751243,
+   "cam_id": "NJ_Rahway_River_at_Rahway",
+   "close_date": 0.6726064633041378,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.30874287557801916,
+   "cam_id": "NJ_Ramapo_River_above_dam_at_Pompton_Lakes",
+   "close_date": 0.1594360086767896,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.4709253654452959,
+   "cam_id": "NJ_Ramapo_River_at_Dawes_Highway_at_Pompton",
+   "close_date": 0.3947044334975369,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.8467956010618126,
+   "cam_id": "NJ_Ramapo_River_at_Pompton_Lakes",
+   "close_date": 0.8414337788578372,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7799530597057645,
+   "cam_id": "NJ_Ramapo_River_at_West_Oakland_Avenue_at_Oakland",
+   "close_date": 0.6576302162656107,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5658220231329812,
+   "cam_id": "NJ_Raritan_River_at_Manville",
+   "close_date": 0.5303956256030878,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7984772395917706,
+   "cam_id": "NJ_Rockaway_River_at_Main_Street_at_Boonton",
+   "close_date": 0.7209302325581395,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.8588219669300751,
+   "cam_id": "NJ_Rockaway_River_at_Warren_Street_at_Dover",
+   "close_date": 0.841596130592503,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.35836968375136313,
+   "cam_id": "NJ_Second_River_at_Belleville",
+   "close_date": 0.15409054805401112,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7838081297151221,
+   "cam_id": "NJ_Stony_Brook_at_Princeton",
+   "close_date": 0.7458445040214478,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6723305536397266,
+   "cam_id": "NJ_Whippany_River_at_Morristown",
+   "close_date": 0.6340836012861736,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5506391347099312,
+   "cam_id": "NJ_Whippany_River_near_Morristown",
+   "close_date": 0.5797905113986445,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5459576191118909,
+   "cam_id": "NY_Bronx_River_at_NY_Botanical_Garden_at_Bronx",
+   "close_date": 0.530446549391069,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.37503996589576893,
+   "cam_id": "NY_Carlls_River_at_Babylon",
+   "close_date": 0.3771454381210479,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7602258741765004,
+   "cam_id": "NY_Chenango_River_at_Oxford",
+   "close_date": 0.7425545996029119,
+   "huc4": "0205",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6809808391349886,
+   "cam_id": "NY_Titicus_River_below_June_Road_at_Salem_Center",
+   "close_date": 0.608189855746859,
+   "huc4": "0203",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.3244390539721043,
+   "cam_id": "OK_Lake_Hefner_at_Oklahoma_City",
+   "close_date": 0.3457165372058989,
+   "huc4": "1105",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5616336633663367,
+   "cam_id": "PA_Codorus_Creek_at_Spring_Grove",
+   "close_date": 0.5510204081632653,
+   "huc4": "0205",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.4594336621062679,
+   "cam_id": "PA_Susquehanna_River_at_Towanda",
+   "close_date": 0.7276308384918402,
+   "huc4": "0205",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6924758301807482,
+   "cam_id": "PA_West_Branch_Susquehanna_River_at_Lewisburg",
+   "close_date": 0.5267467248908297,
+   "huc4": "0205",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.45471938775510207,
+   "cam_id": "SD_Black_Pipe_Creek_near_Belvidere",
+   "close_date": 0.5037837837837837,
+   "huc4": "1014",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5185044291071137,
+   "cam_id": "SD_White_River_near_White_River",
+   "close_date": 0.5426883308714919,
+   "huc4": "1014",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.1786707882534776,
+   "cam_id": "UT_Bear_R_Bay_Outflow_at_Causeway_Brg_nr_Warren",
+   "close_date": 0.16709365214916025,
+   "huc4": "1602",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7190635451505016,
+   "cam_id": "UT_Weber_River_at_Gateway_UTAH",
+   "close_date": 0.5625517812758907,
+   "huc4": "1602",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6742259641499185,
+   "cam_id": "WI_Big_Eau_Pleine_River_at_Stratford",
+   "close_date": 0.5738899933730948,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.40976800976800976,
+   "cam_id": "WI_Big_Rib_River_at_Rib_Falls",
+   "close_date": 0.4126699153629136,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.3837812352663838,
+   "cam_id": "WI_Big_Roche_A_Cri_Creek_at_HWY_G_near_Leola",
+   "close_date": 0.4598597038191738,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": -0.02647390161472024,
+   "cam_id": "WI_Black_Earth_Creek_near_Park_St_Bridge_at_Black_Earth",
+   "close_date": 0.32075471698113206,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7070063694267515,
+   "cam_id": "WI_Eau_Claire_River_at_Kelly",
+   "close_date": 0.5004651162790698,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.2304003197229068,
+   "cam_id": "WI_Kickapoo_River_at_HWY_131_at_Ontario",
+   "close_date": 0.33798076923076925,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.8181513917554527,
+   "cam_id": "WI_Lemonweir_River_at_New_Lisbon",
+   "close_date": 0.8156611039794609,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.5677229826864179,
+   "cam_id": "WI_Little_Plover_River_near_Plover",
+   "close_date": 0.45489869553150153,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6443551295924151,
+   "cam_id": "WI_Prairie_River_near_Merrill",
+   "close_date": 0.5948781789080562,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6775270299687977,
+   "cam_id": "WI_South_Branch_Tenmile_Creek_near_Bancroft",
+   "close_date": 0.49667194928684627,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.44570649704679693,
+   "cam_id": "WI_Tenmile_Creek_near_Nekoosa",
+   "close_date": 0.4603389830508475,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6246537396121884,
+   "cam_id": "WI_Wisconsin_River_at_Muscoda",
+   "close_date": 0.49783549783549785,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.7482298576432884,
+   "cam_id": "WI_Wisconsin_River_at_Rainbow_Lake_nr_Lake_Tomahawk",
+   "close_date": 0.6881648936170213,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.4400890106128038,
+   "cam_id": "WI_Wisconsin_River_at_Wisconsin_Rapids",
+   "close_date": 0.35105941005400915,
+   "huc4": "0707",
+   "method": "without snowy"
+  },
+  {
+   "all_pairs": 0.6706538148879341,
+   "cam_id": "WI_Yellow_River_at_Babcock",
+   "close_date": 0.5582884960286959,
+   "huc4": "0707",
+   "method": "without snowy"
+  }
+ ],
+ "tags": [
+  {
+   "cam_id": "CO_Colorado_River_above_Roaring_Fork_River_at_Glenwood_Springs",
+   "change": 3.06,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "West",
+   "snowy": 14,
+   "state": "CO",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "CO_Colorado_River_at_Windy_Gap_near_Granby",
+   "change": 1.45,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "West",
+   "snowy": 57,
+   "state": "CO",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "CO_Colorado_River_below_Baker_Gulch_nr_Grand_Lake",
+   "change": 1.89,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "West",
+   "snowy": 64,
+   "state": "CO",
+   "tidal": "not tidal",
+   "view": "moved"
+  },
+  {
+   "cam_id": "CO_Colorado_River_near_Cameo",
+   "change": 2.77,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "West",
+   "snowy": 1,
+   "state": "CO",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "CO_Roaring_Fork_River_at_Glenwood_Springs",
+   "change": 2.14,
+   "level": "over 2 to 5 ft",
+   "photos": 199,
+   "region": "West",
+   "snowy": 16,
+   "state": "CO",
+   "tidal": "not tidal",
+   "view": "moved"
+  },
+  {
+   "cam_id": "GA_Withlacoochee_River_at_Skipper_Bridge_Road_near_Bemiss",
+   "change": 10.1,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "South",
+   "snowy": 0,
+   "state": "GA",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "IL_Illinois_River_at_Florence",
+   "change": 15.92,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 73,
+   "state": "IL",
+   "tidal": "not tidal",
+   "view": "couldn't tell"
+  },
+  {
+   "cam_id": "IL_Illinois_River_at_Henry",
+   "change": 9.89,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 14,
+   "state": "IL",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "IL_Vermilion_River_near_Danville",
+   "change": 21.0,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 1,
+   "state": "IL",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "IN_WABASH_RIVER_AT_NEW_HARMONY",
+   "change": 16.53,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 7,
+   "state": "IN",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "IN_White_River_at_Michigan_Street_at_Indianapolis",
+   "change": 11.25,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 7,
+   "state": "IN",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "LA_Black_River_at_Jonesville",
+   "change": 6.92,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "South",
+   "snowy": 0,
+   "state": "LA",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "LA_Red_River_at_Alexandria",
+   "change": 5.51,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "South",
+   "snowy": 0,
+   "state": "LA",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "MD_SWAN_CREEK_AT_SWAN_CREEK",
+   "change": 2.05,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "South",
+   "snowy": 14,
+   "state": "MD",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "MD_West_Branch_Herring_Run_at_Idlewylde",
+   "change": 2.22,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "South",
+   "snowy": 7,
+   "state": "MD",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "MD_Whitemarsh_Run_at_White_Marsh",
+   "change": 3.35,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "South",
+   "snowy": 17,
+   "state": "MD",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Big_Brook_near_Marlboro",
+   "change": 1.98,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 16,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Elizabeth_River_at_Ursino_Lake_at_Elizabeth",
+   "change": 6.83,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 11,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "moved"
+  },
+  {
+   "cam_id": "NJ_Hackensack_River_at_New_Milford",
+   "change": 2.98,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 31,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Hohokus_Brook_at_HoHoKus",
+   "change": 1.3,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 55,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Lawrence_Brook_at_Westons_Mills",
+   "change": 1.42,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 17,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Middle_Brook_at_Burnt_Mills",
+   "change": 2.13,
+   "level": "over 2 to 5 ft",
+   "photos": 199,
+   "region": "Northeast",
+   "snowy": 18,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Millstone_River_at_Blackwells_Mills",
+   "change": 6.17,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 13,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_North_Branch_Raritan_River_near_Raritan",
+   "change": 4.86,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 23,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Pascack_Brook_at_Woodcliff_Lake_Outlet_at_Hillsdale",
+   "change": 1.13,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 24,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls",
+   "change": 2.04,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 37,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Passaic_River_near_Chatham",
+   "change": 2.13,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 31,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Peckman_River_at_Ozone_Ave_at_Verona",
+   "change": 3.14,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 17,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Pequannock_River_at_Macopin_Intake_Dam",
+   "change": 2.11,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 20,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Pompton_River_at_Mountain_View",
+   "change": 4.49,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 26,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Pompton_River_at_Pompton_Plains",
+   "change": 3.41,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 29,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Rahway_River_at_Rahway",
+   "change": 2.73,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 14,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Ramapo_River_above_dam_at_Pompton_Lakes",
+   "change": 1.24,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 5,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Ramapo_River_at_Dawes_Highway_at_Pompton",
+   "change": 2.15,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 22,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Ramapo_River_at_Pompton_Lakes",
+   "change": 2.44,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 21,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Ramapo_River_at_West_Oakland_Avenue_at_Oakland",
+   "change": 3.59,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 12,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Raritan_River_at_Manville",
+   "change": 7.87,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 25,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Rockaway_River_at_Main_Street_at_Boonton",
+   "change": 1.31,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 41,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Rockaway_River_at_Warren_Street_at_Dover",
+   "change": 1.93,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 25,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Second_River_at_Belleville",
+   "change": 1.35,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 23,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Stony_Brook_at_Princeton",
+   "change": 3.52,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 10,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Whippany_River_at_Morristown",
+   "change": 3.66,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 19,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NJ_Whippany_River_near_Morristown",
+   "change": 3.43,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 18,
+   "state": "NJ",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NY_Bronx_River_at_NY_Botanical_Garden_at_Bronx",
+   "change": 1.67,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 25,
+   "state": "NY",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NY_Carlls_River_at_Babylon",
+   "change": 1.27,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 2,
+   "state": "NY",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NY_Chenango_River_at_Oxford",
+   "change": 10.11,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 33,
+   "state": "NY",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "NY_Titicus_River_below_June_Road_at_Salem_Center",
+   "change": 1.66,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 18,
+   "state": "NY",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "OK_Lake_Hefner_at_Oklahoma_City",
+   "change": 10.14,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "South",
+   "snowy": 0,
+   "state": "OK",
+   "tidal": "not tidal",
+   "view": "couldn't tell"
+  },
+  {
+   "cam_id": "PA_Codorus_Creek_at_Spring_Grove",
+   "change": 2.12,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 16,
+   "state": "PA",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "PA_Susquehanna_River_at_Towanda",
+   "change": 8.56,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 87,
+   "state": "PA",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "PA_West_Branch_Susquehanna_River_at_Lewisburg",
+   "change": 8.83,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Northeast",
+   "snowy": 45,
+   "state": "PA",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "SD_Black_Pipe_Creek_near_Belvidere",
+   "change": 4.39,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 4,
+   "state": "SD",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "SD_White_River_near_White_River",
+   "change": 7.64,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 7,
+   "state": "SD",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "UT_Bear_R_Bay_Outflow_at_Causeway_Brg_nr_Warren",
+   "change": 2.44,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "West",
+   "snowy": 2,
+   "state": "UT",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "UT_Weber_River_at_Gateway_UTAH",
+   "change": 1.82,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "West",
+   "snowy": 3,
+   "state": "UT",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Big_Eau_Pleine_River_at_Stratford",
+   "change": 10.56,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 27,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Big_Rib_River_at_Rib_Falls",
+   "change": 7.63,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 18,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "couldn't tell"
+  },
+  {
+   "cam_id": "WI_Big_Roche_A_Cri_Creek_at_HWY_G_near_Leola",
+   "change": 1.77,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 39,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Black_Earth_Creek_near_Park_St_Bridge_at_Black_Earth",
+   "change": 2.07,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 23,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Eau_Claire_River_at_Kelly",
+   "change": 7.21,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 58,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Kickapoo_River_at_HWY_131_at_Ontario",
+   "change": 6.41,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 23,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "moved"
+  },
+  {
+   "cam_id": "WI_Lemonweir_River_at_New_Lisbon",
+   "change": 9.86,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 10,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Little_Plover_River_near_Plover",
+   "change": 2.32,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 19,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "couldn't tell"
+  },
+  {
+   "cam_id": "WI_Prairie_River_near_Merrill",
+   "change": 2.3,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 1,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "moved"
+  },
+  {
+   "cam_id": "WI_South_Branch_Tenmile_Creek_near_Bancroft",
+   "change": 1.39,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 32,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Tenmile_Creek_near_Nekoosa",
+   "change": 1.68,
+   "level": "1 to 2 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 36,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Wisconsin_River_at_Muscoda",
+   "change": 8.91,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 13,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Wisconsin_River_at_Rainbow_Lake_nr_Lake_Tomahawk",
+   "change": 4.54,
+   "level": "over 2 to 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 35,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  },
+  {
+   "cam_id": "WI_Wisconsin_River_at_Wisconsin_Rapids",
+   "change": 10.45,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 46,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "moved"
+  },
+  {
+   "cam_id": "WI_Yellow_River_at_Babcock",
+   "change": 12.5,
+   "level": "over 5 ft",
+   "photos": 200,
+   "region": "Midwest",
+   "snowy": 13,
+   "state": "WI",
+   "tidal": "not tidal",
+   "view": "not moved"
+  }
+ ]
+}
