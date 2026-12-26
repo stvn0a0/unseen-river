@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-from unseen_river import abstain, game_data, store
+from unseen_river import abstain, game_data, game_pairs, store
 
 SITE = Path(__file__).resolve().parents[1] / "site"
 WORKER_PAIRS = SITE.parent / "worker" / "pairs.js"  # the pairs whose guesses are counted
@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Make the data and photos of the game's page.")
     parser.add_argument("answers", type=Path)
     given = store.read_object(parser.parse_args(argv).answers, "answers", "remove")
-    store.unlock_final()
+    game_pairs.open_final_cameras()
     pairs = json.loads((store.DATA / "game" / "pairs.json").read_bytes())
     cams, judge = store.records("final"), judge_of_the_final_model()
     predictions = store.read_object(store.ROOT / "results" / "final" / "steps" / "predictions-finetuned.json",

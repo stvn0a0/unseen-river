@@ -10,11 +10,20 @@ import string
 from datetime import datetime, timedelta
 from typing import NamedTuple
 
+from unseen_river import store
+
 DAYS = range(1, 31)
 MINUTES = 60  # apart in time of day, at most
 FEET = 1.0  # apart by the gauge, at least
 COUNT, SEED = 70, 2026
 ID_LETTERS = string.ascii_lowercase + string.digits
+
+
+def open_final_cameras() -> None:
+    """Let the game read the final cameras. Refused until the final test has its result."""
+    if not (store.ROOT / "results" / "final" / "RESULT.md").exists():
+        raise store.FinalTestLocked("the final test has no result yet, and its cameras stay closed until then")
+    store.unlock_final()
 
 
 class Pair(NamedTuple):

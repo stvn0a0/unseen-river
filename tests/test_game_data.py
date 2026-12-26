@@ -153,6 +153,7 @@ def project(tmp_path, monkeypatch, judge):
     store.write_json(tmp_path / "data" / "bad_photos.json",
                      {cam: {"bad___2026-03-05T18-00-00Z.jpg": "blank"} for cam in cameras})
     store.write_json(tmp_path / "results" / "final" / "steps" / "predictions-finetuned.json", dict(result=predictions))
+    (tmp_path / "results" / "final" / "RESULT.md").write_text("done")
     store.write_json(tmp_path / "answers.json", dict(answers=ANSWERS, remove={"pair3": "face"}))
     return tmp_path
 

@@ -139,9 +139,9 @@ footer strong { color: var(--ink); }
   .answer { flex-basis: 100%; min-height: 0; padding-bottom: 14px; }
   .verdict { font-size: 22px; }
   #next, #more { width: 100%; }
-  .tally { width: 100%; }
+  .tally { width: 100%; table-layout: fixed; }
   .tally td { width: auto; }
-  .tally th { padding-right: 8px; }
+  .tally th { width: 66px; padding-right: 8px; }
   .methods td, .methods thead th + th { width: 62px; padding-left: 10px; }
   .methods .axis text { font-size: 12px; }
 }

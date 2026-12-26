@@ -15,9 +15,10 @@ from unseen_river import game_pairs, store
 
 def main(argv: list[str] | None = None) -> None:
     argparse.ArgumentParser(description="Pick the pairs of the game.").parse_args(argv)
-    if not (store.ROOT / "results" / "final" / "RESULT.md").exists():
-        sys.exit("The final test has no result yet, and its cameras stay closed until then.")
-    store.unlock_final()
+    try:
+        game_pairs.open_final_cameras()
+    except store.FinalTestLocked as locked:
+        sys.exit(f"No pairs picked: {locked}.")
     cameras = {cam.cam_id: [dict(time=str(time), name=name, level=float(level))
                             for time, name, level in zip(cam.times, cam.names, cam.levels, strict=True)]
                for cam in store.records("final")}

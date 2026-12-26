@@ -429,6 +429,8 @@ def test_it_fits_a_phone(open_page, width):
     for name in ("a", "cannot", "b"):
         box = page.locator(f"#{name}").bounding_box()
         assert box["height"] >= 44 and box["y"] + box["height"] <= 780, name  # in sight, and big enough for a thumb
+    cells = [cell.bounding_box()["width"] for cell in page.locator("#tally-you td").all()]
+    assert min(cells) > 18 and max(cells) - min(cells) < 2  # as wide before a guess as after it
     click(page, "#b")
     page.locator("#told").wait_for()
     assert page.evaluate("document.documentElement.scrollWidth") <= width

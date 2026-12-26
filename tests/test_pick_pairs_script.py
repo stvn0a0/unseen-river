@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from unseen_river import store
+from unseen_river import game_pairs, store
 
 _SPEC = importlib.util.spec_from_file_location(
     "pick_pairs", Path(__file__).resolve().parents[1] / "scripts" / "09_pick_pairs.py")
@@ -73,3 +73,16 @@ def test_other_pairs_never_replace_the_first(project):
     with pytest.raises(SystemExit, match="already"):
         script.main([])
     assert json.loads(path.read_text()) == changed
+
+
+def test_the_final_cameras_open_only_after_the_final_result(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "ROOT", tmp_path)
+    monkeypatch.setattr(store, "_final_unlocked", False)
+    with pytest.raises(store.FinalTestLocked, match="no result"):
+        game_pairs.open_final_cameras()
+    with pytest.raises(store.FinalTestLocked):
+        store.check_unlocked("final")
+    (tmp_path / "results" / "final").mkdir(parents=True)
+    (tmp_path / "results" / "final" / "RESULT.md").write_text("done")
+    game_pairs.open_final_cameras()
+    store.check_unlocked("final")

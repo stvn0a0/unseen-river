@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> None:
     pairs = store.read_json(store.DATA / "game" / "pairs.json", None)
     if pairs is None:
         sys.exit("There are no pairs yet: run scripts/09_pick_pairs.py first.")
-    store.unlock_final()
+    game_pairs.open_final_cameras()
     page = build(pairs, store.open_photo)
     check_size(page)
     out.parent.mkdir(parents=True, exist_ok=True)
