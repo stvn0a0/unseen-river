@@ -5,8 +5,7 @@
 
 const COLUMNS = new Map([["A", "a"], ["B", "b"], ["?", "unsure"]]);
 const LARGEST = 200; // bytes of a guess
-/** Guesses counted per day. The free database limit of 100,000 written rows a day is shared by the whole
- * account, and a guess writes two, so a flood here must stop long before it would stop other sites. */
+/** Guesses counted per day, so that a flood can't use up the database's daily limit. A guess writes two rows. */
 export const DAILY = 20_000;
 
 const refuse = (status) => new Response(null, { status });
