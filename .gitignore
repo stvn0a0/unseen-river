@@ -1,5 +1,16 @@
 data/
 .venv/
+.env
+.env.*
+!.env.example
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+/checkpoints/
+/runs/
+/scratch/
+.ipynb_checkpoints/
 __pycache__/
 *.egg-info/
 .pytest_cache/
