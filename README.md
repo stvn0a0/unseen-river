@@ -108,3 +108,8 @@ photos (about 11 GB) and the trained models are not in this repo.
 ```sh
 .venv/Scripts/python -m pytest
 ```
+
+## License
+
+The code is under the [MIT license](LICENSE). The river photos and gauge readings are from the US Geological Survey, and
+the page's typeface, Overpass, is under the [Open Font License](site/fonts/OFL.txt).
