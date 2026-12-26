@@ -1,0 +1,533 @@
+{
+ "rehearsal": false,
+ "result": {
+  "cameras": [
+   {
+    "cam_id": "CA_Arroyo_DE_LA_Laguna_A_Corte_Madrid_nr_Pleasanton",
+    "huc4": "1805",
+    "photos": 200
+   },
+   {
+    "cam_id": "CA_Eel_River_at_Fernbridge",
+    "huc4": "1801",
+    "photos": 200
+   },
+   {
+    "cam_id": "CA_GUADALUPE_R_ABV_HWY_101_A_SAN_JOSE_CA",
+    "huc4": "1805",
+    "photos": 200
+   },
+   {
+    "cam_id": "CA_SALINAS_R_NR_BRADLEY_CA",
+    "huc4": "1806",
+    "photos": 200
+   },
+   {
+    "cam_id": "CA_San_Francisquito_C_A_Stanford_University",
+    "huc4": "1805",
+    "photos": 200
+   },
+   {
+    "cam_id": "CO_Gunnison_River_at_Cnty_Rd_32_below_Gunnison",
+    "huc4": "1402",
+    "photos": 200
+   },
+   {
+    "cam_id": "CO_White_River_below_Boise_Creek_near_Rangely",
+    "huc4": "1405",
+    "photos": 200
+   },
+   {
+    "cam_id": "CO_Yampa_River_at_Steamboat_Springs",
+    "huc4": "1405",
+    "photos": 200
+   },
+   {
+    "cam_id": "CT_Connecticut_River_at_Thompsonville",
+    "huc4": "0108",
+    "photos": 200
+   },
+   {
+    "cam_id": "GA_Savannah_River_at_USACE_Dock_at_Savannah",
+    "huc4": "0306",
+    "photos": 200
+   },
+   {
+    "cam_id": "IA_Big_Sioux_River_at_Akron",
+    "huc4": "1017",
+    "photos": 200
+   },
+   {
+    "cam_id": "ID_Boise_River_at_Glenwood_Bridge_near_Boise",
+    "huc4": "1705",
+    "photos": 200
+   },
+   {
+    "cam_id": "ID_Clearwater_River_at_Spalding",
+    "huc4": "1706",
+    "photos": 200
+   },
+   {
+    "cam_id": "ID_Portneuf_River_at_Pocatello",
+    "huc4": "1704",
+    "photos": 200
+   },
+   {
+    "cam_id": "ID_Weiser_River_near_Cambridge",
+    "huc4": "1705",
+    "photos": 200
+   },
+   {
+    "cam_id": "KY_ELKHORN_CREEK_AT_FREEDOM_LANE_AT_JENKINS",
+    "huc4": "0507",
+    "photos": 200
+   },
+   {
+    "cam_id": "ME_Kennebec_River_at_Calumet_Bridge_at_Augusta",
+    "huc4": "0103",
+    "photos": 200
+   },
+   {
+    "cam_id": "MI_KALAMAZOO_RIVER_NEAR_ALLEGAN",
+    "huc4": "0405",
+    "photos": 200
+   },
+   {
+    "cam_id": "MI_Kawkawlin_River_at_State_Park_Dr_at_Bay_City",
+    "huc4": "0408",
+    "photos": 200
+   },
+   {
+    "cam_id": "MI_Pine_River_at_Pine_River_Road_near_Standish",
+    "huc4": "0408",
+    "photos": 200
+   },
+   {
+    "cam_id": "MI_Sebewaing_River_at_Center_Street_at_Sebewaing",
+    "huc4": "0408",
+    "photos": 200
+   },
+   {
+    "cam_id": "MI_St_Marys_River_at_Sault_Ste_Marie",
+    "huc4": "0420",
+    "photos": 200
+   },
+   {
+    "cam_id": "MN_Kettle_River_below_Sandstone",
+    "huc4": "0703",
+    "photos": 200
+   },
+   {
+    "cam_id": "MN_Knife_River_Near_Two_Harbors",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "MN_Pigeon_River_at_Middle_Falls_nr_Grand_Portage",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "MN_RAPID_RIVER_NEAR_BAUDETTE",
+    "huc4": "0903",
+    "photos": 200
+   },
+   {
+    "cam_id": "MN_Rainy_River_at_Boat_Landing_below_International_Falls",
+    "huc4": "0903",
+    "photos": 200
+   },
+   {
+    "cam_id": "MN_Snake_River_near_Pine_City",
+    "huc4": "0703",
+    "photos": 200
+   },
+   {
+    "cam_id": "MN_St_Croix_River_at_Stillwater",
+    "huc4": "0703",
+    "photos": 200
+   },
+   {
+    "cam_id": "MO_Missouri_River_at_Hermann",
+    "huc4": "1030",
+    "photos": 200
+   },
+   {
+    "cam_id": "ND_East_Branch_Short_Creek_Reservoir_near_Columbus",
+    "huc4": "0901",
+    "photos": 200
+   },
+   {
+    "cam_id": "ND_Souris_River_near_Sherwood",
+    "huc4": "0901",
+    "photos": 200
+   },
+   {
+    "cam_id": "ND_Souris_River_near_Westhope",
+    "huc4": "0901",
+    "photos": 200
+   },
+   {
+    "cam_id": "NE_Elkhorn_River_at_Waterloo",
+    "huc4": "1022",
+    "photos": 200
+   },
+   {
+    "cam_id": "NE_Missouri_River_at_Decatur",
+    "huc4": "1023",
+    "photos": 200
+   },
+   {
+    "cam_id": "NM_Sapello_River_above_Sapello",
+    "huc4": "1108",
+    "photos": 200
+   },
+   {
+    "cam_id": "NV_Lv_Wash_Blw_Lake_Las_Vegas_nr_Boulder_City",
+    "huc4": "1501",
+    "photos": 200
+   },
+   {
+    "cam_id": "NV_Steamboat_Ck_at_Steamboat",
+    "huc4": "1605",
+    "photos": 200
+   },
+   {
+    "cam_id": "NY_East_Branch_Ausable_River_at_Au_Sable_Forks",
+    "huc4": "0430",
+    "photos": 200
+   },
+   {
+    "cam_id": "NY_Genesee_River_at_Avon_Staff_Gage",
+    "huc4": "0413",
+    "photos": 200
+   },
+   {
+    "cam_id": "NY_Oneida_River_Near_Euclid_NY",
+    "huc4": "0414",
+    "photos": 200
+   },
+   {
+    "cam_id": "NY_Owasco_Inlet_below_Aurora_Street_at_Moravia_Staff",
+    "huc4": "0414",
+    "photos": 199
+   },
+   {
+    "cam_id": "NY_Owasco_Outlet_at_Genesee_St_Auburn",
+    "huc4": "0414",
+    "photos": 200
+   },
+   {
+    "cam_id": "OH_Black_Fork_Mohican_River_at_Shelby",
+    "huc4": "0504",
+    "photos": 200
+   },
+   {
+    "cam_id": "OH_Hocking_River_at_Athens",
+    "huc4": "0503",
+    "photos": 200
+   },
+   {
+    "cam_id": "OH_Touby_Run_at_W_6th_St_at_Mansfield_OH",
+    "huc4": "0504",
+    "photos": 200
+   },
+   {
+    "cam_id": "OK_Illinois_River_near_Moodys",
+    "huc4": "1111",
+    "photos": 200
+   },
+   {
+    "cam_id": "OR_Bear_Creek_below_Ashland_Creek_at_Ashland",
+    "huc4": "1710",
+    "photos": 200
+   },
+   {
+    "cam_id": "OR_Breitenbush_River_above_French_Creek_near_Detroit",
+    "huc4": "1709",
+    "photos": 200
+   },
+   {
+    "cam_id": "OR_McKenzie_River_near_Vida",
+    "huc4": "1709",
+    "photos": 200
+   },
+   {
+    "cam_id": "OR_North_Santiam_River_Detroit_Dam_Tailwater",
+    "huc4": "1709",
+    "photos": 200
+   },
+   {
+    "cam_id": "OR_North_Santiam_River_Upstream",
+    "huc4": "1709",
+    "photos": 200
+   },
+   {
+    "cam_id": "OR_Willamette_River_at_Harrisburg",
+    "huc4": "1709",
+    "photos": 200
+   },
+   {
+    "cam_id": "PA_Youghiogheny_River_at_Youghiogheny_River_Dam",
+    "huc4": "0502",
+    "photos": 200
+   },
+   {
+    "cam_id": "RI_QUONOPAUG_BK_AT_RT_116_NR_NORTH_SCITUATE",
+    "huc4": "0109",
+    "photos": 200
+   },
+   {
+    "cam_id": "SD_Antelope_Cr_near_Mission",
+    "huc4": "1015",
+    "photos": 200
+   },
+   {
+    "cam_id": "SD_Keya_Paha_River_near_Keyapaha_SD",
+    "huc4": "1015",
+    "photos": 200
+   },
+   {
+    "cam_id": "TX_Buffalo_Bayou_at_State_HWY_6_near_Addicks",
+    "huc4": "1204",
+    "photos": 200
+   },
+   {
+    "cam_id": "TX_Canadian_Rv_nr_Amarillo",
+    "huc4": "1109",
+    "photos": 200
+   },
+   {
+    "cam_id": "TX_Langham_Creek_at_Addicks_Reservoir_Outflow_near_Addicks",
+    "huc4": "1204",
+    "photos": 200
+   },
+   {
+    "cam_id": "TX_Lk_Houston_nr_Sheldon",
+    "huc4": "1204",
+    "photos": 200
+   },
+   {
+    "cam_id": "TX_Manadas_Creek_Tributary_at_Bristol_Road_near_Laredo",
+    "huc4": "1308",
+    "photos": 200
+   },
+   {
+    "cam_id": "TX_W_Fk_San_Jacinto_Rv_nr_Humble",
+    "huc4": "1204",
+    "photos": 200
+   },
+   {
+    "cam_id": "UT_North_Fork_Virgin_River_near_Springdale",
+    "huc4": "1501",
+    "photos": 200
+   },
+   {
+    "cam_id": "UT_UTWSC_RDC",
+    "huc4": "1501",
+    "photos": 200
+   },
+   {
+    "cam_id": "WA_Pend_Oreille_River_at_Newport",
+    "huc4": "1701",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_APPLE_RIVER_ABOVE_05341499_AT_PARK_IN_SOMERSET",
+    "huc4": "0703",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Bad_River_at_Odanah",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Badfish_Creek_nr_Cooksville",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Bark_River_near_Rome",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Bois_Brule_River_at_Brule",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Chippewa_River_at_Bishops_Bridge_near_Winter",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Chippewa_River_at_Chippewa_Falls",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Chippewa_River_at_Durand",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Chippewa_River_at_Grand_Ave_at_Eau_Claire",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Chippewa_River_below_Dells_Dam_at_Eau_Claire",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Chippewa_River_near_Bruce",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Dorn_Creek_at_HWY_M_nr_Waunakee",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Dorn_Creek_at_HWY_Q_near_Waunakee",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_East_Branch_Pecatonica_River_near_Blanchardville",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Eau_Galle_River_at_Spring_Green",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Flambeau_River_near_Bruce",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Hay_River_at_Wheeler",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_JUMP_RIVER_AT_SHELDON",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Kinnickinnic_River_near_River_Falls_RIVER",
+    "huc4": "0703",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_MARENGO_RIVER_AT_REIMER_ROAD_NR_MARENGO",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Marengo_River_at_Four_Corners_Rd_nr_Mason",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Nemadji_River_near_South_Superior",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Pecatonica_River_at_Martintown",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Platte_River_near_Rockville",
+    "huc4": "0706",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Potato_River_at_Gurney",
+    "huc4": "0401",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Red_Cedar_River_near_Colfax",
+    "huc4": "0705",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Rock_River_at_Horicon",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Rock_River_near_Lebanon",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Sixmile_Creek_at_HWY_19_near_Waunakee",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Sixmile_Creek_at_HWY_M_near_Waunakee",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_South_Fork_Pheasant_Branch_at_Deming_Way_at_Middleton",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Spring_Harbor_Storm_Sewer_STAFF_at_Madison",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_St_Croix_River_at_Prescott",
+    "huc4": "0703",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_St_Croix_River_near_Danbury",
+    "huc4": "0703",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Sugar_River_near_Brodhead",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Swan_Creek_at_Lalor_Road_near_Fitchburg",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Yahara_River_at_East_Main_St_at_Madison",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Yahara_River_at_Windsor",
+    "huc4": "0709",
+    "photos": 200
+   },
+   {
+    "cam_id": "WI_Yahara_River_near_Fulton",
+    "huc4": "0709",
+    "photos": 200
+   }
+  ],
+  "fingerprint": "9612cd5442a7bf76353a90e2a49dec4eb8d9fa18c479736f6ac9e292a888d325"
+ }
+}

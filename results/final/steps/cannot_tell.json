@@ -1,0 +1,9 @@
+{
+ "rehearsal": false,
+ "result": {
+  "accuracy": 0.7734367852205949,
+  "answered": 0.76037884754674,
+  "cameras": 105,
+  "pairs": 399108
+ }
+}

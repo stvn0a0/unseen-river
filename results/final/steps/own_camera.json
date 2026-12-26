@@ -1,0 +1,740 @@
+{
+ "rehearsal": false,
+ "result": [
+  {
+   "all_pairs": 0.7443001443001444,
+   "cam_id": "CA_Arroyo_DE_LA_Laguna_A_Corte_Madrid_nr_Pleasanton",
+   "close_date": 0.4097777777777778,
+   "huc4": "1805",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.40688766377890745,
+   "cam_id": "CA_Eel_River_at_Fernbridge",
+   "close_date": 0.1668696711327649,
+   "huc4": "1801",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5846448007059861,
+   "cam_id": "CA_GUADALUPE_R_ABV_HWY_101_A_SAN_JOSE_CA",
+   "close_date": 0.4401785714285714,
+   "huc4": "1805",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6151296829971181,
+   "cam_id": "CA_SALINAS_R_NR_BRADLEY_CA",
+   "close_date": 0.2612546125461255,
+   "huc4": "1806",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6566405114792212,
+   "cam_id": "CA_San_Francisquito_C_A_Stanford_University",
+   "close_date": 0.3181208053691275,
+   "huc4": "1805",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.664813343923749,
+   "cam_id": "CO_Gunnison_River_at_Cnty_Rd_32_below_Gunnison",
+   "close_date": 0.6906028368794326,
+   "huc4": "1402",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.479378837125316,
+   "cam_id": "CO_White_River_below_Boise_Creek_near_Rangely",
+   "close_date": 0.277046783625731,
+   "huc4": "1405",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.7903179190751445,
+   "cam_id": "CO_Yampa_River_at_Steamboat_Springs",
+   "close_date": 0.6916354556803995,
+   "huc4": "1405",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6394616265750286,
+   "cam_id": "CT_Connecticut_River_at_Thompsonville",
+   "close_date": 0.6173344235486509,
+   "huc4": "0108",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.3475157053112507,
+   "cam_id": "GA_Savannah_River_at_USACE_Dock_at_Savannah",
+   "close_date": 0.4013761467889908,
+   "huc4": "0306",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.47820494497641847,
+   "cam_id": "IA_Big_Sioux_River_at_Akron",
+   "close_date": 0.4859887910328263,
+   "huc4": "1017",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5285951847299545,
+   "cam_id": "ID_Boise_River_at_Glenwood_Bridge_near_Boise",
+   "close_date": 0.269183922046285,
+   "huc4": "1705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5114318376679051,
+   "cam_id": "ID_Clearwater_River_at_Spalding",
+   "close_date": 0.369666244190959,
+   "huc4": "1706",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6686712485681557,
+   "cam_id": "ID_Portneuf_River_at_Pocatello",
+   "close_date": 0.22121212121212122,
+   "huc4": "1704",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6227824463118581,
+   "cam_id": "ID_Weiser_River_near_Cambridge",
+   "close_date": 0.25245901639344265,
+   "huc4": "1705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.4512678584785698,
+   "cam_id": "KY_ELKHORN_CREEK_AT_FREEDOM_LANE_AT_JENKINS",
+   "close_date": 0.5077943615257048,
+   "huc4": "0507",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.3182077625570776,
+   "cam_id": "ME_Kennebec_River_at_Calumet_Bridge_at_Augusta",
+   "close_date": 0.12111233077204538,
+   "huc4": "0103",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5697148193376913,
+   "cam_id": "MI_KALAMAZOO_RIVER_NEAR_ALLEGAN",
+   "close_date": 0.4739803094233474,
+   "huc4": "0405",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.49889103527223294,
+   "cam_id": "MI_Kawkawlin_River_at_State_Park_Dr_at_Bay_City",
+   "close_date": 0.06318252730109204,
+   "huc4": "0408",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6831101883009952,
+   "cam_id": "MI_Pine_River_at_Pine_River_Road_near_Standish",
+   "close_date": 0.5164753794890781,
+   "huc4": "0408",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6855895196506551,
+   "cam_id": "MI_Sebewaing_River_at_Center_Street_at_Sebewaing",
+   "close_date": 0.3917739925218114,
+   "huc4": "0408",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.44826102545715313,
+   "cam_id": "MI_St_Marys_River_at_Sault_Ste_Marie",
+   "close_date": 0.29533309583184897,
+   "huc4": "0420",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6507593752249334,
+   "cam_id": "MN_Kettle_River_below_Sandstone",
+   "close_date": 0.4971341230416507,
+   "huc4": "0703",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.700050545165716,
+   "cam_id": "MN_Knife_River_Near_Two_Harbors",
+   "close_date": 0.6147727272727272,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.694956772334294,
+   "cam_id": "MN_Pigeon_River_at_Middle_Falls_nr_Grand_Portage",
+   "close_date": 0.3567002323780015,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5207841453816985,
+   "cam_id": "MN_RAPID_RIVER_NEAR_BAUDETTE",
+   "close_date": 0.558955223880597,
+   "huc4": "0903",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6927594356513643,
+   "cam_id": "MN_Rainy_River_at_Boat_Landing_below_International_Falls",
+   "close_date": 0.6283891547049442,
+   "huc4": "0903",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.7111030741410488,
+   "cam_id": "MN_Snake_River_near_Pine_City",
+   "close_date": 0.65626204238921,
+   "huc4": "0703",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.21676818344679327,
+   "cam_id": "MN_St_Croix_River_at_Stillwater",
+   "close_date": 0.1018450184501845,
+   "huc4": "0703",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.7243544014838066,
+   "cam_id": "MO_Missouri_River_at_Hermann",
+   "close_date": 0.5315651849084796,
+   "huc4": "1030",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.23545945945945945,
+   "cam_id": "ND_East_Branch_Short_Creek_Reservoir_near_Columbus",
+   "close_date": 0.52860932171277,
+   "huc4": "0901",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5086589380277659,
+   "cam_id": "ND_Souris_River_near_Sherwood",
+   "close_date": 0.4004106776180698,
+   "huc4": "0901",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.7377167110279836,
+   "cam_id": "ND_Souris_River_near_Westhope",
+   "close_date": 0.46178343949044587,
+   "huc4": "0901",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.595575030529416,
+   "cam_id": "NE_Elkhorn_River_at_Waterloo",
+   "close_date": 0.5861224489795919,
+   "huc4": "1022",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5205616850551655,
+   "cam_id": "NE_Missouri_River_at_Decatur",
+   "close_date": 0.06130268199233716,
+   "huc4": "1023",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.3503575076608784,
+   "cam_id": "NM_Sapello_River_above_Sapello",
+   "close_date": 0.42717350395182535,
+   "huc4": "1108",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5493759579592731,
+   "cam_id": "NV_Lv_Wash_Blw_Lake_Las_Vegas_nr_Boulder_City",
+   "close_date": 0.5370065789473685,
+   "huc4": "1501",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6127493495229835,
+   "cam_id": "NV_Steamboat_Ck_at_Steamboat",
+   "close_date": 0.35294117647058826,
+   "huc4": "1605",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6428212671306593,
+   "cam_id": "NY_East_Branch_Ausable_River_at_Au_Sable_Forks",
+   "close_date": 0.6160291438979963,
+   "huc4": "0430",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6987005569041839,
+   "cam_id": "NY_Genesee_River_at_Avon_Staff_Gage",
+   "close_date": 0.5023771790808241,
+   "huc4": "0413",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.4028306631223507,
+   "cam_id": "NY_Oneida_River_Near_Euclid_NY",
+   "close_date": 0.3056716417910448,
+   "huc4": "0414",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5898811249637577,
+   "cam_id": "NY_Owasco_Inlet_below_Aurora_Street_at_Moravia_Staff",
+   "close_date": 0.4892248311354133,
+   "huc4": "0414",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6396253602305475,
+   "cam_id": "NY_Owasco_Outlet_at_Genesee_St_Auburn",
+   "close_date": 0.44287444489301575,
+   "huc4": "0414",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.3632823766945486,
+   "cam_id": "OH_Black_Fork_Mohican_River_at_Shelby",
+   "close_date": 0.09837467921300257,
+   "huc4": "0504",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.3092886789752397,
+   "cam_id": "OH_Hocking_River_at_Athens",
+   "close_date": 0.40297450424929177,
+   "huc4": "0503",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.48648451730418946,
+   "cam_id": "OH_Touby_Run_at_W_6th_St_at_Mansfield_OH",
+   "close_date": 0.555,
+   "huc4": "0504",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5675093363975869,
+   "cam_id": "OK_Illinois_River_near_Moodys",
+   "close_date": 0.5485961123110151,
+   "huc4": "1111",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6173180299288101,
+   "cam_id": "OR_Bear_Creek_below_Ashland_Creek_at_Ashland",
+   "close_date": 0.5585257189145403,
+   "huc4": "1710",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6826797858486471,
+   "cam_id": "OR_Breitenbush_River_above_French_Creek_near_Detroit",
+   "close_date": 0.36714285714285716,
+   "huc4": "1709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.600982729966038,
+   "cam_id": "OR_McKenzie_River_near_Vida",
+   "close_date": 0.41554741554741553,
+   "huc4": "1709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6472782041167611,
+   "cam_id": "OR_North_Santiam_River_Detroit_Dam_Tailwater",
+   "close_date": 0.6352422907488987,
+   "huc4": "1709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6440937979399518,
+   "cam_id": "OR_North_Santiam_River_Upstream",
+   "close_date": 0.4223234624145786,
+   "huc4": "1709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5439351552973244,
+   "cam_id": "OR_Willamette_River_at_Harrisburg",
+   "close_date": 0.35362997658079626,
+   "huc4": "1709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.46280151118860796,
+   "cam_id": "PA_Youghiogheny_River_at_Youghiogheny_River_Dam",
+   "close_date": 0.43958868894601544,
+   "huc4": "0502",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5799796600319628,
+   "cam_id": "RI_QUONOPAUG_BK_AT_RT_116_NR_NORTH_SCITUATE",
+   "close_date": 0.40913865546218486,
+   "huc4": "0109",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5252539912917271,
+   "cam_id": "SD_Antelope_Cr_near_Mission",
+   "close_date": 0.3670682730923695,
+   "huc4": "1015",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5238370413175383,
+   "cam_id": "SD_Keya_Paha_River_near_Keyapaha_SD",
+   "close_date": 0.34541336353340885,
+   "huc4": "1015",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.7910555076215128,
+   "cam_id": "TX_Buffalo_Bayou_at_State_HWY_6_near_Addicks",
+   "close_date": 0.8113342898134863,
+   "huc4": "1204",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.4963924963924964,
+   "cam_id": "TX_Canadian_Rv_nr_Amarillo",
+   "close_date": 0.48136399682791436,
+   "huc4": "1109",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6890750234673984,
+   "cam_id": "TX_Langham_Creek_at_Addicks_Reservoir_Outflow_near_Addicks",
+   "close_date": 0.703586913677572,
+   "huc4": "1204",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.34855072463768116,
+   "cam_id": "TX_Lk_Houston_nr_Sheldon",
+   "close_date": 0.3683784876668015,
+   "huc4": "1204",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.35043859649122805,
+   "cam_id": "TX_Manadas_Creek_Tributary_at_Bristol_Road_near_Laredo",
+   "close_date": 0.39221196306704137,
+   "huc4": "1308",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.396101083032491,
+   "cam_id": "TX_W_Fk_San_Jacinto_Rv_nr_Humble",
+   "close_date": 0.29027176053564396,
+   "huc4": "1204",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5518086179564778,
+   "cam_id": "UT_North_Fork_Virgin_River_near_Springdale",
+   "close_date": 0.5359645887126522,
+   "huc4": "1501",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6010665129350724,
+   "cam_id": "UT_UTWSC_RDC",
+   "close_date": 0.5354470965443534,
+   "huc4": "1501",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.7375151818246767,
+   "cam_id": "WA_Pend_Oreille_River_at_Newport",
+   "close_date": 0.6417306914678528,
+   "huc4": "1701",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5614996395097333,
+   "cam_id": "WI_APPLE_RIVER_ABOVE_05341499_AT_PARK_IN_SOMERSET",
+   "close_date": 0.44933078393881454,
+   "huc4": "0703",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5702967444540479,
+   "cam_id": "WI_Bad_River_at_Odanah",
+   "close_date": 0.3142857142857143,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5746252444058223,
+   "cam_id": "WI_Badfish_Creek_nr_Cooksville",
+   "close_date": 0.2648888888888889,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.39106628242074926,
+   "cam_id": "WI_Bark_River_near_Rome",
+   "close_date": 0.3375796178343949,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5173313995649022,
+   "cam_id": "WI_Bois_Brule_River_at_Brule",
+   "close_date": 0.41511771995043373,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.4824638962569997,
+   "cam_id": "WI_Chippewa_River_at_Bishops_Bridge_near_Winter",
+   "close_date": 0.5087412587412588,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5213871175754102,
+   "cam_id": "WI_Chippewa_River_at_Chippewa_Falls",
+   "close_date": 0.49676898222940225,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6378335837447234,
+   "cam_id": "WI_Chippewa_River_at_Durand",
+   "close_date": 0.4272189349112426,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5803654604084557,
+   "cam_id": "WI_Chippewa_River_at_Grand_Ave_at_Eau_Claire",
+   "close_date": 0.48400328137817883,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5909742120343839,
+   "cam_id": "WI_Chippewa_River_below_Dells_Dam_at_Eau_Claire",
+   "close_date": 0.49133627019089576,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.500466384444285,
+   "cam_id": "WI_Chippewa_River_near_Bruce",
+   "close_date": 0.43636363636363634,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5816664268240035,
+   "cam_id": "WI_Dorn_Creek_at_HWY_M_nr_Waunakee",
+   "close_date": 0.29961423060437203,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5270220723032926,
+   "cam_id": "WI_Dorn_Creek_at_HWY_Q_near_Waunakee",
+   "close_date": 0.39186991869918697,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.3141376331701699,
+   "cam_id": "WI_East_Branch_Pecatonica_River_near_Blanchardville",
+   "close_date": 0.2016304347826087,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.4370151459179904,
+   "cam_id": "WI_Eau_Galle_River_at_Spring_Green",
+   "close_date": 0.3146456692913386,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.30898152127202405,
+   "cam_id": "WI_Flambeau_River_near_Bruce",
+   "close_date": 0.22608695652173913,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.645777358216542,
+   "cam_id": "WI_Hay_River_at_Wheeler",
+   "close_date": 0.4706572769953052,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5353839535383954,
+   "cam_id": "WI_JUMP_RIVER_AT_SHELDON",
+   "close_date": 0.43199315654405473,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.47086543496147804,
+   "cam_id": "WI_Kinnickinnic_River_near_River_Falls_RIVER",
+   "close_date": 0.04030226700251889,
+   "huc4": "0703",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5235948520322838,
+   "cam_id": "WI_MARENGO_RIVER_AT_REIMER_ROAD_NR_MARENGO",
+   "close_date": 0.21423106350420812,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.55577976362064,
+   "cam_id": "WI_Marengo_River_at_Four_Corners_Rd_nr_Mason",
+   "close_date": 0.2832764505119454,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5070695471183521,
+   "cam_id": "WI_Nemadji_River_near_South_Superior",
+   "close_date": 0.38170347003154576,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.36616487455197133,
+   "cam_id": "WI_Pecatonica_River_at_Martintown",
+   "close_date": 0.32420459122029804,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.30653411137526115,
+   "cam_id": "WI_Platte_River_near_Rockville",
+   "close_date": 0.1498791297340854,
+   "huc4": "0706",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.782112888187621,
+   "cam_id": "WI_Potato_River_at_Gurney",
+   "close_date": 0.6183150183150183,
+   "huc4": "0401",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5263195691202872,
+   "cam_id": "WI_Red_Cedar_River_near_Colfax",
+   "close_date": 0.3896,
+   "huc4": "0705",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.20297494403928082,
+   "cam_id": "WI_Rock_River_at_Horicon",
+   "close_date": 0.04590035307963907,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5701121508679191,
+   "cam_id": "WI_Rock_River_near_Lebanon",
+   "close_date": 0.6052631578947368,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.5726790070311379,
+   "cam_id": "WI_Sixmile_Creek_at_HWY_19_near_Waunakee",
+   "close_date": 0.29108159392789373,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6002298355239531,
+   "cam_id": "WI_Sixmile_Creek_at_HWY_M_near_Waunakee",
+   "close_date": 0.22541966426858512,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.39168110918544197,
+   "cam_id": "WI_South_Fork_Pheasant_Branch_at_Deming_Way_at_Middleton",
+   "close_date": 0.592031182330013,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.22069641981363414,
+   "cam_id": "WI_Spring_Harbor_Storm_Sewer_STAFF_at_Madison",
+   "close_date": 0.15264187866927592,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.3395969303593201,
+   "cam_id": "WI_St_Croix_River_at_Prescott",
+   "close_date": 0.13312693498452013,
+   "huc4": "0703",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.42879735461145857,
+   "cam_id": "WI_St_Croix_River_near_Danbury",
+   "close_date": 0.18548065416832868,
+   "huc4": "0703",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.1674468851278358,
+   "cam_id": "WI_Sugar_River_near_Brodhead",
+   "close_date": 0.001949317738791423,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.46371264537023404,
+   "cam_id": "WI_Swan_Creek_at_Lalor_Road_near_Fitchburg",
+   "close_date": 0.3622291021671827,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.7217926689576174,
+   "cam_id": "WI_Yahara_River_at_East_Main_St_at_Madison",
+   "close_date": 0.4693042291950887,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.6614808412561222,
+   "cam_id": "WI_Yahara_River_at_Windsor",
+   "close_date": 0.4016326530612245,
+   "huc4": "0709",
+   "method": "own_camera"
+  },
+  {
+   "all_pairs": 0.20063055316709658,
+   "cam_id": "WI_Yahara_River_near_Fulton",
+   "close_date": 0.17620982637606206,
+   "huc4": "0709",
+   "method": "own_camera"
+  }
+ ]
+}
