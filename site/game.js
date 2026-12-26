@@ -71,6 +71,19 @@ export const gaugeTop = (gap) => [2, 3, 5, 8, 12, 15, 25].find((top) => gap <= t
 
 export const sureness = (confidence) => (confidence >= 0.995 ? "over 99%" : `${Math.round(confidence * 100)}%`);
 
+const FEWEST = 20; // visitors, before their share is shown
+
+/** How visitors did on a pair, or null if there are too few or the totals are odd. */
+export function othersLine(total, higher) {
+  const counts = [total?.a, total?.b, total?.unsure];
+  if (!counts.every((count) => Number.isInteger(count) && count >= 0)) return null;
+  const all = counts[0] + counts[1] + counts[2];
+  if (all < FEWEST) return null;
+  const share = (count) => `${Math.round((100 * count) / all)}%`;
+  return `Of ${all.toLocaleString("en-US")} visitors, ${share(higher === "A" ? counts[0] : counts[1])} were right and `
+    + `${share(counts[2])} couldn't tell.`;
+}
+
 export const dateWords = (date) => new Date(`${date}T12:00:00Z`)
   .toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
@@ -128,6 +141,7 @@ function run() {
   const key = "unseen-river";
   let game, byId, ids;
   let state = blank();
+  let others = {}; // the visitors' totals by pair, if the counter answers
   let loading = 0; // counts loads, so that a late photo of an earlier pair is ignored
 
   const now = () => byId[state.round[state.at]];
@@ -188,6 +202,9 @@ function run() {
     const hit = pair.model === pair.higher;
     at("model").replaceChildren(`The model said ${pair.model}. `, sign(hit ? "right" : "wrong"),
       ` ${hit ? "Right" : "Wrong"}, and it was ${pair.sure ? "sure" : "unsure"} (${sureness(pair.confidence)}).`);
+    const visitors = othersLine(others[pair.id], pair.higher);
+    at("others").hidden = visitors === null;
+    at("others").textContent = visitors ?? "";
     at("where").textContent = `${pair.river}, ${pair.state}. Photo A: ${dateWords(pair.date_a)}. Photo B: ${dateWords(pair.date_b)}.`;
   }
 
@@ -256,8 +273,13 @@ function run() {
 
   function choose(choice) {
     if (at("a").disabled) return;
-    keep(guess(state, state.round[state.at], choice));
+    const pair = now().id;
+    keep(guess(state, pair, choice));
     answered();
+    // counted if the counter answers; the game doesn't wait for it, or mind if it doesn't
+    fetch("api/guess", {
+      method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ pair, choice }),
+    }).catch(() => {});
     at("next").focus({ preventScroll: true });
     at("told").scrollIntoView({ block: "nearest" });
   }
@@ -294,6 +316,13 @@ function run() {
     show();
   }
 
+  async function askTheCounter() {
+    try {
+      const reply = await fetch("api/totals");
+      if (reply.ok) others = (await reply.json()) ?? {};
+    } catch { /* nobody else is told of */ }
+  }
+
   for (const [id, choice] of buttons) at(id).onclick = () => choose(choice);
   at("next").onclick = onward;
   at("more").onclick = another;
@@ -308,6 +337,7 @@ function run() {
     drawGauge(at("gauge"), isAnswered(state) ? now() : null);
   }).observe(at("gauge"));
   start();
+  askTheCounter();
 }
 
 if (typeof document !== "undefined") run();

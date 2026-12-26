@@ -106,6 +106,7 @@ def test_the_page_needs_nothing_from_elsewhere():
 def test_the_footer_says_what_this_is_not():
     text = words(build())
     assert "not a flood warning" in text.lower() and "provisional" in text and "US Geological Survey" in text
+    assert "nothing about who gave it" in text and "random sample" in text
     assert "https://www.weather.gov" in build() and "https://www.usgs.gov" in build()
 
 

@@ -125,6 +125,7 @@ def project(tmp_path, monkeypatch, judge):
     monkeypatch.setattr(store, "SPLIT", tmp_path / "split.json")
     monkeypatch.setattr(store, "_final_unlocked", False)
     monkeypatch.setattr(script, "SITE", tmp_path / "site")
+    monkeypatch.setattr(script, "WORKER_PAIRS", tmp_path / "worker" / "pairs.js")
     monkeypatch.setattr(script, "judge_of_the_final_model", lambda: judge)
     cameras = [item["cam_id"] for item in PAIRS]
     monkeypatch.setattr(script, "FAILURES", 1)
@@ -166,6 +167,7 @@ def test_it_writes_the_data_and_the_photos_of_the_kept_pairs(project, capsys):
         "fail-1-a.webp", "fail-1-b.webp"}
     covered = Image.open(project / "site" / "photos" / "pair0-a.webp").convert("RGB").getpixel((9, 9))
     assert max(covered) - min(covered) < 10
+    assert (project / "worker" / "pairs.js").read_text() == 'export default ["pair0", "pair1", "pair2"];\n'
     out = capsys.readouterr().out
     assert "You: 2 right, 0 wrong, 1 can't tell" in out and "Model: 2 right, 1 wrong" in out and "1 removed" in out
 

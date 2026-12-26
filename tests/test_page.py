@@ -54,6 +54,18 @@ def folder(tmp_path_factory):
     return site
 
 
+@pytest.fixture
+def service():
+    """What the counter answers, and the guesses it was sent."""
+    Service.guesses = []
+    yield Service
+    Service.totals, Service.guesses, Service.broken = {}, [], False
+
+
+class Service:
+    totals, guesses, broken = {}, [], False
+
+
 @pytest.fixture(scope="module")
 def address(folder):
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -67,6 +79,21 @@ def address(folder):
             for name, value in HEADERS.items():
                 self.send_header(name, value)
             super().end_headers()
+
+        def reply(self, status, body=b""):
+            self.send_response(status)
+            self.send_header("Content-Length", str(len(body)))
+            super().end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path != "/api/totals":
+                return super().do_GET()
+            self.reply(503) if Service.broken else self.reply(200, json.dumps(Service.totals).encode())
+
+        def do_POST(self):
+            Service.guesses.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            self.reply(503 if Service.broken else 204)
 
         def handle(self):
             try:
@@ -277,6 +304,44 @@ def test_it_plays_with_the_keyboard_to_the_end_of_a_round(open_page):
     page.click("#more")
     ready(page)
     assert page.locator("#tally-you td .sign").count() == 0
+
+
+def test_each_guess_is_counted_once_and_nothing_else_is_sent(open_page, service):
+    page = open_page()
+    ready(page)
+    page.dblclick("#b")
+    page.reload()
+    page.locator("#told").wait_for()
+    page.click("#next")
+    ready(page)
+    page.keyboard.press("c")
+    page.wait_for_timeout(200)
+    assert service.guesses[0] == dict(pair="pair5", choice="B")
+    assert [guess["choice"] for guess in service.guesses] == ["B", "?"]
+
+
+def test_other_visitors_are_told_of_after_the_guess(open_page, service):
+    service.totals = dict(pair5=dict(a=10, b=30, unsure=0))
+    page = open_page()
+    ready(page)
+    assert not page.locator("#others").is_visible()
+    page.click("#b")
+    assert page.locator("#others").inner_text() == "Of 40 visitors, 75% were right and 0% couldn't tell."
+    page.click("#next")
+    ready(page)
+    page.click("#b")
+    assert not page.locator("#others").is_visible()  # nobody has played this one yet
+
+
+def test_the_game_goes_on_when_the_service_fails(open_page, service):
+    service.broken = True
+    page = open_page(expect=("Failed to load",))
+    for _ in range(3):
+        ready(page)
+        page.click("#a")
+        assert page.locator("#told").is_visible() and not page.locator("#others").is_visible()
+        assert not page.locator("#trouble").is_visible()
+        page.click("#next")
 
 
 @pytest.mark.parametrize("width", [320, 390])

@@ -16,6 +16,7 @@ from pathlib import Path
 from unseen_river import abstain, game_data, store
 
 SITE = Path(__file__).resolve().parents[1] / "site"
+WORKER_PAIRS = SITE.parent / "worker" / "pairs.js"  # the pairs whose guesses are counted
 FAILURES = 5  # cameras
 
 
@@ -73,6 +74,9 @@ def main(argv: list[str] | None = None) -> None:
             (photos / failure[f"photo_{side}"]).write_bytes(game_data.photo_bytes(photo))
     store.write_json(SITE / "data" / "game.json", data)
     store.write_json(SITE / "data" / "failures.json", failures)
+    WORKER_PAIRS.parent.mkdir(exist_ok=True)
+    WORKER_PAIRS.write_text(f"export default {json.dumps([item['id'] for item in data['pairs']])};\n", encoding="utf-8",
+                            newline="\n")
     you, model = data["steven"], data["model"]
     print(f"{len(kept)} pairs kept, {len(pairs) - len(kept)} removed {data['removed']}.\n"
           f"You: {you['right']} right, {you['wrong']} wrong, {you['unsure']} can't tell. "

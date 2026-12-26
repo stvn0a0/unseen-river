@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advance, begin, blank, dateWords, gaugeTop, guess, isAnswered, isFinished, newRound, restore, score, sureness } from "../site/game.js";
+import { advance, begin, blank, dateWords, gaugeTop, guess, isAnswered, isFinished, newRound, othersLine, restore, score, sureness } from "../site/game.js";
 
 const ids = Array.from({ length: 24 }, (_, n) => `p${n}`);
 // a small seeded generator, so that a failure can be repeated
@@ -88,4 +88,17 @@ test("a date is written out, whatever the visitor's time zone", () => {
 
 test("no answer is called fully certain", () => {
   assert.deepEqual([0.51, 0.934, 0.99, 1].map(sureness), ["51%", "93%", "99%", "over 99%"]);
+});
+
+test("other visitors are told of only once there are 20", () => {
+  assert.equal(othersLine(undefined, "A"), null);
+  assert.equal(othersLine({ a: 15, b: 3, unsure: 1 }, "A"), null);
+  assert.equal(othersLine({ a: 15, b: 3, unsure: 2 }, "A"), "Of 20 visitors, 75% were right and 10% couldn't tell.");
+  assert.equal(othersLine({ a: 15, b: 3, unsure: 2 }, "B"), "Of 20 visitors, 15% were right and 10% couldn't tell.");
+  assert.equal(othersLine({ a: 900, b: 334, unsure: 0 }, "A"), "Of 1,234 visitors, 73% were right and 0% couldn't tell.");
+});
+
+test("odd totals are no totals", () => {
+  for (const total of [null, 7, "x", {}, { a: "15", b: 3, unsure: 9 }, { a: 1e9, b: -1, unsure: 0 }])
+    assert.equal(othersLine(total, "A"), null);
 });
