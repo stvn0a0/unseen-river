@@ -4,6 +4,8 @@
 one shows higher water. I trained it on 324 US river cameras, then tested it once on 105 cameras in river basins it
 had never seen. The government's own gauges were the judge.
 
+**[Play against the model: river.stvn0a0.dev](https://river.stvn0a0.dev)**
+
 **The answer: it can, more often than not.** When both photos are from about the same time of year, it puts 74 of
 100 pairs in the right order. Guessing gets 50, and going by the time of year gets 56.
 
