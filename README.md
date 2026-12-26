@@ -32,7 +32,8 @@ barely helps.
 - **The rules came first.** The cameras, the scoring and what counts as a pass were
   [written down](rules/RULES.md) and locked before any training (tag `rules-locked`).
 - **Whole river basins were kept apart.** Neighboring rivers share storms, so no basin is in two groups: 324 cameras
-  for training, 70 for practice and 105 for the final test.
+  for training, 70 for practice and 105 for the final test. One river is still in two groups, because it crosses many
+  basins: the Missouri, with training cameras in North Dakota and test cameras hundreds of miles downstream.
 - **The final test ran once.** The model, photos and code were frozen first (tag `frozen-before-test`). The run
   hit a two-hour time limit on my computer and went on from its last saved step, with nothing changed.
 - **Shortcuts were checked.** The date and time printed on the photos are painted over. Leaving them in changes the

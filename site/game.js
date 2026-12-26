@@ -4,6 +4,7 @@
 
 const PER_ROUND = 10;
 const CHOICES = ["A", "B", "?"];
+const PAUSE = 400; // ms after a tap in which another one is the second half of a double tap
 
 export const blank = () => ({ round: [], at: 0, choices: {}, seen: [] });
 
@@ -80,8 +81,8 @@ export function othersLine(total, higher) {
   const all = counts[0] + counts[1] + counts[2];
   if (all < FEWEST) return null;
   const share = (count) => `${Math.round((100 * count) / all)}%`;
-  return `Of ${all.toLocaleString("en-US")} visitors, ${share(higher === "A" ? counts[0] : counts[1])} were right and `
-    + `${share(counts[2])} couldn't tell.`;
+  return `Of ${all.toLocaleString("en-US")} guesses by visitors, ${share(higher === "A" ? counts[0] : counts[1])} were `
+    + `right and ${share(counts[2])} were "can't tell".`;
 }
 
 export const dateWords = (date) => new Date(`${date}T12:00:00Z`)
@@ -142,7 +143,17 @@ function run() {
   let game, byId, ids;
   let state = blank();
   let others = {}; // the visitors' totals by pair, if the counter answers
+  let tapped = -PAUSE; // when the last tap that counted came
   let loading = 0; // counts loads, so that a late photo of an earlier pair is ignored
+
+  /** The second half of a double tap: the page has moved on, and another button may lie under the finger.
+   * The keyboard's clicks have no detail, and don't slip like this. */
+  function slipped(event) {
+    if (event.detail === 0) return false;
+    if (event.timeStamp - tapped < PAUSE) return true;
+    tapped = event.timeStamp;
+    return false;
+  }
 
   const now = () => byId[state.round[state.at]];
 
@@ -247,12 +258,13 @@ function run() {
   async function show() {
     if (isFinished(state)) return finish();
     const pair = now(), turn = ++loading;
+    drawGauge(at("gauge"), null);
     at("told").hidden = at("end").hidden = at("trouble").hidden = true;
     at("before-guess").hidden = false;
     enable(false);
     tally();
     at("place").textContent = `Same camera, ${pair.days_apart} ${pair.days_apart === 1 ? "day" : "days"} apart. `
-      + "The model never saw this river in training. Gray boxes cover the dates.";
+      + "The model never saw this camera in training. Gray boxes cover the dates.";
     const view = document.querySelector(".view");
     view.classList.add("waiting");
     try {
@@ -267,7 +279,6 @@ function run() {
     if (turn !== loading) return;
     view.classList.remove("waiting");
     if (isAnswered(state)) return answered();
-    drawGauge(at("gauge"), null);
     enable(true);
   }
 
@@ -312,7 +323,7 @@ function run() {
     let saved = null;
     try { saved = localStorage.getItem(key); } catch { /* starts afresh */ }
     state = restore(saved, ids);
-    if (state.round.length === 0) keep(begin(state, ids, game.opening));
+    if (state.round.length === 0 || isFinished(state)) keep(begin(state, ids, game.opening));
     show();
   }
 
@@ -323,14 +334,15 @@ function run() {
     } catch { /* nobody else is told of */ }
   }
 
-  for (const [id, choice] of buttons) at(id).onclick = () => choose(choice);
-  at("next").onclick = onward;
-  at("more").onclick = another;
+  for (const [id, choice] of buttons) at(id).onclick = (event) => { if (!slipped(event)) choose(choice); };
+  at("next").onclick = (event) => { if (!slipped(event)) onward(); };
+  at("more").onclick = (event) => { if (!slipped(event)) another(); };
   at("again").onclick = () => (game ? show() : start());
   document.addEventListener("keydown", (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     const choice = { a: "A", b: "B", c: "?" }[event.key.toLowerCase()];
-    if (choice && game) choose(choice);
+    const { top, bottom } = document.querySelector(".view").getBoundingClientRect();
+    if (choice && game && bottom > 0 && top < innerHeight) choose(choice);
   });
   new ResizeObserver(() => {
     if (!game || at("told").hidden && at("a").disabled) return;

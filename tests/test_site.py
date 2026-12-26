@@ -74,8 +74,34 @@ def test_nothing_is_left_to_fill_in():
 
 def test_my_score_and_the_removed_pairs_are_told():
     text = words(build())
-    assert "67 pairs" in text and "I got 41 right" in text and "The model got 52" in text
-    assert "3 of the 70" in text
+    assert "I played all 70 pairs once, before I had seen any answer. Of the 67 that stayed, I got 41 right" in text
+    assert "The model got 52" in text
+    assert "I removed 3 of the 70 afterward: 1 for a face, 2 for a view nobody could judge." in text
+
+
+@pytest.mark.parametrize("removed, says", [
+    ({}, "I removed none afterward."),
+    (dict(plate=1), "I removed 1 of the 70 afterward: 1 for a license plate."),
+    (dict(face=2, other=1, view=4), "I removed 7 of the 70 afterward: 2 for a face, 4 for a view nobody could judge, "
+                                    "1 for another reason."),
+])
+def test_the_real_reasons_for_removing_pairs_are_given(removed, says):
+    assert says in words(build(game=GAME | dict(removed=removed)))
+
+
+def test_no_sentence_claims_more_than_the_split_does():
+    """Basins were kept apart, but the Missouri crosses several: "never saw this river" would be false."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    script_text = (ROOT / "site" / "game.js").read_text(encoding="utf-8")
+    for text in (words(build()), readme, script_text):
+        assert "never saw this river" not in text and "never saw the river" not in text
+    for text in (words(build()), readme):
+        assert "Missouri" in text and "went on from its last saved step" in text and "faint date" in text
+
+
+def test_only_what_changes_is_read_out():
+    live = re.search(r'aria-live="polite">(.*?)<table', build(), re.S)[1]
+    assert "I tested the model once" not in live
 
 
 def test_the_failures_name_the_place_and_both_answers():

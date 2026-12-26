@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Which photo shows higher water? Unseen River</title>
-<meta name="description" content="Two photos from one river camera. Guess which shows higher water, against a model that never saw the river. The gauge has the answer.">
+<meta name="description" content="Two photos from one river camera. Guess which shows higher water, against a model that never saw the camera. The gauge has the answer.">
 <meta name="theme-color" content="#0f3038">
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,7 +16,7 @@
 <section id="game" aria-labelledby="question">
   <div class="ask">
     <h1 id="question" tabindex="-1">Which photo shows higher water?</h1>
-    <p id="place">Two photos from the same river camera. The model never saw this river in training.</p>
+    <p id="place">Two photos from the same river camera. The model never saw this camera in training.</p>
   </div>
   <div class="view">
     <img id="photo-a" class="photo-a" alt="Photo A" width="720" height="405">
@@ -30,9 +30,12 @@
   </div>
   <p id="trouble" hidden>These photos didn't load. Check your connection. <button id="again" class="plain">Load them again</button></p>
   <div class="under">
-  <div class="answer" aria-live="polite">
-    <p id="before-guess" class="quiet">I tested the model once, on {{cameras}} cameras it had never seen. It puts {{model_close}} of 100 pairs in the
+  <div id="before-guess" class="answer quiet">
+    <p>I tested the model once, on {{cameras}} cameras it had never seen. It puts {{model_close}} of 100 pairs in the
       right order. Going by the time of year gets {{season_close}}.</p>
+    <p class="keys">Keys: A, B, or C for "can't tell".</p>
+  </div>
+  <div class="answer" aria-live="polite">
     <div id="told" hidden>
       <p id="verdict" class="verdict"></p>
       <p id="model"></p>
@@ -42,8 +45,8 @@
     </div>
     <div id="end" hidden>
       <p id="total" class="verdict"></p>
-      <p>I played {{kept}} pairs once, before anyone had seen the answers. I got {{steven_right}} right and passed on
-        {{steven_unsure}}. The model got {{model_right}}. With so few pairs, part of any gap is luck. All of them are at
+      <p>I played all {{played}} pairs once, before I had seen any answer. Of the {{kept}} that stayed, I got
+        {{steven_right}} right and passed on {{steven_unsure}}. The model got {{model_right}}. With so few pairs, part of any gap is luck. All of them are at
         least a foot apart, so they are easier than the test, where the model got {{model_close}} of 100.</p>
       <button id="more" class="plate">Play ten more</button>
     </div>
@@ -57,7 +60,7 @@
 </section>
 
 <section aria-labelledby="result">
-  <h2 id="result">It can read a river it has never seen, more often than not</h2>
+  <h2 id="result">It can read a river from a camera it has never seen, more often than not</h2>
   <p>I trained one model on photos from {{train}} US river cameras. Then I tested it once, on {{cameras}} cameras in
     {{basins}} river basins it had never seen. When both photos are from about the same time of year, it puts
     {{model_close}} of 100 pairs in the right order. Guessing gets 50. Going by the time of year gets {{season_close}}.</p>
@@ -107,10 +110,14 @@
     <li><strong>The rules came first.</strong> The cameras, the scoring and what counts as a pass were locked before any
       training.</li>
     <li><strong>Whole river basins were kept apart.</strong> Neighboring rivers share storms, so no basin is in two groups:
-      {{train}} cameras for training, {{practice}} for practice, {{cameras}} for the final test.</li>
-    <li><strong>The final test ran once,</strong> on {{photos}} photos, with everything frozen beforehand.</li>
+      {{train}} cameras for training, {{practice}} for practice, {{cameras}} for the final test. One river is still in two
+      groups, because it crosses many basins: the Missouri, with training cameras in North Dakota and test cameras
+      hundreds of miles downstream.</li>
+    <li><strong>The final test ran once,</strong> on {{photos}} photos, with everything frozen beforehand. It hit a time limit
+      on my computer and went on from its last saved step, with nothing changed.</li>
     <li><strong>The dates are covered.</strong> Many cameras print the date on the photo, so I paint over it. Leaving it in
-      changes the score by only {{captions}}. Leaving out snowy photos changes little too.</li>
+      changes the score by only {{captions}}. The paint isn't perfect: about 1 in 100 photos I checked still had a faint
+      date. Leaving out snowy photos changes little too.</li>
     <li><strong>The game's pairs were drawn by a fixed rule,</strong> without looking at the model's answers: one pair per
       camera, at most an hour apart in time of day, and at least a foot apart by the gauge. {{removed}}</li>
   </ul>

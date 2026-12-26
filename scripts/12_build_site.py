@@ -62,6 +62,16 @@ def gap_words(feet: float) -> str:
     return "less than an inch" if feet * 12 < 1 else "1 inch" if inches == 1 else f"{inches} inches"
 
 
+REMOVED_FOR = dict(face="a face", plate="a license plate", view="a view nobody could judge", other="another reason")
+
+
+def removals(removed: dict[str, int], played: int) -> str:
+    if not removed:
+        return "I removed none afterward."
+    reasons = ", ".join(f"{removed[key]} for {words}" for key, words in REMOVED_FOR.items() if key in removed)
+    return f"I removed {sum(removed.values())} of the {played} afterward: {reasons}."
+
+
 def day(text: str) -> str:
     when = date.fromisoformat(text)
     return f"{when:%B} {when.day}, {when.year}"
@@ -95,7 +105,7 @@ def build(result: dict, split: dict, game: dict, failures: list[dict]) -> str:
     covered = checks["painted over"]
     moved = [covered[tag["cam_id"]] for tag in result["shortcuts"]["tags"] if tag["view"] == "moved"]
     captions = statistics.median(checks["captions left in"][cam] - covered[cam] for cam in covered)
-    sure, removed = result["cannot_tell"], sum(game["removed"].values())
+    sure = result["cannot_tell"]
 
     def pairs(score: float) -> str:
         return f"{chart.right_of_100(score):.0f}"
@@ -113,8 +123,7 @@ def build(result: dict, split: dict, game: dict, failures: list[dict]) -> str:
         practice_right=f"{100 * sure['practice']['accuracy']:.0f}", captions=f"{abs(captions):.3f}",
         failures=figures(failures), kept=sum(game["steven"].values()), steven_right=game["steven"]["right"],
         steven_unsure=game["steven"]["unsure"], model_right=game["model"]["right"],
-        removed=(f"Afterward I removed {removed} of the {game['played']}, because of a face, a license plate or a view "
-                 "nobody could judge." if removed else "")))
+        played=game["played"], removed=removals(game["removed"], game["played"])))
 
 
 def main() -> None:

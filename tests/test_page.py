@@ -4,6 +4,7 @@ import http.server
 import json
 import shutil
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -142,6 +143,17 @@ def ready(page):
     page.locator("#a:enabled").wait_for()  # the page's security rule forbids Playwright's wait_for_function
 
 
+def click(page, selector):
+    """A click by someone who isn't double clicking: the page ignores one right after another."""
+    since = time.monotonic() - clicked.get(page, 0)
+    page.wait_for_timeout(max(0, 450 - 1000 * since))
+    page.click(selector)
+    clicked[page] = time.monotonic()
+
+
+clicked = {}
+
+
 def pair_on(page):
     """The number of the pair on the screen, from its photo's address."""
     return int(page.locator("#photo-a").get_attribute("src").split("pair")[1].split("-")[0])
@@ -161,7 +173,7 @@ def test_the_first_pair_is_the_opening_one_and_gives_nothing_away(open_page):
 def test_the_original_photos_and_dates_appear_only_after_the_guess(open_page):
     page = open_page()
     ready(page)
-    page.click("#b")
+    click(page, "#b")
     page.locator("#photo-b[src*=original]").wait_for()
     told = page.locator("#told").inner_text()
     assert "Clear River at Town 5, Wisconsin" in told and "March 1, 2026" in told and "March 9, 2026" in told
@@ -171,19 +183,19 @@ def test_the_original_photos_and_dates_appear_only_after_the_guess(open_page):
 def test_right_and_wrong_have_a_sign_and_a_word(open_page):
     page = open_page()
     ready(page)
-    page.click("#b")  # right, and the model is wrong on this one
+    click(page, "#b")  # right, and the model is wrong on this one
     assert page.locator("#verdict").inner_text() == "✓ Right. B was higher, by 9.7 feet."
     assert page.locator("#model").inner_text() == "The model said A. ✗ Wrong, and it was unsure (55%)."
     assert page.locator("#tally-you td").first.text_content() == "✓right"
     assert page.locator("#tally-model td").first.text_content() == "✗wrong"
-    page.click("#next")
+    click(page, "#next")
     ready(page)
     other = "a" if pair_on(page) % 2 else "b"
-    page.click(f"#{other}")
+    click(page, f"#{other}")
     assert page.locator("#verdict").inner_text().startswith("✗ No. ")
-    page.click("#next")
+    click(page, "#next")
     ready(page)
-    page.click("#cannot")
+    click(page, "#cannot")
     assert page.locator("#verdict").inner_text().endswith("feet.")
     assert page.locator("#tally-you td").nth(2).text_content() == "?can't tell"
 
@@ -192,9 +204,9 @@ def test_the_visitors_own_choice_stays_marked(open_page):
     page = open_page()
     ready(page)
     assert page.locator("[aria-pressed=true]").count() == 0
-    page.click("#cannot")
+    click(page, "#cannot")
     assert page.locator("[aria-pressed=true]").get_attribute("id") == "cannot"
-    page.click("#next")
+    click(page, "#next")
     ready(page)
     assert page.locator("[aria-pressed=true]").count() == 0
 
@@ -203,7 +215,7 @@ def test_the_result_stands_below_the_photos_until_the_guess(open_page):
     page = open_page()
     ready(page)
     assert "74 of 100" in page.locator("#before-guess").inner_text()
-    page.click("#a")
+    click(page, "#a")
     assert not page.locator("#before-guess").is_visible()
 
 
@@ -211,7 +223,7 @@ def test_no_letter_covers_a_number_on_a_phone(open_page):
     page = open_page(PHONE)
     ready(page)
     for _ in range(10):
-        page.tap("#a")
+        click(page, "#a")
         page.wait_for_timeout(30)
         tabs = [tab.bounding_box() for tab in page.locator("#gauge .tab").all()]
         for number in page.locator("#gauge .foot").all():
@@ -219,7 +231,7 @@ def test_no_letter_covers_a_number_on_a_phone(open_page):
             for tab in tabs:
                 assert (box["x"] + box["width"] <= tab["x"] or box["y"] + box["height"] * .8 <= tab["y"]
                         or tab["y"] + tab["height"] <= box["y"] + box["height"] * .2)
-        page.tap("#next")
+        click(page, "#next")
         if page.locator("#end").is_visible():
             break
         ready(page)
@@ -228,7 +240,7 @@ def test_no_letter_covers_a_number_on_a_phone(open_page):
 def test_the_gauge_shows_the_gap(open_page):
     page = open_page()
     ready(page)
-    page.click("#b")
+    click(page, "#b")
     page.wait_for_timeout(1200)  # the water has risen
     letters = {tab.text_content(): tab.bounding_box()["y"] for tab in page.locator("#gauge .letter").all()}
     assert letters["B"] < letters["A"]  # higher up
@@ -258,7 +270,7 @@ def test_photos_that_dont_load_can_be_asked_for_again(open_page):
     page.locator("#trouble").wait_for()
     assert page.locator("#a").is_disabled()
     failing[0] = False
-    page.click("#again")
+    click(page, "#again")
     ready(page)
     assert not page.locator("#trouble").is_visible()
 
@@ -271,19 +283,81 @@ def test_a_double_tap_counts_once(open_page):
     assert page.locator("#verdict").inner_text().startswith("✓ Right")
     page.keyboard.press("a")
     assert page.locator("#tally-you td").first.text_content() == "✓right"
+    page.wait_for_timeout(450)
     page.dblclick("#next")
     ready(page)
     assert page.locator("#tally-you td .sign").count() == 1  # the second pair has no guess yet
 
 
+@pytest.mark.parametrize("width, height", [(844, 390), (360, 640), (375, 553)])
+def test_a_double_tap_on_a_phone_does_one_thing(open_page, service, width, height):
+    """After a tap the page scrolls, and another button may lie under the finger."""
+    page = open_page(PHONE | dict(viewport=dict(width=width, height=height)))
+
+    def twice(selector):
+        page.locator(selector).scroll_into_view_if_needed()
+        box = page.locator(selector).bounding_box()
+        spot = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        page.touchscreen.tap(*spot)
+        page.wait_for_timeout(150)
+        page.touchscreen.tap(*spot)
+        page.wait_for_timeout(500)
+
+    for place in range(1, 6):
+        ready(page)
+        twice("#cannot" if place % 2 else "#a")
+        assert page.locator("#told").is_visible()  # the result wasn't skipped
+        assert len(service.guesses) == place
+        twice("#next")
+        assert not page.locator("#told").is_visible()  # the next pair wasn't guessed
+
+
+def test_a_finished_round_isnt_waiting_after_a_reload(open_page):
+    page = open_page()
+    for _ in range(10):
+        ready(page)
+        page.keyboard.press("a")
+        page.keyboard.press("Enter")
+    page.locator("#end").wait_for()
+    page.reload()
+    ready(page)
+    assert not page.locator("#end").is_visible()
+    assert page.locator("#tally-you td .sign").count() == 0
+
+
+def test_the_old_answer_leaves_the_gauge_before_the_next_photos_come(open_page):
+    held = []
+    page = open_page()
+    ready(page)
+    page.route("**/*-b.webp", lambda route: held.append(route))
+    page.keyboard.press("a")
+    assert page.locator("#gauge .letter").count() == 2
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(200)
+    assert page.locator("#a").is_disabled() and page.locator("#gauge .letter").count() == 0
+    for route in held:
+        route.continue_()
+
+
+def test_the_letters_do_nothing_while_reading_further_down(open_page):
+    page = open_page()
+    ready(page)
+    page.evaluate("document.getElementById('before').scrollIntoView()")
+    page.keyboard.press("a")
+    assert not page.locator("#told").is_visible()
+    page.evaluate("scrollTo(0, 0)")
+    page.keyboard.press("a")
+    assert page.locator("#told").is_visible()
+
+
 def test_a_reload_keeps_the_round(open_page):
     page = open_page()
     ready(page)
-    page.click("#b")
+    click(page, "#b")
     page.reload()
     page.locator("#told").wait_for()
     assert page.locator("#verdict").inner_text().startswith("✓ Right")
-    page.click("#next")
+    click(page, "#next")
     ready(page)
     second = pair_on(page)
     page.reload()
@@ -301,7 +375,7 @@ def test_it_plays_with_the_keyboard_to_the_end_of_a_round(open_page):
         page.keyboard.press("Enter")
     page.locator("#end").wait_for()
     assert "of 10" in page.locator("#total").inner_text() and "The model got" in page.locator("#total").inner_text()
-    page.click("#more")
+    click(page, "#more")
     ready(page)
     assert page.locator("#tally-you td .sign").count() == 0
 
@@ -312,7 +386,7 @@ def test_each_guess_is_counted_once_and_nothing_else_is_sent(open_page, service)
     page.dblclick("#b")
     page.reload()
     page.locator("#told").wait_for()
-    page.click("#next")
+    click(page, "#next")
     ready(page)
     page.keyboard.press("c")
     page.wait_for_timeout(200)
@@ -325,11 +399,11 @@ def test_other_visitors_are_told_of_after_the_guess(open_page, service):
     page = open_page()
     ready(page)
     assert not page.locator("#others").is_visible()
-    page.click("#b")
-    assert page.locator("#others").inner_text() == "Of 40 visitors, 75% were right and 0% couldn't tell."
-    page.click("#next")
+    click(page, "#b")
+    assert page.locator("#others").inner_text() == "Of 40 guesses by visitors, 75% were right and 0% were \"can't tell\"."
+    click(page, "#next")
     ready(page)
-    page.click("#b")
+    click(page, "#b")
     assert not page.locator("#others").is_visible()  # nobody has played this one yet
 
 
@@ -338,30 +412,30 @@ def test_the_game_goes_on_when_the_service_fails(open_page, service):
     page = open_page(expect=("Failed to load",))
     for _ in range(3):
         ready(page)
-        page.click("#a")
+        click(page, "#a")
         assert page.locator("#told").is_visible() and not page.locator("#others").is_visible()
         assert not page.locator("#trouble").is_visible()
-        page.click("#next")
+        click(page, "#next")
 
 
 @pytest.mark.parametrize("width", [320, 390])
 def test_it_fits_a_phone(open_page, width):
     page = open_page(PHONE | dict(viewport=dict(width=width, height=780)))
     ready(page)
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
     a, b, gauge = (page.locator(f"#{name}").bounding_box() for name in ("photo-a", "photo-b", "gauge"))
     assert b["y"] >= a["y"] + a["height"]  # stacked
     assert gauge["height"] >= a["height"] + b["height"]  # along both
     for name in ("a", "cannot", "b"):
         box = page.locator(f"#{name}").bounding_box()
         assert box["height"] >= 44 and box["y"] + box["height"] <= 780, name  # in sight, and big enough for a thumb
-    page.tap("#b")
+    click(page, "#b")
     page.locator("#told").wait_for()
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
 
 
 def test_little_motion_for_those_who_ask(open_page):
     page = open_page(LAPTOP | dict(reduced_motion="reduce"))
     ready(page)
-    page.click("#b")
+    click(page, "#b")
     assert page.evaluate("getComputedStyle(document.querySelector('#gauge .rise')).animationName") == "none"

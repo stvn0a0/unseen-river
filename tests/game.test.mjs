@@ -90,12 +90,12 @@ test("no answer is called fully certain", () => {
   assert.deepEqual([0.51, 0.934, 0.99, 1].map(sureness), ["51%", "93%", "99%", "over 99%"]);
 });
 
-test("other visitors are told of only once there are 20", () => {
+test("visitors' guesses are told of only once there are 20", () => {
   assert.equal(othersLine(undefined, "A"), null);
   assert.equal(othersLine({ a: 15, b: 3, unsure: 1 }, "A"), null);
-  assert.equal(othersLine({ a: 15, b: 3, unsure: 2 }, "A"), "Of 20 visitors, 75% were right and 10% couldn't tell.");
-  assert.equal(othersLine({ a: 15, b: 3, unsure: 2 }, "B"), "Of 20 visitors, 15% were right and 10% couldn't tell.");
-  assert.equal(othersLine({ a: 900, b: 334, unsure: 0 }, "A"), "Of 1,234 visitors, 73% were right and 0% couldn't tell.");
+  assert.equal(othersLine({ a: 15, b: 3, unsure: 2 }, "A"), "Of 20 guesses by visitors, 75% were right and 10% were \"can't tell\".");
+  assert.equal(othersLine({ a: 15, b: 3, unsure: 2 }, "B"), "Of 20 guesses by visitors, 15% were right and 10% were \"can't tell\".");
+  assert.equal(othersLine({ a: 900, b: 334, unsure: 0 }, "A"), "Of 1,234 guesses by visitors, 73% were right and 0% were \"can't tell\".");
 });
 
 test("odd totals are no totals", () => {
