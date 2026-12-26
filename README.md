@@ -61,11 +61,12 @@ The small trained layer keeps the vision model as it is and trains only the last
 trained model beat it by 0.09 on the final cameras (95% range 0.05 to 0.10, on a scale where 0 is guessing and 1 is
 perfect).
 
-Three short lessons explain the ideas from the start:
+Four short lessons explain the ideas from the start:
 
 1. [The score and the split](docs/lessons/01-rank-score-and-split.md)
 2. [Learning from pairs](docs/lessons/02-pairwise-loss.md)
 3. [Saying "cannot tell"](docs/lessons/03-cannot-tell.md)
+4. [Picking fair pairs for the game](docs/lessons/04-the-game.md)
 
 The [design](docs/design.md) has every decision, and [earlier work](docs/prior-work.md) says who did what before.
 
