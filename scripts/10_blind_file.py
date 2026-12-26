@@ -28,7 +28,8 @@ def build(pairs: list[dict], load) -> str:
                      days=game_pairs.days_apart(*(sampling.taken_at(pair[key]) for key in ("name_a", "name_b")))[0])
         for key, name, masked in (("a", "name_a", True), ("b", "name_b", True),
                                   ("original_a", "name_a", False), ("original_b", "name_b", False)):
-            data = game_data.photo_bytes(load(pair["cam_id"], pair[name], masked))
+            photo = load(pair["cam_id"], pair[name], masked)
+            data = game_data.photo_bytes(game_data.covered(pair[name], photo) if masked else photo)
             entry[key] = "data:image/webp;base64," + base64.b64encode(data).decode()
         shown.append(entry)
     page = PAGE.read_text(encoding="utf-8")

@@ -67,6 +67,8 @@ def main(argv: list[str] | None = None) -> None:
             for side in "ab":
                 for masked, kind in ((True, ""), (False, "-original")):
                     photo = store.open_photo(pair["cam_id"], pair[f"name_{side}"], masked)
+                    if masked:
+                        photo = game_data.covered(pair[f"name_{side}"], photo)
                     (photos / f"{pair['pair_id']}-{side}{kind}.webp").write_bytes(game_data.photo_bytes(photo))
     for failure in failures:
         for side in "ab":

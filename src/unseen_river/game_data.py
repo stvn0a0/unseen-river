@@ -53,6 +53,24 @@ def river(cam_id: str) -> str:
     return " ".join(named)
 
 
+# Captions the cover missed, found by eye among the game's photos. They are painted
+# over where the game shows the photo. What the model was scored on stays as it is.
+ALSO_COVER = {
+    "NY_Owasco_Inlet_below_Aurora_Street_at_Moravia_Staff___2026-07-30T16-00-12Z.jpg": (0, 0, 290, 44),
+    "NY_East_Branch_Ausable_River_at_Au_Sable_Forks___2025-12-26T15-45-04Z.jpg": (0, 518, 280, 540),
+    "NY_East_Branch_Ausable_River_at_Au_Sable_Forks___2025-12-10T15-00-14Z.jpg": (0, 518, 280, 540),
+}
+
+
+def covered(name: str, photo: Image.Image) -> Image.Image:
+    """A covered photo as the game shows it."""
+    if name not in ALSO_COVER:
+        return photo
+    shown = photo.copy()
+    shown.paste((128, 128, 128), ALSO_COVER[name])
+    return shown
+
+
 def photo_bytes(photo: Image.Image) -> bytes:
     """A WebP of the usual width, made from the pixels alone, so nothing hidden comes along."""
     pixels = Image.frombytes("RGB", photo.size, photo.convert("RGB").tobytes())

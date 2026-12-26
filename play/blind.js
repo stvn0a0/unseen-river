@@ -3,6 +3,7 @@
 // The functions up to "The page" change nothing: they give back a new state.
 
 const CHOICES = ["A", "B", "?"];
+const PAUSE = 400; // ms after new photos in which a click is the second half of a double click
 const REASONS = { face: "Face", plate: "License plate", view: "Useless view", other: "Other" };
 
 export const blank = () => ({ answers: {}, remove: {} });
@@ -93,7 +94,8 @@ function run() {
     at("photo-a").src = pair.a;
     at("photo-b").src = pair.b;
     await Promise.all([at("photo-a").decode(), at("photo-b").decode()]).catch(() => {});
-    ready = true;
+    await new Promise((over) => { setTimeout(over, PAUSE); });
+    ready = place === next(state, ids);
   }
 
   function choose(choice) {
@@ -103,7 +105,7 @@ function run() {
   }
 
   function back() {
-    if (isDone(state, ids) || next(state, ids) === 0) return;
+    if (next(state, ids) === 0) return;
     keep(undo(state, ids));
     show();
   }
@@ -119,7 +121,7 @@ function run() {
         .map(([words, reason]) => {
           const button = document.createElement("button");
           button.textContent = words;
-          button.onclick = () => { keep(mark(state, ids, pair.id, reason)); paint(); };
+          button.onclick = () => { keep(mark(state, ids, pair.id, reason)); at("saved").hidden = true; paint(); };
           return [button, reason];
         });
       const paint = () => {
@@ -136,8 +138,9 @@ function run() {
   }
 
   function save() {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([fileText(state, ids)], { type: "application/json" }));
+    const link = document.createElement("a"), text = fileText(state, ids);
+    at("copy").value = text;
+    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     link.download = "river-answers.json";
     link.click();
     at("saved").hidden = false;
@@ -146,13 +149,13 @@ function run() {
   for (const [id, choice] of [["a", "A"], ["b", "B"], ["cannot", "?"]]) at(id).onclick = () => choose(choice);
   at("photo-a").onclick = () => choose("A");
   at("photo-b").onclick = () => choose("B");
-  at("undo").onclick = back;
+  at("undo").onclick = at("undo-last").onclick = back;
   at("save").onclick = save;
   document.addEventListener("keydown", (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     const choice = { a: "A", b: "B", c: "?" }[event.key.toLowerCase()];
     if (choice) choose(choice);
-    if (event.key.toLowerCase() === "z") back();
+    if (event.key.toLowerCase() === "z" && !isDone(state, ids)) back();
   });
   show();
 }

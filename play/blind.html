@@ -30,6 +30,7 @@
   .goes img { opacity: .4; }
   .bottom { position: sticky; bottom: 0; background: var(--back); border-top: 1px solid var(--line); padding: 12px 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
   #save { background: var(--water); color: #0b1012; border-color: var(--water); font-weight: 600; }
+  textarea { width: 100%; font: 14px/1.4 ui-monospace, monospace; background: var(--raised); color: var(--ink); border: 1px solid var(--line); }
   [hidden] { display: none !important; }
   @media (max-width: 700px) { .photos { grid-template-columns: 1fr; } }
 </style>
@@ -59,7 +60,13 @@
     <div id="marks"></div>
     <div class="bottom">
       <button id="save">Save my answers</button><span id="gone" class="quiet"></span>
-      <span id="saved" hidden>Saved as river-answers.json. Move it from Downloads into the "Unseen River" folder on your Desktop.</span>
+      <button id="undo-last">Take back the last answer</button>
+      <div id="saved" hidden>
+        <p>Saved as river-answers.json. Move it from Downloads into the "Unseen River" folder on your Desktop. If you save
+          more than once, use the newest file.</p>
+        <p><label for="copy">No file in Downloads? Copy this into the chat instead:</label></p>
+        <textarea id="copy" readonly rows="3"></textarea>
+      </div>
     </div>
   </section>
   <template id="row"><section class="row"><h3></h3><div class="photos"><img alt="Photo A, original" loading="lazy">

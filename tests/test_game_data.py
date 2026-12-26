@@ -195,6 +195,19 @@ def test_nothing_is_written_until_every_pair_is_answered(project):
     assert not (project / "site").exists()
 
 
+# What the caption cover missed
+
+def test_leftover_captions_are_covered_for_display_only():
+    [name, box] = next(iter(game_data.ALSO_COVER.items()))
+    photo = Image.new("RGB", (720, 540), "red")
+    shown = game_data.covered(name, photo)
+    left, top, right, bottom = box
+    assert shown.getpixel((left, top)) == shown.getpixel((right - 1, bottom - 1)) == (128, 128, 128)
+    assert shown.getpixel((right + 1, (top + bottom) // 2)) == (255, 0, 0)
+    assert photo.getpixel((left, top)) == (255, 0, 0)  # the photo itself is untouched
+    assert game_data.covered("another.jpg", photo) is photo
+
+
 # Where it fails
 
 def record(cam_id, days, levels):
