@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PIL import Image
 
@@ -126,14 +127,22 @@ def project(tmp_path, monkeypatch, judge):
     monkeypatch.setattr(script, "SITE", tmp_path / "site")
     monkeypatch.setattr(script, "judge_of_the_final_model", lambda: judge)
     cameras = [item["cam_id"] for item in PAIRS]
-    store.write_json(tmp_path / "split.json", dict(final=cameras, train=[], practice=[]))
-    store.write_json(tmp_path / "data" / "sites.json", [dict(cam_id=cam, state="WI", lon=-90.0) for cam in cameras])
+    monkeypatch.setattr(script, "FAILURES", 1)
+    store.write_json(tmp_path / "split.json", dict(final=cameras, train=[], practice=[], cameras={
+        cam: dict(site=cam, huc4="0101", state="WI") for cam in cameras}))
+    store.write_json(tmp_path / "data" / "sites.json", [
+        dict(cam_id=cam, site=cam, state="WI", lat=45.0, lon=-90.0, tidal=False) for cam in cameras])
+    store.write_json(tmp_path / "results" / "final" / "result.json", dict(ships="finetuned", scores=[
+        dict(cam_id=cam, method=method, close_date=score if method == "finetuned" else 0.0)
+        for method in ("season", "finetuned") for cam, score in zip(cameras, (0.9, 0.1, 0.8, 0.7), strict=True)]))
     store.write_json(tmp_path / "data" / "game" / "pairs.json", PAIRS)
     predictions = {}
     for item in PAIRS:
         names = [item["name_a"], "bad___2026-03-05T18-00-00Z.jpg", item["name_b"]]
-        store.write_json(tmp_path / "data" / "samples" / f"{item['cam_id']}.json", dict(
-            samples=[dict(time="2026-03-02T18:00:00", name=name, level=1.0) for name in names]))
+        store.write_json(tmp_path / "data" / "samples" / f"{item['cam_id']}.json", dict(extremes=[], samples=[
+            dict(time=time, name=name, level=level) for time, name, level in zip(
+                ("2026-03-02T18:00:00", "2026-03-05T18:00:00", "2026-03-12T18:20:00"), names,
+                (item["level_a"], 99.0, item["level_b"]), strict=True)]))
         predictions[item["cam_id"]] = list(SCORES[item["pair_id"]])  # none for the bad photo
         for name in (item["name_a"], item["name_b"]):
             for masked, color in ((True, "gray"), (False, "red")):
@@ -153,11 +162,21 @@ def test_it_writes_the_data_and_the_photos_of_the_kept_pairs(project, capsys):
     assert [item["id"] for item in data["pairs"]] == ["pair0", "pair1", "pair2"]
     assert shown(data)["pair0"]["confidence"] == 0.95  # the bad photo has no score, and shifts none
     photos = {path.name for path in (project / "site" / "photos").iterdir()}
-    assert photos == {f"pair{n}-{side}{kind}.webp" for n in range(3) for side in "ab" for kind in ("", "-original")}
+    assert photos == {f"pair{n}-{side}{kind}.webp" for n in range(3) for side in "ab" for kind in ("", "-original")} | {
+        "fail-1-a.webp", "fail-1-b.webp"}
     covered = Image.open(project / "site" / "photos" / "pair0-a.webp").convert("RGB").getpixel((9, 9))
     assert max(covered) - min(covered) < 10
     out = capsys.readouterr().out
     assert "You: 2 right, 0 wrong, 1 can't tell" in out and "Model: 2 right, 1 wrong" in out and "1 removed" in out
+
+
+def test_it_writes_where_the_model_fails(project):
+    script.main([str(project / "answers.json")])
+    [failure] = json.loads((project / "site" / "data" / "failures.json").read_text(encoding="utf-8"))
+    assert (failure["cam_id"], failure["model"], failure["higher"], failure["right_of_100"]) == (PAIRS[1]["cam_id"], "A", "B", 55)
+    assert (failure["photo_a"], failure["photo_b"]) == ("fail-1-a.webp", "fail-1-b.webp")
+    red = Image.open(project / "site" / "photos" / "fail-1-a.webp").convert("RGB").getpixel((9, 9))
+    assert red[0] > 150 > red[1]  # the original
 
 
 def test_photos_of_an_earlier_build_dont_stay(project):
@@ -172,3 +191,27 @@ def test_nothing_is_written_until_every_pair_is_answered(project):
     with pytest.raises(SystemExit, match="pair1"):
         script.main([str(project / "answers.json")])
     assert not (project / "site").exists()
+
+
+# Where it fails
+
+def record(cam_id, days, levels):
+    start = np.datetime64("2026-03-01T18:00:00")
+    times = np.array([start + np.timedelta64(day, "D") for day in days])
+    names = [f"{cam_id}___{str(time).replace(':', '-')}Z.jpg" for time in times]
+    return store.CameraRecord(cam_id=cam_id, site=cam_id, huc4="0101", lat=45.0, lon=-90.0, state="WI", tidal=False,
+                              times=times, names=names, levels=np.array(levels, dtype=float), extra=[])
+
+
+def test_the_failures_are_the_surest_wrong_answers_on_the_weakest_cameras(judge):
+    cams = [record("WI_Good_River", [0, 5], [1.0, 2.0]), record("WI_Bad_River", [0, 5, 9, 200], [3.0, 1.0, 1.0, 9.0]),
+            record("WI_Poor_River", [0, 5, 9], [1.0, 2.0, 4.5])]
+    scores = {"WI_Good_River": [9.0, 1.0], "WI_Bad_River": [0.0, 1.0, 4.0, -9.0], "WI_Poor_River": [2.0, 3.0, 0.0]}
+    close = {"WI_Good_River": 0.6, "WI_Bad_River": 0.02, "WI_Poor_River": 0.1}
+    first, second = game_data.worst_answers(cams, scores, close, judge, count=2)
+    # not the photo 200 days away, though the model is surer and wrong about it
+    assert (first["cam_id"], first["name_a"], first["name_b"]) == ("WI_Bad_River", cams[1].names[0], cams[1].names[2])
+    assert (first["model"], first["higher"], first["gap_ft"], first["confidence"]) == ("B", "A", 2.0, 0.88)
+    assert (first["river"], first["state"], first["right_of_100"]) == ("Bad River", "Wisconsin", 51)
+    assert (first["date_a"], first["date_b"]) == ("2026-03-01", "2026-03-10")
+    assert (second["cam_id"], second["name_a"], second["name_b"]) == ("WI_Poor_River", cams[2].names[1], cams[2].names[2])

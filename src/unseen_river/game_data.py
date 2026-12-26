@@ -7,9 +7,12 @@ import collections
 import io
 from datetime import timedelta
 
+import numpy as np
 from PIL import Image
 
 from unseen_river import abstain, game_pairs, sampling
+from unseen_river.baselines import local_day_of_year
+from unseen_river.score import close_date_mask, pairs_right
 
 CHOICES = ("A", "B", "?")
 REASONS = ("face", "plate", "view", "other")
@@ -60,6 +63,11 @@ def photo_bytes(photo: Image.Image) -> bytes:
     return saved.getvalue()
 
 
+def local_date(name: str, lon: float) -> str:
+    """The date at the camera, by the sun, on which a photo was taken."""
+    return f"{sampling.taken_at(name) + timedelta(hours=lon / 15):%Y-%m-%d}"
+
+
 def check_answers(pairs: list[dict], answers: dict, remove: dict) -> None:
     """Raise ValueError unless every pair has an answer, and nothing else has one."""
     ids = [pair["pair_id"] for pair in pairs]
@@ -82,12 +90,12 @@ def build(pairs: list[dict], answers: dict, remove: dict, scores: dict, judge, p
             continue
         times = [sampling.taken_at(name) for name in (pair.name_a, pair.name_b)]
         place = places[pair.cam_id]
-        dates = [f"{time + timedelta(hours=place['lon'] / 15):%Y-%m-%d}" for time in times]
         score_a, score_b = scores[pair.pair_id]
         verdict, confidence = judge(score_a, score_b)
         shown.append(dict(
             id=pair.pair_id, river=river(pair.cam_id), state=STATES[place["state"]],
-            days_apart=game_pairs.days_apart(*times)[0], date_a=dates[0], date_b=dates[1],
+            days_apart=game_pairs.days_apart(*times)[0],
+            date_a=local_date(pair.name_a, place["lon"]), date_b=local_date(pair.name_b, place["lon"]),
             higher=pair.higher, gap_ft=round(pair.gap_ft, 2), model="A" if score_a > score_b else "B",
             confidence=round(confidence, 2), sure=verdict != abstain.CANNOT_TELL, steven=answers[pair.pair_id]))
     mine = collections.Counter("unsure" if item["steven"] == "?" else
@@ -98,3 +106,28 @@ def build(pairs: list[dict], answers: dict, remove: dict, scores: dict, judge, p
         removed=dict(sorted(collections.Counter(remove.values()).items())),
         steven={key: mine[key] for key in ("right", "wrong", "unsure")},
         model=dict(right=right, wrong=len(shown) - right), pairs=shown)
+
+
+def worst_answers(cams: list, scores: dict[str, list[float]], close: dict[str, float], judge, count: int = 5) -> list[dict]:
+    """The wrong answer the model was surest of, on each of the cameras it did worst on.
+
+    close has each camera's close-date score. As in that score, a pair counts if
+    its days of the year are at most 30 apart and its levels differ. Photo A is
+    the earlier one.
+    """
+    found = []
+    for cam in sorted(cams, key=lambda cam: (close[cam.cam_id], cam.cam_id))[:count]:
+        given = np.asarray(scores[cam.cam_id], dtype=float)
+        i, j = np.triu_indices(len(given), 1)  # photos are oldest first, so i is the earlier one
+        lead = given[i] - given[j]
+        wrong = (close_date_mask(local_day_of_year(cam.times, cam.lon))[i, j]
+                 & (np.sign(lead) * np.sign(cam.levels[i] - cam.levels[j]) < 0))
+        surest = np.flatnonzero(wrong)[np.argmax(np.abs(lead[wrong]))]
+        a, b = i[surest], j[surest]
+        found.append(dict(
+            cam_id=cam.cam_id, name_a=cam.names[a], name_b=cam.names[b], river=river(cam.cam_id), state=STATES[cam.state],
+            date_a=local_date(cam.names[a], cam.lon), date_b=local_date(cam.names[b], cam.lon),
+            model="A" if given[a] > given[b] else "B", higher="A" if cam.levels[a] > cam.levels[b] else "B",
+            gap_ft=round(float(abs(cam.levels[a] - cam.levels[b])), 2),
+            confidence=round(judge(given[a], given[b])[1], 2), right_of_100=round(100 * pairs_right(close[cam.cam_id]))))
+    return found

@@ -3,8 +3,9 @@
     .venv/Scripts/python.exe scripts/11_game_data.py river-answers.json
 
 river-answers.json comes from the page of step 10. This writes site/data/game.json
-and site/photos/, for the pairs I didn't remove. The model's answers are those of
-the final test; it isn't run again.
+and site/photos/, for the pairs I didn't remove, and site/data/failures.json, the
+model's surest wrong answers on its five worst cameras. The model's answers are
+those of the final test; it isn't run again.
 """
 
 import argparse
@@ -15,6 +16,7 @@ from pathlib import Path
 from unseen_river import abstain, game_data, store
 
 SITE = Path(__file__).resolve().parents[1] / "site"
+FAILURES = 5  # cameras
 
 
 def judge_of_the_final_model():
@@ -22,17 +24,21 @@ def judge_of_the_final_model():
     return abstain.load_rule(json.loads((store.ROOT / "rules" / "abstain.json").read_bytes())["model"])
 
 
-def scores_of(pairs: list[dict]) -> dict[str, tuple[float, float]]:
+def scores_of(pairs: list[dict], cams: list, predictions: dict) -> dict[str, tuple[float, float]]:
     """The model's two scores for each pair, from the predictions saved in the final test."""
-    saved = store.read_object(store.ROOT / "results" / "final" / "steps" / "predictions-finetuned.json", "result")
-    bad, found = store.bad_photos(), {}
-    for pair in pairs:
-        cam_id = pair["cam_id"]
-        samples = store.read_object(store.DATA / "samples" / f"{cam_id}.json", "samples")["samples"]
-        names = [sample["name"] for sample in samples if sample["name"] not in bad.get(cam_id, {})]
-        by_name = dict(zip(names, saved["result"][cam_id], strict=True))
-        found[pair["pair_id"]] = by_name[pair["name_a"]], by_name[pair["name_b"]]
-    return found
+    by_photo = {(cam.cam_id, name): score for cam in cams
+                for name, score in zip(cam.names, predictions[cam.cam_id], strict=True)}
+    return {pair["pair_id"]: (by_photo[pair["cam_id"], pair["name_a"]], by_photo[pair["cam_id"], pair["name_b"]])
+            for pair in pairs}
+
+
+def where_it_fails(cams: list, predictions: dict, judge) -> list[dict]:
+    result = json.loads((store.ROOT / "results" / "final" / "result.json").read_bytes())
+    close = {score["cam_id"]: score["close_date"] for score in result["scores"] if score["method"] == result["ships"]}
+    found = game_data.worst_answers([cam for cam in cams if close[cam.cam_id] is not None], predictions, close, judge,
+                                    FAILURES)
+    return [failure | dict(photo_a=f"fail-{place}-a.webp", photo_b=f"fail-{place}-b.webp")
+            for place, failure in enumerate(found, 1)]
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -41,12 +47,15 @@ def main(argv: list[str] | None = None) -> None:
     given = store.read_object(parser.parse_args(argv).answers, "answers", "remove")
     store.unlock_final()
     pairs = json.loads((store.DATA / "game" / "pairs.json").read_bytes())
-    places = {site["cam_id"]: site for site in json.loads((store.DATA / "sites.json").read_bytes())}
+    cams, judge = store.records("final"), judge_of_the_final_model()
+    predictions = store.read_object(store.ROOT / "results" / "final" / "steps" / "predictions-finetuned.json",
+                                    "result")["result"]
+    places = {cam.cam_id: dict(state=cam.state, lon=cam.lon) for cam in cams}
     try:
-        data = game_data.build(pairs, given["answers"], given["remove"], scores_of(pairs), judge_of_the_final_model(),
-                               places)
+        data = game_data.build(pairs, given["answers"], given["remove"], scores_of(pairs, cams, predictions), judge, places)
     except ValueError as error:
         sys.exit(f"Nothing written: {error}")
+    failures = where_it_fails(cams, predictions, judge)
     photos = SITE / "photos"
     photos.mkdir(parents=True, exist_ok=True)
     for old in photos.glob("*.webp"):
@@ -58,7 +67,12 @@ def main(argv: list[str] | None = None) -> None:
                 for masked, kind in ((True, ""), (False, "-original")):
                     photo = store.open_photo(pair["cam_id"], pair[f"name_{side}"], masked)
                     (photos / f"{pair['pair_id']}-{side}{kind}.webp").write_bytes(game_data.photo_bytes(photo))
+    for failure in failures:
+        for side in "ab":
+            photo = store.open_photo(failure["cam_id"], failure[f"name_{side}"])
+            (photos / failure[f"photo_{side}"]).write_bytes(game_data.photo_bytes(photo))
     store.write_json(SITE / "data" / "game.json", data)
+    store.write_json(SITE / "data" / "failures.json", failures)
     you, model = data["steven"], data["model"]
     print(f"{len(kept)} pairs kept, {len(pairs) - len(kept)} removed {data['removed']}.\n"
           f"You: {you['right']} right, {you['wrong']} wrong, {you['unsure']} can't tell. "
