@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which photo shows higher water? Unseen River</title>
+<meta name="description" content="Two photos from one river camera. Guess which shows higher water, against a model that never saw the camera. The gauge has the answer.">
+<meta name="theme-color" content="#0f3038">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<main>
+<section id="game" aria-labelledby="question">
+  <div class="ask">
+    <h1 id="question" tabindex="-1">Which photo shows higher water?</h1>
+    <p id="place">Two photos from the same river camera. The model never saw this camera in training.</p>
+  </div>
+  <div class="view">
+    <img id="photo-a" class="photo-a" alt="Photo A" width="720" height="405">
+    <div id="gauge" class="gauge" aria-hidden="true"></div>
+    <img id="photo-b" class="photo-b" alt="Photo B" width="720" height="405">
+    <div class="choices">
+      <button id="a" class="plate" disabled>A is higher</button>
+      <button id="cannot" class="plain" disabled>Can't tell</button>
+      <button id="b" class="plate" disabled>B is higher</button>
+    </div>
+  </div>
+  <p id="trouble" hidden>These photos didn't load. Check your connection. <button id="again" class="plain">Load them again</button></p>
+  <div class="under">
+  <div id="before-guess" class="answer quiet">
+    <p>I tested the model once, on 105 cameras it had never seen. It puts 74 of 100 pairs in the
+      right order. Going by the time of year gets 56.</p>
+    <p class="keys">Keys: A, B, or C for "can't tell".</p>
+  </div>
+  <div class="answer" aria-live="polite">
+    <div id="told" hidden>
+      <p id="verdict" class="verdict"></p>
+      <p id="model"></p>
+      <p id="others" hidden></p>
+      <p id="where" class="quiet"></p>
+      <button id="next" class="plate">Next pair</button>
+    </div>
+    <div id="end" hidden>
+      <p id="total" class="verdict"></p>
+      <p>I played all 70 pairs once, before I had seen any answer. Of the 66 that stayed, I got
+        40 right and passed on 21. The model has to answer every pair, and got 61. On the
+        45 I answered, it got 44 to my 40. With so few pairs, part of any gap is luck. All of them are at
+        least a foot apart, so they are easier than the test, where the model got 74 of 100.</p>
+      <button id="more" class="plate">Play ten more</button>
+    </div>
+  </div>
+  <table class="tally">
+    <caption>This round</caption>
+    <tbody><tr id="tally-you"><th scope="row">You</th></tr><tr id="tally-model"><th scope="row">Model</th></tr></tbody>
+  </table>
+  </div>
+  <noscript><p>The game needs JavaScript. The results below don't.</p></noscript>
+</section>
+
+<section aria-labelledby="result">
+  <h2 id="result">It can read a river from a camera it has never seen, more often than not</h2>
+  <p>I trained one model on photos from 324 US river cameras. Then I tested it once, on 105 cameras in
+    44 river basins it had never seen. When both photos are from about the same time of year, it puts
+    74 of 100 pairs in the right order. Guessing gets 50. Going by the time of year gets 56.</p>
+  <table class="methods">
+    <caption>Pairs in the right order, out of 100. The dot is the middle camera, the line the 95% range.</caption>
+    <thead><tr><th scope="col">Method<svg class="axis" width="100%" height="18" aria-hidden="true"><text x="14.29%" y="14" text-anchor="middle">50, guessing</text><text x="42.86%" y="14" text-anchor="middle">60</text><text x="71.43%" y="14" text-anchor="middle">70</text><text x="100.00%" y="14" text-anchor="end">80</text></svg></th><th scope="col">Same time of year</th><th scope="col">Any two photos</th></tr></thead>
+    <tbody>
+<tr class="best"><th scope="row">Trained model<svg width="100%" height="22" aria-hidden="true"><line class="tick" x1="14.29%" x2="14.29%" y1="0" y2="22"/><line class="tick" x1="42.86%" x2="42.86%" y1="0" y2="22"/><line class="tick" x1="71.43%" x2="71.43%" y1="0" y2="22"/><line class="tick" x1="100.00%" x2="100.00%" y1="0" y2="22"/><line class="range" x1="76.73%" x2="88.25%" y1="11" y2="11"/><circle cx="84.05%" cy="11" r="6"/></svg></th><td>74</td><td>78</td></tr>
+<tr><th scope="row">Small trained layer<svg width="100%" height="22" aria-hidden="true"><line class="tick" x1="14.29%" x2="14.29%" y1="0" y2="22"/><line class="tick" x1="42.86%" x2="42.86%" y1="0" y2="22"/><line class="tick" x1="71.43%" x2="71.43%" y1="0" y2="22"/><line class="tick" x1="100.00%" x2="100.00%" y1="0" y2="22"/><line class="range" x1="60.16%" x2="76.86%" y1="11" y2="11"/><circle cx="65.55%" cy="11" r="6"/></svg></th><td>68</td><td>71</td></tr>
+<tr><th scope="row">Amount of water in the picture<svg width="100%" height="22" aria-hidden="true"><line class="tick" x1="14.29%" x2="14.29%" y1="0" y2="22"/><line class="tick" x1="42.86%" x2="42.86%" y1="0" y2="22"/><line class="tick" x1="71.43%" x2="71.43%" y1="0" y2="22"/><line class="tick" x1="100.00%" x2="100.00%" y1="0" y2="22"/><line class="range" x1="34.36%" x2="53.92%" y1="11" y2="11"/><circle cx="41.33%" cy="11" r="6"/></svg></th><td>59</td><td>63</td></tr>
+<tr><th scope="row">Time of year, nearby cameras<svg width="100%" height="22" aria-hidden="true"><line class="tick" x1="14.29%" x2="14.29%" y1="0" y2="22"/><line class="tick" x1="42.86%" x2="42.86%" y1="0" y2="22"/><line class="tick" x1="71.43%" x2="71.43%" y1="0" y2="22"/><line class="tick" x1="100.00%" x2="100.00%" y1="0" y2="22"/><line class="range" x1="20.21%" x2="37.54%" y1="11" y2="11"/><circle cx="31.30%" cy="11" r="6"/></svg></th><td>56</td><td>63</td></tr>
+<tr><th scope="row">Time of year<svg width="100%" height="22" aria-hidden="true"><line class="tick" x1="14.29%" x2="14.29%" y1="0" y2="22"/><line class="tick" x1="42.86%" x2="42.86%" y1="0" y2="22"/><line class="tick" x1="71.43%" x2="71.43%" y1="0" y2="22"/><line class="tick" x1="100.00%" x2="100.00%" y1="0" y2="22"/><line class="range" x1="19.52%" x2="33.55%" y1="11" y2="11"/><circle cx="24.35%" cy="11" r="6"/></svg></th><td>54</td><td>61</td></tr>
+<tr><th scope="row">Brightness and color<svg width="100%" height="22" aria-hidden="true"><line class="tick" x1="14.29%" x2="14.29%" y1="0" y2="22"/><line class="tick" x1="42.86%" x2="42.86%" y1="0" y2="22"/><line class="tick" x1="71.43%" x2="71.43%" y1="0" y2="22"/><line class="tick" x1="100.00%" x2="100.00%" y1="0" y2="22"/><line class="range" x1="11.71%" x2="20.87%" y1="11" y2="11"/><circle cx="14.89%" cy="11" r="6"/></svg></th><td>50</td><td>49</td></tr>
+    </tbody>
+  </table>
+  <p>The small trained layer keeps the vision model as it is and trains only the last step. It was the score to beat.</p>
+</section>
+
+<section aria-labelledby="season">
+  <h2 id="season">Why both photos are from the same time of year</h2>
+  <p>Many rivers run high in spring and low in fall. A model that only noticed green leaves could look clever without ever
+    looking at the water. So the main score, like the game, uses photos taken at most 30 days apart on the calendar, where
+    the season gives little away.</p>
+</section>
+
+<section aria-labelledby="fails">
+  <h2 id="fails">Where it fails</h2>
+  <ul>
+    <li><strong>Some rivers fool it.</strong> On 15 of the 105 cameras it gets fewer than 60 of 100 pairs
+      right, which is barely better than guessing.</li>
+    <li><strong>Cameras that moved are harder.</strong> On the 11 whose view shifted, it gets about
+      65 of 100.</li>
+    <li><strong>It is a little too sure of itself.</strong> When it may say "can't tell", it answers 76 of 100 pairs and gets
+      77 of 100 of those right. On the practice cameras that was 80.</li>
+    <li><strong>It gives an order, not a level.</strong> It can't say how many feet the water rose.</li>
+  </ul>
+  <p>These are the cameras it did worst on. For each, I show the wrong answer it was most sure of.</p>
+  <figure><div class="two"><img src="photos/fail-1-a.webp" alt="Photo A, September 27, 2025" loading="lazy" width="720" height="405"><img src="photos/fail-1-b.webp" alt="Photo B, September 17, 2026" loading="lazy" width="720" height="405"></div><figcaption><strong>Spring Harbor storm sewer at Madison, Wisconsin.</strong> The model was 96% sure that A shows higher water. B is higher, by less than an inch. On this camera the model gets 51 of 100 pairs right.</figcaption></figure>
+  <figure><div class="two"><img src="photos/fail-2-a.webp" alt="Photo A, December 6, 2025" loading="lazy" width="720" height="405"><img src="photos/fail-2-b.webp" alt="Photo B, December 12, 2025" loading="lazy" width="720" height="405"></div><figcaption><strong>Lake Houston near Sheldon, Texas.</strong> The model was 99% sure that B shows higher water. A is higher, by 2 inches. On this camera the model gets 52 of 100 pairs right.</figcaption></figure>
+  <figure><div class="two"><img src="photos/fail-3-a.webp" alt="Photo A, January 7, 2026" loading="lazy" width="720" height="405"><img src="photos/fail-3-b.webp" alt="Photo B, December 10, 2026" loading="lazy" width="720" height="405"></div><figcaption><strong>Marengo River at Four Corners Rd near Mason, Wisconsin.</strong> The model was 98% sure that B shows higher water. A is higher, by 10 inches. On this camera the model gets 53 of 100 pairs right.</figcaption></figure>
+  <figure><div class="two"><img src="photos/fail-4-a.webp" alt="Photo A, September 16, 2026" loading="lazy" width="720" height="405"><img src="photos/fail-4-b.webp" alt="Photo B, September 29, 2026" loading="lazy" width="720" height="405"></div><figcaption><strong>Manadas Creek Tributary at Bristol Road near Laredo, Texas.</strong> The model was 99% sure that A shows higher water. B is higher, by less than an inch. On this camera the model gets 54 of 100 pairs right.</figcaption></figure>
+  <figure><div class="two"><img src="photos/fail-5-a.webp" alt="Photo A, September 9, 2025" loading="lazy" width="720" height="405"><img src="photos/fail-5-b.webp" alt="Photo B, September 11, 2026" loading="lazy" width="720" height="405"></div><figcaption><strong>Platte River near Rockville, Wisconsin.</strong> The model was 99% sure that B shows higher water. A is higher, by 3 inches. On this camera the model gets 54 of 100 pairs right.</figcaption></figure>
+</section>
+
+<section aria-labelledby="works">
+  <h2 id="works">How it works</h2>
+  <p>The model is DINOv2, a vision model that already knows how to look at pictures. I trained the last third of it on pairs
+    of river photos. It gives every photo one number. If the gauge says photo A shows higher water, training nudges the
+    model until A gets the higher number.</p>
+  <p>The number means nothing by itself, only next to another photo from the same camera. The gap between two numbers says
+    how sure the model is. If the gap is too small, it says it can't tell.</p>
+</section>
+
+<section aria-labelledby="tested">
+  <h2 id="tested">How I kept the test honest</h2>
+  <ul>
+    <li><strong>The rules came first.</strong> The cameras, the scoring and what counts as a pass were locked before any
+      training.</li>
+    <li><strong>Whole river basins were kept apart.</strong> Neighboring rivers share storms, so no basin is in two groups:
+      324 cameras for training, 70 for practice, 105 for the final test. One river is still in two
+      groups, because it crosses many basins: the Missouri, with training cameras in North Dakota and test cameras
+      hundreds of miles downstream.</li>
+    <li><strong>The final test ran once,</strong> on 20,999 photos, with everything frozen beforehand. It hit a time limit
+      on my computer and went on from its last saved step, with nothing changed.</li>
+    <li><strong>The dates are covered.</strong> Many cameras print the date on the photo, so I paint over it. Leaving it in
+      changes the score by only 0.002. The paint isn't perfect: about 1 in 100 photos I checked still had a faint
+      date. Leaving out snowy photos changes little too.</li>
+    <li><strong>The game's pairs were drawn by a fixed rule,</strong> without looking at the model's answers: one pair per
+      camera, at most an hour apart in time of day, and at least a foot apart by the gauge. I removed 4 of the 70 afterward: 4 for a view nobody could judge.</li>
+  </ul>
+  <p>What the gauge can't tell: recent readings are provisional and may be corrected. A gauge can sit a little upstream or
+    downstream of what the camera sees. Pairs with equal readings have no right answer, so they were left out.</p>
+</section>
+
+<section aria-labelledby="before">
+  <h2 id="before">Who did this before</h2>
+  <p>The core idea isn't mine. In 2023,
+    <a href="https://www.cambridge.org/core/journals/environmental-data-science/article/calibrated-riverlevel-estimation-from-river-cameras-using-convolutional-neural-networks/912B6F25D567B59C38C6D76185829F76">Vandaele
+    and others</a> trained one network on river cameras in the UK and Ireland and tested it on 4 cameras it had never seen.
+    <a href="https://hess.copernicus.org/articles/29/6445/2025/">Goodling and others</a> rank stream photos with a model for
+    each site. <a href="https://github.com/samsundar989/opencv-hackathon">RiverSight</a> reads the level in feet on many of
+    these cameras, after fitting each one to its own history. The
+    <a href="https://crowdwater.ch/en/crowdwater-game/">CrowdWater Game</a> has people compare two photos of a stream. What
+    I add is a test on 105 unseen US cameras, the largest of its kind I could find.</p>
+</section>
+</main>
+
+<footer>
+  <p><strong>This is not a flood warning.</strong> For real conditions, see the
+    <a href="https://www.weather.gov/">National Weather Service</a> and
+    <a href="https://waterdata.usgs.gov/">USGS water data</a>. Recent gauge readings are provisional.</p>
+  <p>Photos and gauge readings: <a href="https://www.usgs.gov/">US Geological Survey</a>. Made by Steven Chen. The typeface is
+    Overpass, under the <a href="fonts/OFL.txt">Open Font License</a>.</p>
+  <p>Your progress is kept only in your own browser. The page counts how often each answer is given to each pair, and
+    nothing about who gave it. Visitors aren't a random sample, so their share says little about people in general.</p>
+</footer>
+</body>
+</html>

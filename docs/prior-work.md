@@ -1,6 +1,6 @@
 # Earlier work
 
-Searched on December 22 and again on December 24, 2026, before the final test.
+Searched on December 22 and 24, 2026, before the final test. RiverSight was checked again on December 26, before the game.
 
 **What this project claims:** one model, trained on many USGS river cameras, puts photos in order of water
 level on about 100 cameras in river basins it never saw, judged by the government's gauges.

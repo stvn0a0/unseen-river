@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play the pairs</title>
+<style>
+  :root { color-scheme: dark; --back: #12171a; --raised: #1c2428; --line: #38444a; --ink: #edf2f3; --quiet: #a3b1b6; --water: #6cc3d5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--back); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  .quiet { color: var(--quiet); }
+  .top { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
+  progress { width: 100%; height: 6px; margin: 8px 0 16px; accent-color: var(--water); }
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  figure { margin: 0; }
+  img { display: block; width: 100%; height: auto; background: var(--raised); border-radius: 6px; }
+  .play img { cursor: pointer; }
+  figcaption { padding: 6px 0; color: var(--quiet); }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 20px; }
+  button { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 10px 18px; min-height: 46px; cursor: pointer; }
+  button:hover { border-color: var(--water); }
+  button:focus-visible { outline: 3px solid var(--water); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  button[aria-pressed="true"] { background: var(--water); color: #0b1012; border-color: var(--water); font-weight: 600; }
+  .play .choices button { flex: 1 1 140px; font-size: 19px; }
+  .row { border-top: 1px solid var(--line); padding-top: 16px; }
+  .row h3 { margin: 0 0 8px; font-size: 18px; }
+  .goes img { opacity: .4; }
+  .bottom { position: sticky; bottom: 0; background: var(--back); border-top: 1px solid var(--line); padding: 12px 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+  #save { background: var(--water); color: #0b1012; border-color: var(--water); font-weight: 600; }
+  textarea { width: 100%; font: 14px/1.4 ui-monospace, monospace; background: var(--raised); color: var(--ink); border: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+  @media (max-width: 700px) { .photos { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <p id="warning" hidden>This browser can't keep your progress. Finish in one go, without closing the page.</p>
+  <section id="part-one" class="play" hidden>
+    <div class="top"><h1>Which photo shows higher water?</h1><span id="count"></span></div>
+    <progress id="bar" value="0" max="1" aria-label="Pairs done"></progress>
+    <div class="photos">
+      <figure><img id="photo-a" alt="Photo A"><figcaption>Photo A</figcaption></figure>
+      <figure><img id="photo-b" alt="Photo B"><figcaption>Photo B</figcaption></figure>
+    </div>
+    <div class="choices">
+      <button id="a">A is higher</button>
+      <button id="cannot">Can't tell</button>
+      <button id="b">B is higher</button>
+    </div>
+    <p id="days"></p>
+    <p class="quiet">Keys: A, B, or C for "can't tell". Z takes back the last answer. The gray boxes cover dates.
+      You can close this page and go on later in the same browser. You won't see any answers here.</p>
+    <button id="undo">Take back the last answer</button>
+  </section>
+  <section id="part-two" hidden>
+    <h1>All answered. Now look for pairs that have to go.</h1>
+    <p>These are the original photos. Mark a pair if you can recognize a person, read a license plate, or if nobody
+      could judge the water in it. Leave the rest as "Fine". Then save.</p>
+    <div id="marks"></div>
+    <div class="bottom">
+      <button id="save">Save my answers</button><span id="gone" class="quiet"></span>
+      <button id="undo-last">Take back the last answer</button>
+      <div id="saved" hidden>
+        <p>Saved as river-answers.json. Move it from Downloads into the "Unseen River" folder on your Desktop. If you save
+          more than once, use the newest file.</p>
+        <p><label for="copy">No file in Downloads? Copy this into the chat instead:</label></p>
+        <textarea id="copy" readonly rows="3"></textarea>
+      </div>
+    </div>
+  </section>
+  <template id="row"><section class="row"><h3></h3><div class="photos"><img alt="Photo A, original" loading="lazy">
+    <img alt="Photo B, original" loading="lazy"></div><div class="choices"></div></section></template>
+</main>
+<script type="application/json" id="pairs">PAIRS_GO_HERE</script>
+<script type="module">
+SCRIPT_GOES_HERE
+</script>
+</html>

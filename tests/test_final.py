@@ -235,12 +235,13 @@ def refused(root, arguments, message):
 
 # The guard
 
-def test_only_the_final_test_script_opens_the_guard():
+def test_only_the_final_test_opens_the_guard_and_the_game_after_it():
     repo = Path(__file__).parents[1]
     using = {path.relative_to(repo).as_posix(): path.read_text(encoding="utf-8").count("unlock_final")
              for folder in ("src", "scripts") for path in (repo / folder).rglob("*.py")}
     assert {name: count for name, count in using.items() if count} == {
-        "src/unseen_river/store.py": 2, "scripts/07_final_test.py": 1}  # its definition and a mention; the call
+        "src/unseen_river/store.py": 2, "scripts/07_final_test.py": 1,  # its definition and a mention; the call
+        "src/unseen_river/game_pairs.py": 1}  # open_final_cameras, which refuses while there is no result
     assert [path.name for folder in ("src", "scripts") for path in (repo / folder).rglob("*.py")
             if "_final_unlocked" in path.read_text(encoding="utf-8")] == ["store.py"]
 

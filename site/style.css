@@ -1,0 +1,151 @@
+/* The colors of a river at dusk, and of the staff gauge that stands in it:
+   white enamel, black marks, red foot numbers. */
+@font-face {
+  font-family: Overpass;
+  src: url("fonts/overpass.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --deep: #0f3038;
+  --raised: #17434d;
+  --line: #3f6d77;
+  --ink: #eef6f5;
+  --quiet: #b0cbcd;
+  --water: #5cc3da;
+  --enamel: #f6f8f4;
+  --mark: #12181a;
+  --foot: #c4302a;
+  --right: #93e0a3;
+  --wrong: #ffac94;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--deep);
+  color: var(--ink);
+  font: 400 18px/1.55 Overpass, "Segoe UI", system-ui, sans-serif;
+}
+
+main, footer { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+section { margin-top: 88px; }
+#game { margin-top: 28px; }
+
+h1, h2 { line-height: 1.08; letter-spacing: -.012em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 54px); font-weight: 800; }
+h1:focus { outline: none; } /* the keyboard is sent here after "Next pair", and it isn't a control */
+h2 { font-size: clamp(25px, 2.6vw, 34px); font-weight: 750; max-width: 26ch; margin-bottom: 16px; }
+p, ul, figcaption { max-width: 66ch; }
+p { margin: 0 0 14px; }
+ul { margin: 0 0 14px; padding-left: 1.1em; }
+li { margin-bottom: 10px; padding-left: .2em; }
+strong { font-weight: 700; }
+a { color: var(--water); text-underline-offset: .18em; }
+.quiet { color: var(--quiet); }
+
+:focus-visible { outline: 3px solid var(--water); outline-offset: 3px; }
+
+/* The game: two photos with the gauge standing between them */
+.ask { margin-bottom: 16px; }
+.ask p { margin: 8px 0 0; color: var(--quiet); max-width: none; text-wrap: pretty; }
+.view { display: grid; grid-template-columns: 1fr 116px 1fr; }
+.view img { display: block; width: 100%; height: auto; background: var(--raised); }
+.view.waiting img { opacity: .35; }
+.gauge { position: relative; background: var(--enamel); }
+.gauge svg { position: absolute; inset: 0; display: block; }
+.choices { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 116px 1fr; margin-top: 10px; }
+
+button { font: 700 19px/1.2 Overpass, "Segoe UI", system-ui, sans-serif; min-height: 54px; padding: 8px 12px 6px; border-radius: 2px; cursor: pointer; }
+.plate { background: var(--enamel); color: var(--mark); border: 2px solid var(--enamel); }
+.plate:hover:enabled { background: var(--water); border-color: var(--water); }
+.plain { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.plain:hover:enabled { border-color: var(--water); }
+.choices .plain { margin: 0 6px; padding-inline: 2px; font-size: 17px; }
+button:disabled { opacity: .3; cursor: default; }
+button[aria-pressed="true"] { opacity: 1; border-color: var(--water); box-shadow: 0 6px 0 -1px var(--water); }
+#next, #more { min-width: 200px; margin-top: 6px; }
+
+/* What the gauge draws */
+.gauge .tick { stroke: var(--mark); stroke-width: 2; }
+.gauge .foot { fill: var(--foot); font-weight: 800; }
+.gauge .still { fill: #1c6f86; opacity: .92; }
+.gauge .rise { fill: #2f9dba; opacity: .62; transform-box: fill-box; transform-origin: bottom; animation: rise 1s cubic-bezier(.25, .7, .3, 1); }
+.gauge .level { stroke: var(--mark); stroke-width: 2; }
+.gauge .tab { fill: var(--mark); }
+.gauge .letter { fill: var(--enamel); font-weight: 800; }
+@keyframes rise { from { transform: scaleY(0); } }
+
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 48px; padding-top: 24px; }
+.answer { flex: 1 1 440px; min-height: 176px; }
+.answer p { margin-bottom: 8px; }
+.keys { display: none; }
+@media (hover: hover) and (pointer: fine) { .keys { display: block; } }
+.verdict { font-size: 26px; font-weight: 750; line-height: 1.2; }
+.good { color: var(--right); }
+.bad { color: var(--wrong); }
+
+.tally { border-collapse: collapse; align-self: flex-start; }
+.tally caption { text-align: left; color: var(--quiet); font-size: 16px; }
+.tally th { text-align: left; font-weight: 600; padding: 4px 14px 2px 0; }
+.tally td { width: 34px; height: 32px; text-align: center; border-bottom: 2px solid var(--line); }
+.tally td.now { border-bottom-color: var(--enamel); }
+.sign { font-weight: 800; }
+.word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The result */
+.methods { border-collapse: collapse; width: 100%; max-width: 860px; margin: 26px 0 22px; }
+.methods caption { text-align: left; color: var(--quiet); padding-bottom: 12px; max-width: 66ch; }
+.methods th { text-align: left; font-weight: 500; padding: 8px 0 2px; }
+.methods thead th { color: var(--quiet); font-size: 15px; font-weight: 500; vertical-align: bottom; line-height: 1.25; }
+.methods td, .methods thead th + th { width: 96px; text-align: right; padding-left: 18px; font-variant-numeric: tabular-nums; }
+.methods td { font-size: 21px; vertical-align: bottom; padding-bottom: 6px; }
+.methods svg { display: block; overflow: visible; }
+.methods .axis text { fill: var(--quiet); font-size: 14px; }
+.methods .tick { stroke: var(--line); }
+.methods .range { stroke: var(--quiet); stroke-width: 2; stroke-linecap: round; }
+.methods circle { fill: var(--quiet); stroke: var(--deep); stroke-width: 2; }
+.methods .best th, .methods .best td { font-weight: 800; }
+.methods .best .range { stroke: var(--water); }
+.methods .best circle { fill: var(--water); }
+
+figure { margin: 30px 0 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 980px; }
+.two img { display: block; width: 100%; height: auto; background: var(--raised); }
+figcaption { padding-top: 10px; }
+
+footer { margin-top: 96px; padding-top: 28px; padding-bottom: 48px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 16px; }
+footer strong { color: var(--ink); }
+
+/* A phone: the photos stand on each other, and the gauge runs along both */
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  main, footer { padding: 0 14px; }
+  section { margin-top: 68px; }
+  #game { margin-top: 14px; }
+  .ask { margin-bottom: 10px; }
+  .ask p { margin-top: 4px; }
+  .view { grid-template-columns: 1fr 46px; }
+  .photo-a { grid-area: 1 / 1; border-bottom: 4px solid var(--deep); }
+  .photo-b { grid-area: 2 / 1; }
+  .gauge { grid-area: 1 / 2 / 3 / 3; }
+  .choices { grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .choices button { font-size: 16px; padding-inline: 4px; margin: 0; }
+  .under { padding-top: 18px; }
+  .answer { flex-basis: 100%; min-height: 0; padding-bottom: 14px; }
+  .verdict { font-size: 22px; }
+  #next, #more { width: 100%; }
+  .tally { width: 100%; table-layout: fixed; }
+  .tally td { width: auto; }
+  .tally th { width: 66px; padding-right: 8px; }
+  .methods td, .methods thead th + th { width: 62px; padding-left: 10px; }
+  .methods .axis text { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge .rise { animation: none; }
+}
