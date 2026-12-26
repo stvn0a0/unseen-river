@@ -77,13 +77,24 @@ these US cameras by fitting each one to its own history. What is new here is the
 
 ## Install
 
-Python 3.14. Install the CUDA build of PyTorch first, then the package:
+Python 3.14 (I used 3.14.11 on Windows). Install the CUDA build of PyTorch first, then the package:
 
 ```sh
 py -3.14 -m venv .venv
-.venv/Scripts/python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
-.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/python -m pip install torch -c constraints.txt --index-url https://download.pytorch.org/whl/cu130
+.venv/Scripts/python -m pip install -e ".[dev]" -c constraints.txt
 ```
+
+[constraints.txt](constraints.txt) pins every package to the version the model was trained and tested with. This
+should print `2.14.1+cu130 13.0`, the PyTorch version and its CUDA version:
+
+```sh
+.venv/Scripts/python -c "import torch; print(torch.__version__, torch.version.cuda)"
+```
+
+To refresh the pins, install into a new `.venv` without `-c constraints.txt`, run the tests, and put what
+`.venv/Scripts/python -m pip freeze --exclude-editable` prints in place of the list. With other versions, scores can
+differ slightly from the ones in `results/`.
 
 The steps are the numbered files in `scripts/`, in order. Each says at the top what it does and what it needs. The
 photos (about 11 GB) and the trained models are not in this repo.
