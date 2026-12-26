@@ -9,29 +9,15 @@ how many days apart they are. It saves river-answers.json, which step 11 reads.
 
 import argparse
 import base64
-import io
 import json
 import sys
 from pathlib import Path
 
-from PIL import Image
-
-from unseen_river import game_pairs, sampling, store
+from unseen_river import game_data, game_pairs, sampling, store
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE, SCRIPT = ROOT / "play" / "blind.html", ROOT / "play" / "blind.js"
-WIDTH, QUALITY = 720, 82
 LARGEST = 50_000_000  # bytes
-
-
-def photo_bytes(photo: Image.Image) -> bytes:
-    """A WebP of the usual width, made from the pixels alone, so nothing hidden comes along."""
-    pixels = Image.frombytes("RGB", photo.size, photo.convert("RGB").tobytes())
-    if pixels.width != WIDTH:
-        pixels = pixels.resize((WIDTH, round(photo.height * WIDTH / photo.width)), Image.Resampling.LANCZOS)
-    saved = io.BytesIO()
-    pixels.save(saved, "WEBP", quality=QUALITY, method=6)
-    return saved.getvalue()
 
 
 def build(pairs: list[dict], load) -> str:
@@ -42,7 +28,7 @@ def build(pairs: list[dict], load) -> str:
                      days=game_pairs.days_apart(*(sampling.taken_at(pair[key]) for key in ("name_a", "name_b")))[0])
         for key, name, masked in (("a", "name_a", True), ("b", "name_b", True),
                                   ("original_a", "name_a", False), ("original_b", "name_b", False)):
-            data = photo_bytes(load(pair["cam_id"], pair[name], masked))
+            data = game_data.photo_bytes(load(pair["cam_id"], pair[name], masked))
             entry[key] = "data:image/webp;base64," + base64.b64encode(data).decode()
         shown.append(entry)
     page = PAGE.read_text(encoding="utf-8")
