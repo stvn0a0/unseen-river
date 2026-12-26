@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Pairs of photos put in the right order, out of 100, by method</title>
+<rect width="760" height="400" rx="8" fill="#191919"/>
+<text x="24.0" y="36.0" fill="#efefef" font-size="18" font-weight="600" text-anchor="start">Which photo shows higher water? The trained model is right most often</text>
+<text x="24.0" y="60.0" fill="#9c9c9c" font-size="14" font-weight="400" text-anchor="start">Pairs in the right order, out of 100, on 105 cameras the model never saw. Both photos are from</text>
+<text x="24.0" y="78.0" fill="#9c9c9c" font-size="14" font-weight="400" text-anchor="start">about the same time of year. Dot: the middle camera. Line: 95% range.</text>
+<line x1="444.0" y1="112" x2="444.0" y2="352" stroke="#383838"/>
+<text x="444.0" y="374.0" fill="#9c9c9c" font-size="13" font-weight="400" text-anchor="middle">60</text>
+<line x1="560.0" y1="112" x2="560.0" y2="352" stroke="#383838"/>
+<text x="560.0" y="374.0" fill="#9c9c9c" font-size="13" font-weight="400" text-anchor="middle">70</text>
+<line x1="676.0" y1="112" x2="676.0" y2="352" stroke="#383838"/>
+<text x="676.0" y="374.0" fill="#9c9c9c" font-size="13" font-weight="400" text-anchor="middle">80</text>
+<line x1="328.0" y1="112" x2="328.0" y2="352" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="328.0" y="374.0" fill="#9c9c9c" font-size="13" font-weight="400" text-anchor="middle">50: guessing</text>
+<text x="24.0" y="137.0" fill="#efefef" font-size="14" font-weight="600" text-anchor="start">Trained model</text>
+<line x1="581.5" y1="132.0" x2="628.3" y2="132.0" stroke="#338ced" stroke-width="2" stroke-linecap="round"/>
+<circle cx="611.2" cy="132.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="736.0" y="137.0" fill="#efefef" font-size="14" font-weight="600" text-anchor="end">74</text>
+<text x="24.0" y="177.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Small trained layer</text>
+<line x1="514.2" y1="172.0" x2="582.0" y2="172.0" stroke="#9c9c9c" stroke-width="2" stroke-linecap="round"/>
+<circle cx="536.1" cy="172.0" r="6" fill="#9c9c9c" stroke="#191919" stroke-width="2"/>
+<text x="736.0" y="177.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="end">68</text>
+<text x="24.0" y="217.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Amount of water in the picture</text>
+<line x1="409.5" y1="212.0" x2="488.9" y2="212.0" stroke="#9c9c9c" stroke-width="2" stroke-linecap="round"/>
+<circle cx="437.8" cy="212.0" r="6" fill="#9c9c9c" stroke="#191919" stroke-width="2"/>
+<text x="736.0" y="217.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="end">59</text>
+<text x="24.0" y="257.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Time of year, nearby cameras</text>
+<line x1="352.1" y1="252.0" x2="422.4" y2="252.0" stroke="#9c9c9c" stroke-width="2" stroke-linecap="round"/>
+<circle cx="397.1" cy="252.0" r="6" fill="#9c9c9c" stroke="#191919" stroke-width="2"/>
+<text x="736.0" y="257.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="end">56</text>
+<text x="24.0" y="297.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Time of year</text>
+<line x1="349.3" y1="292.0" x2="406.2" y2="292.0" stroke="#9c9c9c" stroke-width="2" stroke-linecap="round"/>
+<circle cx="368.9" cy="292.0" r="6" fill="#9c9c9c" stroke="#191919" stroke-width="2"/>
+<text x="736.0" y="297.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="end">54</text>
+<text x="24.0" y="337.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="start">Brightness and color</text>
+<line x1="317.5" y1="332.0" x2="354.7" y2="332.0" stroke="#9c9c9c" stroke-width="2" stroke-linecap="round"/>
+<circle cx="330.4" cy="332.0" r="6" fill="#9c9c9c" stroke="#191919" stroke-width="2"/>
+<text x="736.0" y="337.0" fill="#efefef" font-size="14" font-weight="400" text-anchor="end">50</text>
+</svg>
