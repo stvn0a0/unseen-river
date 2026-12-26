@@ -1,0 +1,3595 @@
+{
+ "cameras": {
+  "AK_Anchor_River_near_Anchor_Point": {
+   "huc4": "1902",
+   "level_change": 4.65,
+   "site": "15239900",
+   "state": "AK"
+  },
+  "AK_Bradly_River_near_Tidewater_near_Homer": {
+   "huc4": "1902",
+   "level_change": 2.83,
+   "site": "15239070",
+   "state": "AK"
+  },
+  "AK_Glacier_Creek_at_Alyeska_Highway_at_Girdwood": {
+   "huc4": "1902",
+   "level_change": 1.89,
+   "site": "15272502",
+   "state": "AK"
+  },
+  "AK_Kashwitna_River_near_Willow": {
+   "huc4": "1902",
+   "level_change": 4.24,
+   "site": "15293200",
+   "state": "AK"
+  },
+  "AK_Kasilof_River_near_Kasilof": {
+   "huc4": "1902",
+   "level_change": 4.88,
+   "site": "15242000",
+   "state": "AK"
+  },
+  "AK_LOWE_R_AT_RUDLESTON_FALLS_NR_VALDEZ_AK": {
+   "huc4": "1902",
+   "level_change": 10.11,
+   "site": "15226605",
+   "state": "AK"
+  },
+  "AK_Matanuska_River_at_Palmer": {
+   "huc4": "1902",
+   "level_change": 6.36,
+   "site": "15284000",
+   "state": "AK"
+  },
+  "AK_Red_Cloud_River_at_Anton_Larsen_Bay_near_Kodiak": {
+   "huc4": "1902",
+   "level_change": 3.98,
+   "site": "15297476",
+   "state": "AK"
+  },
+  "AK_SHERIDAN_R_NR_CORDOVA_AK": {
+   "huc4": "1902",
+   "level_change": 8.36,
+   "site": "15215920",
+   "state": "AK"
+  },
+  "AK_Salcha_River_near_Salchaket": {
+   "huc4": "1908",
+   "level_change": 8.64,
+   "site": "15484000",
+   "state": "AK"
+  },
+  "AK_TAZLINA_R_NR_GLENNALLEN_AK": {
+   "huc4": "1902",
+   "level_change": 6.63,
+   "site": "15202000",
+   "state": "AK"
+  },
+  "AK_Tanana_River_at_Nenana": {
+   "huc4": "1908",
+   "level_change": 8.45,
+   "site": "15515500",
+   "state": "AK"
+  },
+  "AK_WILLOW_C_NR_WILLOW_AK": {
+   "huc4": "1902",
+   "level_change": 3.22,
+   "site": "15294005",
+   "state": "AK"
+  },
+  "CA_Arroyo_DE_LA_Laguna_A_Corte_Madrid_nr_Pleasanton": {
+   "huc4": "1805",
+   "level_change": 7.94,
+   "site": "11176340",
+   "state": "CA"
+  },
+  "CA_Dutch_Slough_below_Jersey_Island_Road_at_Jersey_Island": {
+   "huc4": "1804",
+   "level_change": 4.76,
+   "site": "11313433",
+   "state": "CA"
+  },
+  "CA_Eel_River_at_Fernbridge": {
+   "huc4": "1801",
+   "level_change": 21.67,
+   "site": "11479560",
+   "state": "CA"
+  },
+  "CA_GUADALUPE_R_ABV_HWY_101_A_SAN_JOSE_CA": {
+   "huc4": "1805",
+   "level_change": 5.12,
+   "site": "11169025",
+   "state": "CA"
+  },
+  "CA_Georgiana_Slough_Salmonid_Migratory_Barrier": {
+   "huc4": "1802",
+   "level_change": 6.58,
+   "site": "381427121305401",
+   "state": "CA"
+  },
+  "CA_Green_Slough_nr_Courtland": {
+   "huc4": "1802",
+   "level_change": 4.78,
+   "site": "381905121413901",
+   "state": "CA"
+  },
+  "CA_Merced_River_at_Happy_Isles_Bridge_Yosemite": {
+   "huc4": "1804",
+   "level_change": 4.66,
+   "site": "11264500",
+   "state": "CA"
+  },
+  "CA_Middle_River_at_Middle_River": {
+   "huc4": "1804",
+   "level_change": 5.2,
+   "site": "11312676",
+   "state": "CA"
+  },
+  "CA_Nemeth_Slough_nr_Courtland": {
+   "huc4": "1802",
+   "level_change": 4.95,
+   "site": "381807121413801",
+   "state": "CA"
+  },
+  "CA_Old_R_A_Bacon_Island": {
+   "huc4": "1804",
+   "level_change": 4.56,
+   "site": "11313405",
+   "state": "CA"
+  },
+  "CA_SALINAS_R_NR_BRADLEY_CA": {
+   "huc4": "1806",
+   "level_change": 3.06,
+   "site": "11150500",
+   "state": "CA"
+  },
+  "CA_San_Francisquito_C_A_Stanford_University": {
+   "huc4": "1805",
+   "level_change": 4.15,
+   "site": "11164500",
+   "state": "CA"
+  },
+  "CO_Big_Thompson_bl_Moraine_Park_nr_Estes_Park": {
+   "huc4": "1019",
+   "level_change": 1.61,
+   "site": "402114105350101",
+   "state": "CO"
+  },
+  "CO_Clear_Creek_at_Golden": {
+   "huc4": "1019",
+   "level_change": 3.11,
+   "site": "06719505",
+   "state": "CO"
+  },
+  "CO_Colorado_River_above_Roaring_Fork_River_at_Glenwood_Springs": {
+   "huc4": "1401",
+   "level_change": 3.06,
+   "site": "393259107194801",
+   "state": "CO"
+  },
+  "CO_Colorado_River_at_Windy_Gap_near_Granby": {
+   "huc4": "1401",
+   "level_change": 1.45,
+   "site": "09034250",
+   "state": "CO"
+  },
+  "CO_Colorado_River_below_Baker_Gulch_nr_Grand_Lake": {
+   "huc4": "1401",
+   "level_change": 1.89,
+   "site": "09010500",
+   "state": "CO"
+  },
+  "CO_Colorado_River_near_Cameo": {
+   "huc4": "1401",
+   "level_change": 2.77,
+   "site": "09095500",
+   "state": "CO"
+  },
+  "CO_Eagle_River_near_Minturn": {
+   "huc4": "1401",
+   "level_change": 0.83,
+   "site": "09064600",
+   "state": "CO"
+  },
+  "CO_Gunnison_River_at_Cnty_Rd_32_below_Gunnison": {
+   "huc4": "1402",
+   "level_change": 1.47,
+   "site": "383103106594200",
+   "state": "CO"
+  },
+  "CO_Plum_Creek_near_Sedalia": {
+   "huc4": "1019",
+   "level_change": 1.17,
+   "site": "06709000",
+   "state": "CO"
+  },
+  "CO_Roaring_Fork_River_at_Glenwood_Springs": {
+   "huc4": "1401",
+   "level_change": 2.14,
+   "site": "09085000",
+   "state": "CO"
+  },
+  "CO_Sand_Creek_at_Mouth_nr_Commerce_City": {
+   "huc4": "1019",
+   "level_change": 1.21,
+   "site": "394839104570300",
+   "state": "CO"
+  },
+  "CO_White_River_below_Boise_Creek_near_Rangely": {
+   "huc4": "1405",
+   "level_change": 4.29,
+   "site": "09306290",
+   "state": "CO"
+  },
+  "CO_Yampa_River_at_Steamboat_Springs": {
+   "huc4": "1405",
+   "level_change": 2.4,
+   "site": "09239500",
+   "state": "CO"
+  },
+  "CT_Connecticut_River_at_Thompsonville": {
+   "huc4": "0108",
+   "level_change": 6.23,
+   "site": "01184000",
+   "state": "CT"
+  },
+  "DC_ANACOSTIA_RIVER_AT_KENILWORTH_AT_WASHINGTON": {
+   "huc4": "0207",
+   "level_change": 5.27,
+   "site": "01651760",
+   "state": "DC"
+  },
+  "DC_Hickey_Run_at_National_Arboretum_at_Washington": {
+   "huc4": "0207",
+   "level_change": 1.81,
+   "site": "01651770",
+   "state": "DC"
+  },
+  "DC_Rock_Creek_at_Joyce_Rd_Washington": {
+   "huc4": "0207",
+   "level_change": 2.35,
+   "site": "01648010",
+   "state": "DC"
+  },
+  "DC_Watts_Branch_at_Washington": {
+   "huc4": "0207",
+   "level_change": 1.25,
+   "site": "01651800",
+   "state": "DC"
+  },
+  "DE_Brandywine_Creek_at_Wilmington": {
+   "huc4": "0204",
+   "level_change": 1.34,
+   "site": "01481500",
+   "state": "DE"
+  },
+  "DE_Red_Clay_Creek_at_Wooddale": {
+   "huc4": "0204",
+   "level_change": 1.44,
+   "site": "01480000",
+   "state": "DE"
+  },
+  "GA_Chattahoochee_River_at_14th_Street_at_Columbus": {
+   "huc4": "0313",
+   "level_change": 5.36,
+   "site": "02341460",
+   "state": "GA"
+  },
+  "GA_Chattahoochee_River_at_Helen": {
+   "huc4": "0313",
+   "level_change": 1.49,
+   "site": "02330450",
+   "state": "GA"
+  },
+  "GA_Flint_River_at_Albany": {
+   "huc4": "0313",
+   "level_change": 8.53,
+   "site": "02352500",
+   "state": "GA"
+  },
+  "GA_Peachtree_Creek_at_Atlanta": {
+   "huc4": "0313",
+   "level_change": 8.19,
+   "site": "02336300",
+   "state": "GA"
+  },
+  "GA_Savannah_River_at_USACE_Dock_at_Savannah": {
+   "huc4": "0306",
+   "level_change": 10.69,
+   "site": "021989773",
+   "state": "GA"
+  },
+  "GA_Sweetwater_Creek_at_Austell": {
+   "huc4": "0313",
+   "level_change": 8.82,
+   "site": "02336910",
+   "state": "GA"
+  },
+  "GA_Withlacoochee_River_at_Skipper_Bridge_Road_near_Bemiss": {
+   "huc4": "0311",
+   "level_change": 10.1,
+   "site": "023177483",
+   "state": "GA"
+  },
+  "GA_Yellow_River_near_Snellville": {
+   "huc4": "0307",
+   "level_change": 6.14,
+   "site": "02206500",
+   "state": "GA"
+  },
+  "IA_Big_Sioux_River_at_Akron": {
+   "huc4": "1017",
+   "level_change": 6.95,
+   "site": "06485500",
+   "state": "SD"
+  },
+  "ID_Boise_River_at_Glenwood_Bridge_near_Boise": {
+   "huc4": "1705",
+   "level_change": 3.58,
+   "site": "13206000",
+   "state": "ID"
+  },
+  "ID_Clearwater_River_at_Spalding": {
+   "huc4": "1706",
+   "level_change": 9.12,
+   "site": "13342500",
+   "state": "ID"
+  },
+  "ID_Portneuf_River_at_Pocatello": {
+   "huc4": "1704",
+   "level_change": 2.78,
+   "site": "13075500",
+   "state": "ID"
+  },
+  "ID_Weiser_River_near_Cambridge": {
+   "huc4": "1705",
+   "level_change": 4.4,
+   "site": "13258500",
+   "state": "ID"
+  },
+  "IL_Illinois_River_at_Florence": {
+   "huc4": "0713",
+   "level_change": 15.92,
+   "site": "05586300",
+   "state": "IL"
+  },
+  "IL_Illinois_River_at_Henry": {
+   "huc4": "0713",
+   "level_change": 9.89,
+   "site": "05558300",
+   "state": "IL"
+  },
+  "IL_Salt_Creek_at_Wood_Dale": {
+   "huc4": "0712",
+   "level_change": 5.48,
+   "site": "05531175",
+   "state": "IL"
+  },
+  "IL_Vermilion_River_near_Danville": {
+   "huc4": "0512",
+   "level_change": 21.0,
+   "site": "03339000",
+   "state": "IL"
+  },
+  "IN_Black_Creek_at_Brush_College_Road_near_Harlan_Upstream": {
+   "huc4": "0410",
+   "level_change": 3.46,
+   "site": "04183032",
+   "state": "IN"
+  },
+  "IN_Black_Creek_at_Darling_road_near_Harlan": {
+   "huc4": "0410",
+   "level_change": 0.82,
+   "site": "04183030",
+   "state": "IN"
+  },
+  "IN_Black_Creek_near_Harlan": {
+   "huc4": "0410",
+   "level_change": 2.58,
+   "site": "04183038",
+   "state": "IN"
+  },
+  "IN_Blue_Creek_near_Pleasant_Mills": {
+   "huc4": "0410",
+   "level_change": 14.43,
+   "site": "04181100",
+   "state": "IN"
+  },
+  "IN_Drain_Tile_East_of_Bull_Rapids_Road_near_Harlan_TILE": {
+   "huc4": "0410",
+   "level_change": 1.76,
+   "site": "411229084541102",
+   "state": "IN"
+  },
+  "IN_KANKAKEE_RIVER_BELOW_USHWY_30_NEAR_HANNA": {
+   "huc4": "0712",
+   "level_change": 4.89,
+   "site": "412355086421001",
+   "state": "IN"
+  },
+  "IN_Kankakee_River_at_Shelby": {
+   "huc4": "0712",
+   "level_change": 7.95,
+   "site": "05518000",
+   "state": "IN"
+  },
+  "IN_Overland_Flow_East_of_Bull_Rapids_Road_near_Harlan_FIELD": {
+   "huc4": "0410",
+   "level_change": 1.1,
+   "site": "411229084541101",
+   "state": "IN"
+  },
+  "IN_Spillway_Downstream_of_Dunns_Bridge": {
+   "huc4": "0712",
+   "level_change": 8.77,
+   "site": "05517530",
+   "state": "IN"
+  },
+  "IN_St_Joseph_River_near_Newville": {
+   "huc4": "0410",
+   "level_change": 11.81,
+   "site": "04178000",
+   "state": "IN"
+  },
+  "IN_St_Marys_River_near_Fort_Wayne": {
+   "huc4": "0410",
+   "level_change": 15.36,
+   "site": "04182000",
+   "state": "IN"
+  },
+  "IN_WABASH_RIVER_AT_NEW_HARMONY": {
+   "huc4": "0512",
+   "level_change": 16.53,
+   "site": "03378500",
+   "state": "IN"
+  },
+  "IN_White_River_at_Michigan_Street_at_Indianapolis": {
+   "huc4": "0512",
+   "level_change": 11.25,
+   "site": "03352953",
+   "state": "IN"
+  },
+  "KS_Big_Blue_River_near_Manhattan": {
+   "huc4": "1027",
+   "level_change": 11.07,
+   "site": "06887000",
+   "state": "KS"
+  },
+  "KS_Kansas_River_at_De_Soto": {
+   "huc4": "1027",
+   "level_change": 12.8,
+   "site": "06892350",
+   "state": "KS"
+  },
+  "KS_Kansas_River_at_Wamego": {
+   "huc4": "1027",
+   "level_change": 8.04,
+   "site": "06887500",
+   "state": "KS"
+  },
+  "KY_ELKHORN_CREEK_AT_FREEDOM_LANE_AT_JENKINS": {
+   "huc4": "0507",
+   "level_change": 1.18,
+   "site": "371016082381001",
+   "state": "KY"
+  },
+  "KY_OHIO_R_US_OF_MCALPINE_DAM_AT_RRB_AT_LOUISVILLE": {
+   "huc4": "0514",
+   "level_change": 4.73,
+   "site": "03293551",
+   "state": "KY"
+  },
+  "KY_S_Fk_Beargrass_Creek_at_E_Oak_St_at_Louisville": {
+   "huc4": "0514",
+   "level_change": 5.56,
+   "site": "03292550",
+   "state": "KY"
+  },
+  "LA_Black_River_at_Jonesville": {
+   "huc4": "0804",
+   "level_change": 6.92,
+   "site": "07373267",
+   "state": "LA"
+  },
+  "LA_Red_River_at_Alexandria": {
+   "huc4": "0804",
+   "level_change": 5.51,
+   "site": "07355500",
+   "state": "LA"
+  },
+  "MD_Anacostia_River_Nr_Buzzard_Point_at_Washington_DC": {
+   "huc4": "0207",
+   "level_change": 5.11,
+   "site": "01651827",
+   "state": "DC"
+  },
+  "MD_Beaverdam_Creek_near_Cheverly": {
+   "huc4": "0207",
+   "level_change": 4.47,
+   "site": "01651730",
+   "state": "MD"
+  },
+  "MD_Deer_Creek_at_Eden_Mill_Dam_near_Pylesville": {
+   "huc4": "0205",
+   "level_change": 0.79,
+   "site": "01579905",
+   "state": "MD"
+  },
+  "MD_Mattawoman_Creek_near_Pomonkey": {
+   "huc4": "0207",
+   "level_change": 3.86,
+   "site": "01658000",
+   "state": "MD"
+  },
+  "MD_Northeast_Branch_Anacostia_River_at_Riverdale": {
+   "huc4": "0207",
+   "level_change": 3.05,
+   "site": "01649500",
+   "state": "MD"
+  },
+  "MD_SWAN_CREEK_AT_SWAN_CREEK": {
+   "huc4": "0206",
+   "level_change": 2.05,
+   "site": "01580700",
+   "state": "MD"
+  },
+  "MD_Sams_Creek_at_Mckinstrys_Mill": {
+   "huc4": "0207",
+   "level_change": 1.23,
+   "site": "01640152",
+   "state": "MD"
+  },
+  "MD_Sligo_Creek_Near_Takoma_Park": {
+   "huc4": "0207",
+   "level_change": 1.39,
+   "site": "01650800",
+   "state": "MD"
+  },
+  "MD_West_Branch_Herring_Run_at_Idlewylde": {
+   "huc4": "0206",
+   "level_change": 2.22,
+   "site": "01585200",
+   "state": "MD"
+  },
+  "MD_Whitemarsh_Run_at_White_Marsh": {
+   "huc4": "0206",
+   "level_change": 3.35,
+   "site": "01585100",
+   "state": "MD"
+  },
+  "ME_Kennebec_River_at_Calumet_Bridge_at_Augusta": {
+   "huc4": "0103",
+   "level_change": 8.56,
+   "site": "01049320",
+   "state": "ME"
+  },
+  "MI_Clinton_River_at_Moravian_Drive_at_Mount_Clemens_STANDPIPE": {
+   "huc4": "0409",
+   "level_change": 6.81,
+   "site": "04165500",
+   "state": "MI"
+  },
+  "MI_Detroit_River_at_Fort_Wayne_at_Detroit": {
+   "huc4": "0409",
+   "level_change": 1.96,
+   "site": "04165710",
+   "state": "MI"
+  },
+  "MI_East_Branch_St_Joseph_River_at_Territorial_Road_near_Waldron": {
+   "huc4": "0410",
+   "level_change": 6.47,
+   "site": "04177080",
+   "state": "MI"
+  },
+  "MI_KALAMAZOO_RIVER_NEAR_ALLEGAN": {
+   "huc4": "0405",
+   "level_change": 4.43,
+   "site": "04107850",
+   "state": "MI"
+  },
+  "MI_Kawkawlin_River_at_State_Park_Dr_at_Bay_City": {
+   "huc4": "0408",
+   "level_change": 3.7,
+   "site": "04143600",
+   "state": "MI"
+  },
+  "MI_Lower_River_Rouge_at_Dearborn": {
+   "huc4": "0409",
+   "level_change": 3.93,
+   "site": "04168400",
+   "state": "MI"
+  },
+  "MI_Pine_River_at_Pine_River_Road_near_Standish": {
+   "huc4": "0408",
+   "level_change": 4.3,
+   "site": "04143220",
+   "state": "MI"
+  },
+  "MI_River_Rouge_at_Detroit_STANDPIPE": {
+   "huc4": "0409",
+   "level_change": 8.11,
+   "site": "04166500",
+   "state": "MI"
+  },
+  "MI_Sebewaing_River_at_Center_Street_at_Sebewaing": {
+   "huc4": "0408",
+   "level_change": 3.16,
+   "site": "04157550",
+   "state": "MI"
+  },
+  "MI_St_Marys_River_at_Sault_Ste_Marie": {
+   "huc4": "0420",
+   "level_change": 2.94,
+   "site": "04127885",
+   "state": "MI"
+  },
+  "MN_Blue_Earth_River_nr_Rapidan": {
+   "huc4": "0702",
+   "level_change": 5.32,
+   "site": "05320000",
+   "state": "MN"
+  },
+  "MN_Bois_De_Sioux_River_near_Doran": {
+   "huc4": "0902",
+   "level_change": 9.69,
+   "site": "05051300",
+   "state": "MN"
+  },
+  "MN_Bois_de_Sioux_River_near_White_Rock": {
+   "huc4": "0902",
+   "level_change": 6.0,
+   "site": "05050000",
+   "state": "MN"
+  },
+  "MN_Buffalo_River_near_Dilworth": {
+   "huc4": "0902",
+   "level_change": 13.14,
+   "site": "05062000",
+   "state": "MN"
+  },
+  "MN_CLEARWATER_RIVER_AT_RED_LAKE_FALLS_MN": {
+   "huc4": "0902",
+   "level_change": 6.04,
+   "site": "05078500",
+   "state": "MN"
+  },
+  "MN_Cannon_River_at_9th_St_Bridge_in_Cannon_Falls": {
+   "huc4": "0704",
+   "level_change": 4.48,
+   "site": "05355092",
+   "state": "MN"
+  },
+  "MN_Cannon_River_at_Welch_MN": {
+   "huc4": "0704",
+   "level_change": 4.01,
+   "site": "05355200",
+   "state": "MN"
+  },
+  "MN_Cottonwood_River_near_New_Ulm": {
+   "huc4": "0702",
+   "level_change": 8.24,
+   "site": "05317000",
+   "state": "MN"
+  },
+  "MN_Crow_River_at_Rockford_MN": {
+   "huc4": "0701",
+   "level_change": 8.26,
+   "site": "05280000",
+   "state": "MN"
+  },
+  "MN_Des_Moines_River_above_Windom": {
+   "huc4": "0710",
+   "level_change": 4.33,
+   "site": "05475350",
+   "state": "MN"
+  },
+  "MN_Des_Moines_River_at_Jackson": {
+   "huc4": "0710",
+   "level_change": 2.94,
+   "site": "05476000",
+   "state": "MN"
+  },
+  "MN_Elk_River_near_Big_Lake": {
+   "huc4": "0701",
+   "level_change": 2.26,
+   "site": "05275000",
+   "state": "MN"
+  },
+  "MN_High_Island_Creek_near_Henderson": {
+   "huc4": "0702",
+   "level_change": 3.45,
+   "site": "05327000",
+   "state": "MN"
+  },
+  "MN_Kettle_River_below_Sandstone": {
+   "huc4": "0703",
+   "level_change": 2.67,
+   "site": "05336700",
+   "state": "MN"
+  },
+  "MN_Knife_River_Near_Two_Harbors": {
+   "huc4": "0401",
+   "level_change": 5.6,
+   "site": "04015330",
+   "state": "MN"
+  },
+  "MN_LITTLE_MINNESOTA_RIVER_NEAR_PEEVER_SD": {
+   "huc4": "0702",
+   "level_change": 7.97,
+   "site": "05290000",
+   "state": "MN"
+  },
+  "MN_Lake_Traverse_Outlet_at_Reservation_Dam_near_Wheaton": {
+   "huc4": "0902",
+   "level_change": 7.54,
+   "site": "05049710",
+   "state": "MN"
+  },
+  "MN_Lake_Traverse_at_Reservation_Dam_near_Wheaton": {
+   "huc4": "0902",
+   "level_change": 1.35,
+   "site": "05049700",
+   "state": "MN"
+  },
+  "MN_Mille_Lacs_Lake_at_Cove_Bay_near_Onamia": {
+   "huc4": "0701",
+   "level_change": 1.32,
+   "site": "05284000",
+   "state": "MN"
+  },
+  "MN_Minnehaha_Creek_at_Hiawatha_Ave_in_Minneapolis": {
+   "huc4": "0701",
+   "level_change": 3.73,
+   "site": "05289800",
+   "state": "MN"
+  },
+  "MN_Minnehaha_Creek_below_Grays_Bay_Dam_in_Minnetonka": {
+   "huc4": "0701",
+   "level_change": 4.29,
+   "site": "05289100",
+   "state": "MN"
+  },
+  "MN_Minnesota_River_at_Mankato": {
+   "huc4": "0702",
+   "level_change": 15.48,
+   "site": "05325000",
+   "state": "MN"
+  },
+  "MN_Minnesota_River_at_Morton": {
+   "huc4": "0702",
+   "level_change": 17.72,
+   "site": "05316580",
+   "state": "MN"
+  },
+  "MN_Minnesota_River_near_Jordan_UPSTREAM": {
+   "huc4": "0702",
+   "level_change": 20.81,
+   "site": "05330000",
+   "state": "MN"
+  },
+  "MN_Mississippi_River_Abv_37th_Ave_NE_in_Fridley": {
+   "huc4": "0701",
+   "level_change": 4.47,
+   "site": "05288670",
+   "state": "MN"
+  },
+  "MN_Mississippi_River_at_HWY_610_in_Brooklyn_Park": {
+   "huc4": "0701",
+   "level_change": 6.07,
+   "site": "05288500",
+   "state": "MN"
+  },
+  "MN_Mississippi_River_at_Red_Wing": {
+   "huc4": "0704",
+   "level_change": 5.53,
+   "site": "05355250",
+   "state": "MN"
+  },
+  "MN_Mississippi_River_at_St_Paul": {
+   "huc4": "0701",
+   "level_change": 6.37,
+   "site": "05331000",
+   "state": "MN"
+  },
+  "MN_Mississippi_River_below_Lock_and_Dam_2_at_Hastings": {
+   "huc4": "0701",
+   "level_change": 6.04,
+   "site": "05331580",
+   "state": "MN"
+  },
+  "MN_Mud_Lake_above_White_Rock_Dam_near_White_Rock": {
+   "huc4": "0902",
+   "level_change": 8.07,
+   "site": "05049995",
+   "state": "MN"
+  },
+  "MN_OTTER_TAIL_RIVER_NEAR_ELIZABETH_MN": {
+   "huc4": "0902",
+   "level_change": 2.46,
+   "site": "05030500",
+   "state": "MN"
+  },
+  "MN_Otter_Tail_River_below_Orwell_Dam_nr_Fergus_Falls": {
+   "huc4": "0902",
+   "level_change": 1.71,
+   "site": "05046000",
+   "state": "MN"
+  },
+  "MN_Pigeon_River_at_Middle_Falls_nr_Grand_Portage": {
+   "huc4": "0401",
+   "level_change": 6.2,
+   "site": "04010500",
+   "state": "MN"
+  },
+  "MN_Pomme_de_Terre_River_at_Appleton": {
+   "huc4": "0702",
+   "level_change": 6.49,
+   "site": "05294000",
+   "state": "MN"
+  },
+  "MN_Prairie_River_near_Taconite": {
+   "huc4": "0701",
+   "level_change": 6.39,
+   "site": "05212700",
+   "state": "MN"
+  },
+  "MN_RAPID_RIVER_NEAR_BAUDETTE": {
+   "huc4": "0903",
+   "level_change": 4.55,
+   "site": "05134200",
+   "state": "MN"
+  },
+  "MN_ROSEAU_RIVER_BELOW_SOUTH_FORK_NEAR_MALUNG_MN": {
+   "huc4": "0902",
+   "level_change": 7.59,
+   "site": "05104500",
+   "state": "MN"
+  },
+  "MN_RUM_RIVER_NEAR_ST_FRANCIS_MN": {
+   "huc4": "0701",
+   "level_change": 1.95,
+   "site": "05286000",
+   "state": "MN"
+  },
+  "MN_Rainy_River_at_Boat_Landing_below_International_Falls": {
+   "huc4": "0903",
+   "level_change": 9.73,
+   "site": "05129515",
+   "state": "MN"
+  },
+  "MN_Redwood_River_near_Marshall": {
+   "huc4": "0702",
+   "level_change": 4.01,
+   "site": "05315000",
+   "state": "MN"
+  },
+  "MN_Redwood_River_near_Redwood_Falls": {
+   "huc4": "0702",
+   "level_change": 4.18,
+   "site": "05316500",
+   "state": "MN"
+  },
+  "MN_Rice_Creek_below_Old_HWY_8_in_Mounds_View": {
+   "huc4": "0701",
+   "level_change": 3.1,
+   "site": "05288580",
+   "state": "MN"
+  },
+  "MN_Roseau_River_below_State_Ditch_51_near_Caribou": {
+   "huc4": "0902",
+   "level_change": 5.44,
+   "site": "05112000",
+   "state": "MN"
+  },
+  "MN_S_BR_WILD_RICE_RIVER_AT_CO_RD_27_NR_FELTON_MN": {
+   "huc4": "0902",
+   "level_change": 2.58,
+   "site": "05063398",
+   "state": "MN"
+  },
+  "MN_Sauk_River_St_Cloud_UPSTREAM": {
+   "huc4": "0701",
+   "level_change": 3.36,
+   "site": "05270500",
+   "state": "MN"
+  },
+  "MN_Shingle_Creek_at_Queen_Ave_in_Minneapolis": {
+   "huc4": "0701",
+   "level_change": 1.77,
+   "site": "05288705",
+   "state": "MN"
+  },
+  "MN_Snake_River_above_Warren": {
+   "huc4": "0902",
+   "level_change": 7.13,
+   "site": "05085450",
+   "state": "MN"
+  },
+  "MN_Snake_River_near_Pine_City": {
+   "huc4": "0703",
+   "level_change": 2.32,
+   "site": "05338500",
+   "state": "MN"
+  },
+  "MN_Sprague_Creek_near_Sprague_Manitoba_Canada": {
+   "huc4": "0902",
+   "level_change": 7.8,
+   "site": "05106000",
+   "state": "MN"
+  },
+  "MN_St_Croix_River_at_Stillwater": {
+   "huc4": "0703",
+   "level_change": 5.96,
+   "site": "05341550",
+   "state": "MN"
+  },
+  "MN_Thief_River_near_Thief_River_Falls": {
+   "huc4": "0902",
+   "level_change": 6.06,
+   "site": "05076000",
+   "state": "MN"
+  },
+  "MN_WHETSTONE_RIVER_NEAR_BIG_STONE_CITY_SD": {
+   "huc4": "0702",
+   "level_change": 7.03,
+   "site": "05291000",
+   "state": "MN"
+  },
+  "MN_YELLOW_BANK_RIVER_NEAR_ODESSA_MN": {
+   "huc4": "0702",
+   "level_change": 11.18,
+   "site": "05293000",
+   "state": "MN"
+  },
+  "MO_Missouri_River_at_Hermann": {
+   "huc4": "1030",
+   "level_change": 25.26,
+   "site": "06934500",
+   "state": "MO"
+  },
+  "MT_Yellowstone_River_at_Miles_City": {
+   "huc4": "1010",
+   "level_change": 5.71,
+   "site": "06309000",
+   "state": "MT"
+  },
+  "NC_Briar_Creek_at_Providence_Road_at_Charlotte": {
+   "huc4": "0305",
+   "level_change": 4.5,
+   "site": "02146449",
+   "state": "NC"
+  },
+  "NC_Briar_Creek_near_Charlotte": {
+   "huc4": "0305",
+   "level_change": 1.15,
+   "site": "0214642825",
+   "state": "NC"
+  },
+  "NC_French_Broad_River_at_Asheville": {
+   "huc4": "0601",
+   "level_change": 5.05,
+   "site": "03451500",
+   "state": "NC"
+  },
+  "NC_Little_Hope_Creek_at_Seneca_Place_at_Charlotte": {
+   "huc4": "0305",
+   "level_change": 1.22,
+   "site": "02146470",
+   "state": "NC"
+  },
+  "NC_Little_Sugar_Creek_at_Medical_Center_Dr_at_Charlotte": {
+   "huc4": "0305",
+   "level_change": 3.86,
+   "site": "02146409",
+   "state": "NC"
+  },
+  "NC_McMullen_Creek_at_Lincrest_Place_at_Charlotte": {
+   "huc4": "0305",
+   "level_change": 1.2,
+   "site": "0214668150",
+   "state": "NC"
+  },
+  "NC_Oconaluftee_River_at_Birdtown": {
+   "huc4": "0601",
+   "level_change": 2.51,
+   "site": "03512000",
+   "state": "NC"
+  },
+  "NC_South_Buffalo_Creek_near_Pomona": {
+   "huc4": "0303",
+   "level_change": 1.72,
+   "site": "02094659",
+   "state": "NC"
+  },
+  "NC_Walnut_Creek_at_South_State_Street_at_Raleigh": {
+   "huc4": "0302",
+   "level_change": 7.03,
+   "site": "0208735460",
+   "state": "NC"
+  },
+  "ND_Cherry_Creek_on_State_Highway_23_near_Schafer": {
+   "huc4": "1011",
+   "level_change": 6.52,
+   "site": "06337200",
+   "state": "ND"
+  },
+  "ND_Crooked_Creek_near_Emerson": {
+   "huc4": "1013",
+   "level_change": 5.1,
+   "site": "06339200",
+   "state": "ND"
+  },
+  "ND_East_Branch_Short_Creek_Reservoir_near_Columbus": {
+   "huc4": "0901",
+   "level_change": 1.47,
+   "site": "05113750",
+   "state": "ND"
+  },
+  "ND_Little_Missouri_River_at_Marmarth": {
+   "huc4": "1011",
+   "level_change": 2.85,
+   "site": "06335500",
+   "state": "ND"
+  },
+  "ND_Little_Missouri_River_near_Watford_City": {
+   "huc4": "1011",
+   "level_change": 5.43,
+   "site": "06337000",
+   "state": "ND"
+  },
+  "ND_Missouri_River_at_Bismarck": {
+   "huc4": "1013",
+   "level_change": 7.37,
+   "site": "06342500",
+   "state": "ND"
+  },
+  "ND_Missouri_River_below_Mandan": {
+   "huc4": "1013",
+   "level_change": 7.11,
+   "site": "06349070",
+   "state": "ND"
+  },
+  "ND_Red_River_of_the_North_at_Fargo": {
+   "huc4": "0902",
+   "level_change": 4.42,
+   "site": "05054000",
+   "state": "ND"
+  },
+  "ND_Souris_River_near_Sherwood": {
+   "huc4": "0901",
+   "level_change": 7.8,
+   "site": "05114000",
+   "state": "ND"
+  },
+  "ND_Souris_River_near_Westhope": {
+   "huc4": "0901",
+   "level_change": 4.09,
+   "site": "05124000",
+   "state": "ND"
+  },
+  "ND_White_Earth_River_above_Mouth_near_Manitou": {
+   "huc4": "1011",
+   "level_change": 3.43,
+   "site": "06332190",
+   "state": "ND"
+  },
+  "NE_Elkhorn_River_at_Waterloo": {
+   "huc4": "1022",
+   "level_change": 6.22,
+   "site": "06800500",
+   "state": "NE"
+  },
+  "NE_Missouri_River_at_Decatur": {
+   "huc4": "1023",
+   "level_change": 8.43,
+   "site": "06601200",
+   "state": "NE"
+  },
+  "NE_Platte_River_at_Louisville": {
+   "huc4": "1020",
+   "level_change": 4.94,
+   "site": "06805500",
+   "state": "NE"
+  },
+  "NE_Platte_River_at_North_Bend": {
+   "huc4": "1020",
+   "level_change": 3.06,
+   "site": "06796000",
+   "state": "NE"
+  },
+  "NE_Platte_River_near_Ashland": {
+   "huc4": "1020",
+   "level_change": 4.3,
+   "site": "06801000",
+   "state": "NE"
+  },
+  "NE_Platte_River_near_Duncan": {
+   "huc4": "1020",
+   "level_change": 2.19,
+   "site": "06774000",
+   "state": "NE"
+  },
+  "NE_Platte_River_near_Fremont": {
+   "huc4": "1020",
+   "level_change": 4.38,
+   "site": "06796450",
+   "state": "NE"
+  },
+  "NE_Platte_River_near_Grand_Island": {
+   "huc4": "1020",
+   "level_change": 2.18,
+   "site": "06770500",
+   "state": "NE"
+  },
+  "NE_Platte_River_near_Leshara": {
+   "huc4": "1020",
+   "level_change": 2.46,
+   "site": "06796500",
+   "state": "NE"
+  },
+  "NE_Platte_River_near_Overton": {
+   "huc4": "1020",
+   "level_change": 1.66,
+   "site": "06768000",
+   "state": "NE"
+  },
+  "NE_Platte_River_near_Schuyler": {
+   "huc4": "1020",
+   "level_change": 2.81,
+   "site": "06794700",
+   "state": "NE"
+  },
+  "NJ_Assunpink_Creek_near_Clarksville": {
+   "huc4": "0204",
+   "level_change": 2.88,
+   "site": "01463620",
+   "state": "NJ"
+  },
+  "NJ_Big_Brook_near_Marlboro": {
+   "huc4": "0203",
+   "level_change": 1.98,
+   "site": "01407290",
+   "state": "NJ"
+  },
+  "NJ_Delaware_River_at_Belvidere": {
+   "huc4": "0204",
+   "level_change": 6.1,
+   "site": "01446500",
+   "state": "NJ"
+  },
+  "NJ_Delaware_River_at_Lambertville_NJ": {
+   "huc4": "0204",
+   "level_change": 6.45,
+   "site": "01462000",
+   "state": "NJ"
+  },
+  "NJ_Delaware_River_at_Montague": {
+   "huc4": "0204",
+   "level_change": 5.99,
+   "site": "01438500",
+   "state": "NJ"
+  },
+  "NJ_Delaware_River_at_Trenton": {
+   "huc4": "0204",
+   "level_change": 4.84,
+   "site": "01463500",
+   "state": "NJ"
+  },
+  "NJ_Elizabeth_River_at_Ursino_Lake_at_Elizabeth": {
+   "huc4": "0203",
+   "level_change": 6.83,
+   "site": "01393450",
+   "state": "NJ"
+  },
+  "NJ_Great_Egg_Harbor_River_at_Folsom": {
+   "huc4": "0204",
+   "level_change": 1.0,
+   "site": "01411000",
+   "state": "NJ"
+  },
+  "NJ_Hackensack_River_at_New_Milford": {
+   "huc4": "0203",
+   "level_change": 2.98,
+   "site": "01378500",
+   "state": "NJ"
+  },
+  "NJ_Hohokus_Brook_at_HoHoKus": {
+   "huc4": "0203",
+   "level_change": 1.3,
+   "site": "01391000",
+   "state": "NJ"
+  },
+  "NJ_Lake_Hopatcong_at_Landing": {
+   "huc4": "0204",
+   "level_change": 2.21,
+   "site": "01455400",
+   "state": "NJ"
+  },
+  "NJ_Lawrence_Brook_at_Westons_Mills": {
+   "huc4": "0203",
+   "level_change": 1.42,
+   "site": "01405030",
+   "state": "NJ"
+  },
+  "NJ_Manasquan_River_near_Allenwood": {
+   "huc4": "0204",
+   "level_change": 7.8,
+   "site": "01408029",
+   "state": "NJ"
+  },
+  "NJ_Middle_Brook_at_Burnt_Mills": {
+   "huc4": "0203",
+   "level_change": 2.13,
+   "site": "01399100",
+   "state": "NJ"
+  },
+  "NJ_Millstone_River_at_Blackwells_Mills": {
+   "huc4": "0203",
+   "level_change": 6.17,
+   "site": "01402000",
+   "state": "NJ"
+  },
+  "NJ_North_Branch_Rancocas_Creek_at_Pemberton": {
+   "huc4": "0204",
+   "level_change": 0.65,
+   "site": "01467000",
+   "state": "NJ"
+  },
+  "NJ_North_Branch_Raritan_River_near_Raritan": {
+   "huc4": "0203",
+   "level_change": 4.86,
+   "site": "01400000",
+   "state": "NJ"
+  },
+  "NJ_Oswego_River_at_Harrisville": {
+   "huc4": "0204",
+   "level_change": 0.46,
+   "site": "01410000",
+   "state": "NJ"
+  },
+  "NJ_Pascack_Brook_at_Woodcliff_Lake_Outlet_at_Hillsdale": {
+   "huc4": "0203",
+   "level_change": 1.13,
+   "site": "01377451",
+   "state": "NJ"
+  },
+  "NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls": {
+   "huc4": "0203",
+   "level_change": 2.04,
+   "site": "01389492",
+   "state": "NJ"
+  },
+  "NJ_Passaic_River_near_Chatham": {
+   "huc4": "0203",
+   "level_change": 2.13,
+   "site": "01379500",
+   "state": "NJ"
+  },
+  "NJ_Paulins_Kill_at_Blairstown": {
+   "huc4": "0204",
+   "level_change": 1.57,
+   "site": "01443500",
+   "state": "NJ"
+  },
+  "NJ_Peckman_River_at_Ozone_Ave_at_Verona": {
+   "huc4": "0203",
+   "level_change": 3.14,
+   "site": "01389534",
+   "state": "NJ"
+  },
+  "NJ_Pequannock_River_at_Macopin_Intake_Dam": {
+   "huc4": "0203",
+   "level_change": 2.11,
+   "site": "01382500",
+   "state": "NJ"
+  },
+  "NJ_Pequest_River_at_Pequest": {
+   "huc4": "0204",
+   "level_change": 1.42,
+   "site": "01445500",
+   "state": "NJ"
+  },
+  "NJ_Pompton_River_at_Mountain_View": {
+   "huc4": "0203",
+   "level_change": 4.49,
+   "site": "01388910",
+   "state": "NJ"
+  },
+  "NJ_Pompton_River_at_Pompton_Plains": {
+   "huc4": "0203",
+   "level_change": 3.41,
+   "site": "01388500",
+   "state": "NJ"
+  },
+  "NJ_Rahway_River_at_Rahway": {
+   "huc4": "0203",
+   "level_change": 2.73,
+   "site": "01395000",
+   "state": "NJ"
+  },
+  "NJ_Ramapo_River_above_dam_at_Pompton_Lakes": {
+   "huc4": "0203",
+   "level_change": 1.24,
+   "site": "01387998",
+   "state": "NJ"
+  },
+  "NJ_Ramapo_River_at_Dawes_Highway_at_Pompton": {
+   "huc4": "0203",
+   "level_change": 2.15,
+   "site": "01388100",
+   "state": "NJ"
+  },
+  "NJ_Ramapo_River_at_Pompton_Lakes": {
+   "huc4": "0203",
+   "level_change": 2.44,
+   "site": "01388000",
+   "state": "NJ"
+  },
+  "NJ_Ramapo_River_at_West_Oakland_Avenue_at_Oakland": {
+   "huc4": "0203",
+   "level_change": 3.59,
+   "site": "01387905",
+   "state": "NJ"
+  },
+  "NJ_Raritan_River_at_Manville": {
+   "huc4": "0203",
+   "level_change": 7.87,
+   "site": "01400500",
+   "state": "NJ"
+  },
+  "NJ_Rockaway_River_at_Main_Street_at_Boonton": {
+   "huc4": "0203",
+   "level_change": 1.31,
+   "site": "01380450",
+   "state": "NJ"
+  },
+  "NJ_Rockaway_River_at_Warren_Street_at_Dover": {
+   "huc4": "0203",
+   "level_change": 1.93,
+   "site": "01379845",
+   "state": "NJ"
+  },
+  "NJ_Salem_River_at_Woodstown": {
+   "huc4": "0204",
+   "level_change": 0.6,
+   "site": "01482500",
+   "state": "NJ"
+  },
+  "NJ_Second_River_at_Belleville": {
+   "huc4": "0203",
+   "level_change": 1.35,
+   "site": "01392500",
+   "state": "NJ"
+  },
+  "NJ_Shabakunk_C_at_Sylva_Lake_Dam_at_Ewingville": {
+   "huc4": "0204",
+   "level_change": 0.76,
+   "site": "01463740",
+   "state": "NJ"
+  },
+  "NJ_Stony_Brook_at_Princeton": {
+   "huc4": "0203",
+   "level_change": 3.52,
+   "site": "01401000",
+   "state": "NJ"
+  },
+  "NJ_Wanaque_River_at_Wanaque": {
+   "huc4": "0203",
+   "level_change": 0.58,
+   "site": "01387000",
+   "state": "NJ"
+  },
+  "NJ_Whippany_River_at_Morristown": {
+   "huc4": "0203",
+   "level_change": 3.66,
+   "site": "01381500",
+   "state": "NJ"
+  },
+  "NJ_Whippany_River_near_Morristown": {
+   "huc4": "0203",
+   "level_change": 3.43,
+   "site": "01381400",
+   "state": "NJ"
+  },
+  "NM_Pecos_River_near_Acme": {
+   "huc4": "1306",
+   "level_change": 5.73,
+   "site": "08386000",
+   "state": "NM"
+  },
+  "NM_RIO_RUIDOSO_AT_RUIDOSO": {
+   "huc4": "1306",
+   "level_change": 1.2,
+   "site": "08386505",
+   "state": "NM"
+  },
+  "NM_Rio_Ruidoso_at_Hollywood": {
+   "huc4": "1306",
+   "level_change": 3.23,
+   "site": "08387000",
+   "state": "NM"
+  },
+  "NM_Sapello_River_above_Sapello": {
+   "huc4": "1108",
+   "level_change": 2.19,
+   "site": "07218525",
+   "state": "NM"
+  },
+  "NM_Storrie_Lake_Diversion_near_Montezuma": {
+   "huc4": "1306",
+   "level_change": 2.34,
+   "site": "08380500",
+   "state": "NM"
+  },
+  "NV_Lv_Wash_Blw_Lake_Las_Vegas_nr_Boulder_City": {
+   "huc4": "1501",
+   "level_change": 2.94,
+   "site": "09419800",
+   "state": "NV"
+  },
+  "NV_Steamboat_Ck_at_Steamboat": {
+   "huc4": "1605",
+   "level_change": 1.56,
+   "site": "10349300",
+   "state": "NV"
+  },
+  "NY_Beaver_Kill_Cooks_Falls": {
+   "huc4": "0204",
+   "level_change": 9.13,
+   "site": "01420500",
+   "state": "NY"
+  },
+  "NY_Beaver_Kill_at_Mount_Tremper": {
+   "huc4": "0202",
+   "level_change": 2.06,
+   "site": "01362487",
+   "state": "NY"
+  },
+  "NY_Bronx_River_at_NY_Botanical_Garden_at_Bronx": {
+   "huc4": "0203",
+   "level_change": 1.67,
+   "site": "01302020",
+   "state": "NY"
+  },
+  "NY_Canajoharie_Creek_near_Canajoharie": {
+   "huc4": "0202",
+   "level_change": 4.25,
+   "site": "01349150",
+   "state": "NY"
+  },
+  "NY_Carlls_River_at_Babylon": {
+   "huc4": "0203",
+   "level_change": 1.27,
+   "site": "01308500",
+   "state": "NY"
+  },
+  "NY_Chenango_River_at_Oxford": {
+   "huc4": "0205",
+   "level_change": 10.11,
+   "site": "01505810",
+   "state": "NY"
+  },
+  "NY_Chestnut_Creek_at_Grahamsville": {
+   "huc4": "0202",
+   "level_change": 1.77,
+   "site": "01365500",
+   "state": "NY"
+  },
+  "NY_Chestnut_Creek_at_Mouth_at_Grahamsville": {
+   "huc4": "0202",
+   "level_change": 2.75,
+   "site": "01365550",
+   "state": "NY"
+  },
+  "NY_Cobleskill_Creek_at_South_Grand_Street_at_Cobleskill": {
+   "huc4": "0202",
+   "level_change": 4.32,
+   "site": "01351298",
+   "state": "NY"
+  },
+  "NY_Delaware_River_at_Callicoon": {
+   "huc4": "0204",
+   "level_change": 3.58,
+   "site": "01427510",
+   "state": "NY"
+  },
+  "NY_Delaware_River_at_Port_Jervis": {
+   "huc4": "0204",
+   "level_change": 4.63,
+   "site": "01434000",
+   "state": "NY"
+  },
+  "NY_Dry_Brook_at_Arkville": {
+   "huc4": "0204",
+   "level_change": 3.8,
+   "site": "01413408",
+   "state": "NY"
+  },
+  "NY_East_Branch_Ausable_River_at_Au_Sable_Forks": {
+   "huc4": "0430",
+   "level_change": 3.81,
+   "site": "04275000",
+   "state": "NY"
+  },
+  "NY_East_Branch_Delaware_River_at_Margaretville": {
+   "huc4": "0204",
+   "level_change": 4.0,
+   "site": "01413500",
+   "state": "NY"
+  },
+  "NY_East_Meadow_Brook_at_Freeport": {
+   "huc4": "0203",
+   "level_change": 0.57,
+   "site": "01310500",
+   "state": "NY"
+  },
+  "NY_Genesee_River_at_Avon_Staff_Gage": {
+   "huc4": "0413",
+   "level_change": 17.24,
+   "site": "04228500",
+   "state": "NY"
+  },
+  "NY_Gumaer_Brook_near_Wurtsboro": {
+   "huc4": "0204",
+   "level_change": 1.28,
+   "site": "01437100",
+   "state": "NY"
+  },
+  "NY_Hudson_River_at_Fort_Edward": {
+   "huc4": "0202",
+   "level_change": 3.52,
+   "site": "01327750",
+   "state": "NY"
+  },
+  "NY_Hudson_River_near_Newcomb": {
+   "huc4": "0202",
+   "level_change": 6.45,
+   "site": "01312000",
+   "state": "NY"
+  },
+  "NY_Little_Schoharie_Creek_near_Middleburgh": {
+   "huc4": "0202",
+   "level_change": 1.66,
+   "site": "01350480",
+   "state": "NY"
+  },
+  "NY_MOHAWK_RIVER_AT_COHOES_NY": {
+   "huc4": "0202",
+   "level_change": 8.12,
+   "site": "01357500",
+   "state": "NY"
+  },
+  "NY_MOHAWK_RIVER_AT_LOCK_9_AT_ROTTERDAM_JUNCTION_HOME_VIEW": {
+   "huc4": "0202",
+   "level_change": 17.72,
+   "site": "01354230",
+   "state": "NY"
+  },
+  "NY_Mine_Kill_near_North_Blenheim": {
+   "huc4": "0202",
+   "level_change": 2.61,
+   "site": "01350140",
+   "state": "NY"
+  },
+  "NY_Mohawk_River_at_Freemans_Bridge_at_Schenectady": {
+   "huc4": "0202",
+   "level_change": 3.89,
+   "site": "01354500",
+   "state": "NY"
+  },
+  "NY_Mohawk_River_at_Lock_8_near_Schenectady": {
+   "huc4": "0202",
+   "level_change": 11.02,
+   "site": "01354330",
+   "state": "NY"
+  },
+  "NY_Mohawk_River_at_Rexford": {
+   "huc4": "0202",
+   "level_change": 4.8,
+   "site": "01355475",
+   "state": "NY"
+  },
+  "NY_Mohawk_River_at_Vischer_Ferry_Dam": {
+   "huc4": "0202",
+   "level_change": 2.81,
+   "site": "01356000",
+   "state": "NY"
+  },
+  "NY_Mongaup_River_at_Mongaup_Valley": {
+   "huc4": "0204",
+   "level_change": 2.06,
+   "site": "01432900",
+   "state": "NY"
+  },
+  "NY_Neversink_River_at_Godeffroy": {
+   "huc4": "0204",
+   "level_change": 2.44,
+   "site": "01437500",
+   "state": "NY"
+  },
+  "NY_Neversink_River_at_Neversink": {
+   "huc4": "0204",
+   "level_change": 0.92,
+   "site": "01436000",
+   "state": "NY"
+  },
+  "NY_Neversink_River_near_Claryville_THERMAL": {
+   "huc4": "0204",
+   "level_change": 2.21,
+   "site": "01435000",
+   "state": "NY"
+  },
+  "NY_Normans_Kill_at_Albany": {
+   "huc4": "0202",
+   "level_change": 4.74,
+   "site": "01359528",
+   "state": "NY"
+  },
+  "NY_Oneida_River_Near_Euclid_NY": {
+   "huc4": "0414",
+   "level_change": 2.75,
+   "site": "04247000",
+   "state": "NY"
+  },
+  "NY_Owasco_Inlet_below_Aurora_Street_at_Moravia_Staff": {
+   "huc4": "0414",
+   "level_change": 7.61,
+   "site": "04235299",
+   "state": "NY"
+  },
+  "NY_Owasco_Outlet_at_Genesee_St_Auburn": {
+   "huc4": "0414",
+   "level_change": 3.67,
+   "site": "04235440",
+   "state": "NY"
+  },
+  "NY_Rondout_Creek_at_Rondout": {
+   "huc4": "0202",
+   "level_change": 7.01,
+   "site": "01372007",
+   "state": "NY"
+  },
+  "NY_Rondout_Creek_near_Lowes_Corners": {
+   "huc4": "0202",
+   "level_change": 1.5,
+   "site": "01365000",
+   "state": "NY"
+  },
+  "NY_Schoharie_Creek_at_Prattsville_Upstream_View": {
+   "huc4": "0202",
+   "level_change": 5.36,
+   "site": "01350000",
+   "state": "NY"
+  },
+  "NY_Schoharie_Creek_near_Lexington": {
+   "huc4": "0202",
+   "level_change": 10.1,
+   "site": "01349705",
+   "state": "NY"
+  },
+  "NY_Sheldrake_Stream_at_Thompsonville": {
+   "huc4": "0204",
+   "level_change": 1.85,
+   "site": "01436655",
+   "state": "NY"
+  },
+  "NY_Swan_River_at_East_Patchogue": {
+   "huc4": "0203",
+   "level_change": 0.99,
+   "site": "01305500",
+   "state": "NY"
+  },
+  "NY_Titicus_River_below_June_Road_at_Salem_Center": {
+   "huc4": "0203",
+   "level_change": 1.66,
+   "site": "01374781",
+   "state": "NY"
+  },
+  "NY_Town_Brook_southeast_of_Hobart": {
+   "huc4": "0204",
+   "level_change": 1.81,
+   "site": "01421618",
+   "state": "NY"
+  },
+  "NY_Valley_Stream_at_Valley_Stream": {
+   "huc4": "0203",
+   "level_change": 0.87,
+   "site": "01311500",
+   "state": "NY"
+  },
+  "NY_West_Branch_Croton_River_near_Carmel": {
+   "huc4": "0203",
+   "level_change": 0.61,
+   "site": "0137462010",
+   "state": "NY"
+  },
+  "NY_Willowemoc_Creek_near_Livingston_Manor": {
+   "huc4": "0204",
+   "level_change": 4.53,
+   "site": "01419500",
+   "state": "NY"
+  },
+  "OH_Auglaize_River_near_Defiance": {
+   "huc4": "0410",
+   "level_change": 12.23,
+   "site": "04191500",
+   "state": "OH"
+  },
+  "OH_Auglaize_River_near_Fort_Jennings": {
+   "huc4": "0410",
+   "level_change": 12.07,
+   "site": "04186500",
+   "state": "OH"
+  },
+  "OH_Bean_Creek_at_Powers": {
+   "huc4": "0410",
+   "level_change": 6.54,
+   "site": "04184500",
+   "state": "OH"
+  },
+  "OH_Big_Creek_near_Brooklyn": {
+   "huc4": "0411",
+   "level_change": 5.47,
+   "site": "042085017",
+   "state": "OH"
+  },
+  "OH_Black_Fork_Mohican_River_at_Shelby": {
+   "huc4": "0504",
+   "level_change": 3.96,
+   "site": "03129197",
+   "state": "OH"
+  },
+  "OH_Blanchard_River_near_Dupont": {
+   "huc4": "0410",
+   "level_change": 20.09,
+   "site": "04190000",
+   "state": "OH"
+  },
+  "OH_Chagrin_River_at_Willoughby": {
+   "huc4": "0411",
+   "level_change": 4.06,
+   "site": "04209000",
+   "state": "OH"
+  },
+  "OH_Chippewa_Ck_in_Chippewa_Met_Pk_near_Brecksville": {
+   "huc4": "0411",
+   "level_change": 2.79,
+   "site": "04206448",
+   "state": "OH"
+  },
+  "OH_Clover_Groff_Ditch_below_Alton": {
+   "huc4": "0506",
+   "level_change": 5.48,
+   "site": "03230427",
+   "state": "OH"
+  },
+  "OH_Cuyahoga_River_at_Jaite": {
+   "huc4": "0411",
+   "level_change": 7.15,
+   "site": "04206425",
+   "state": "OH"
+  },
+  "OH_Cuyahoga_River_at_Rivergate_Park_at_Cleveland": {
+   "huc4": "0411",
+   "level_change": 2.96,
+   "site": "04208509",
+   "state": "OH"
+  },
+  "OH_Doan_Brook_at_Mlk_Jr_Dr_at_Cleveland": {
+   "huc4": "0411",
+   "level_change": 1.3,
+   "site": "04208598",
+   "state": "OH"
+  },
+  "OH_Eagle_Creek_above_Findlay": {
+   "huc4": "0410",
+   "level_change": 6.5,
+   "site": "04188496",
+   "state": "OH"
+  },
+  "OH_Euclid_Creek_at_Cleveland": {
+   "huc4": "0411",
+   "level_change": 4.56,
+   "site": "04208700",
+   "state": "OH"
+  },
+  "OH_Hocking_River_at_Athens": {
+   "huc4": "0503",
+   "level_change": 17.4,
+   "site": "03159500",
+   "state": "OH"
+  },
+  "OH_Little_Auglaize_River_at_Melrose": {
+   "huc4": "0410",
+   "level_change": 12.36,
+   "site": "04191058",
+   "state": "OH"
+  },
+  "OH_Little_Flatrock_Creek_near_Junction": {
+   "huc4": "0410",
+   "level_change": 7.14,
+   "site": "04191444",
+   "state": "OH"
+  },
+  "OH_Little_Miami_River_at_Milford": {
+   "huc4": "0509",
+   "level_change": 11.18,
+   "site": "03245500",
+   "state": "OH"
+  },
+  "OH_Maumee_River_at_Antwerp": {
+   "huc4": "0410",
+   "level_change": 14.8,
+   "site": "04183500",
+   "state": "OH"
+  },
+  "OH_Maumee_River_at_Waterville": {
+   "huc4": "0410",
+   "level_change": 6.27,
+   "site": "04193500",
+   "state": "OH"
+  },
+  "OH_Maumee_River_near_Defiance": {
+   "huc4": "0410",
+   "level_change": 6.89,
+   "site": "04192500",
+   "state": "OH"
+  },
+  "OH_Ottawa_River_near_Kalida": {
+   "huc4": "0410",
+   "level_change": 9.37,
+   "site": "04188100",
+   "state": "OH"
+  },
+  "OH_Outflow_tile_to_bioreactor_near_Mark_Center_STREAM": {
+   "huc4": "0410",
+   "level_change": 1.06,
+   "site": "411815084393702",
+   "state": "OH"
+  },
+  "OH_Platter_Creek_near_Sherwood": {
+   "huc4": "0410",
+   "level_change": 9.14,
+   "site": "04183979",
+   "state": "OH"
+  },
+  "OH_Rocky_River_near_Berea": {
+   "huc4": "0411",
+   "level_change": 5.16,
+   "site": "04201500",
+   "state": "OH"
+  },
+  "OH_St_Marys_River_at_Walcot_Street_at_Willshire": {
+   "huc4": "0410",
+   "level_change": 15.63,
+   "site": "04181049",
+   "state": "OH"
+  },
+  "OH_Tiffin_River_near_Evansport": {
+   "huc4": "0410",
+   "level_change": 15.89,
+   "site": "04185318",
+   "state": "OH"
+  },
+  "OH_Touby_Run_at_W_6th_St_at_Mansfield_OH": {
+   "huc4": "0504",
+   "level_change": 3.24,
+   "site": "03130647",
+   "state": "OH"
+  },
+  "OH_Unnamed_Tributary_above_wetland_near_Winn_Road_near_Defiance_CULVERT": {
+   "huc4": "0410",
+   "level_change": 3.65,
+   "site": "411605084240800",
+   "state": "OH"
+  },
+  "OH_West_Branch_St_Joseph_River_near_Nettle_Lake": {
+   "huc4": "0410",
+   "level_change": 4.12,
+   "site": "04177266",
+   "state": "OH"
+  },
+  "OK_Illinois_River_near_Moodys": {
+   "huc4": "1111",
+   "level_change": 5.97,
+   "site": "07196320",
+   "state": "OK"
+  },
+  "OK_Lake_Hefner_at_Oklahoma_City": {
+   "huc4": "1105",
+   "level_change": 10.14,
+   "site": "07159550",
+   "state": "OK"
+  },
+  "OR_Bear_Creek_below_Ashland_Creek_at_Ashland": {
+   "huc4": "1710",
+   "level_change": 1.6,
+   "site": "14354200",
+   "state": "OR"
+  },
+  "OR_Breitenbush_River_above_French_Creek_near_Detroit": {
+   "huc4": "1709",
+   "level_change": 4.62,
+   "site": "14179000",
+   "state": "OR"
+  },
+  "OR_McKenzie_River_near_Vida": {
+   "huc4": "1709",
+   "level_change": 3.45,
+   "site": "14162500",
+   "state": "OR"
+  },
+  "OR_North_Santiam_River_Detroit_Dam_Tailwater": {
+   "huc4": "1709",
+   "level_change": 7.12,
+   "site": "14180510",
+   "state": "OR"
+  },
+  "OR_North_Santiam_River_Upstream": {
+   "huc4": "1709",
+   "level_change": 4.01,
+   "site": "14181500",
+   "state": "OR"
+  },
+  "OR_Willamette_River_at_Harrisburg": {
+   "huc4": "1709",
+   "level_change": 5.96,
+   "site": "14166000",
+   "state": "OR"
+  },
+  "PA_Allegheny_River_at_Franklin": {
+   "huc4": "0501",
+   "level_change": 5.9,
+   "site": "03025500",
+   "state": "PA"
+  },
+  "PA_Brandywine_Creek_at_Chadds_Ford": {
+   "huc4": "0204",
+   "level_change": 5.8,
+   "site": "01481000",
+   "state": "PA"
+  },
+  "PA_Codorus_Creek_at_Spring_Grove": {
+   "huc4": "0205",
+   "level_change": 2.12,
+   "site": "01574500",
+   "state": "PA"
+  },
+  "PA_East_Branch_Brandywine_Creek_below_Downingtown": {
+   "huc4": "0204",
+   "level_change": 2.05,
+   "site": "01480870",
+   "state": "PA"
+  },
+  "PA_Oil_Creek_at_Rouseville": {
+   "huc4": "0501",
+   "level_change": 5.71,
+   "site": "03020500",
+   "state": "PA"
+  },
+  "PA_Perkiomen_Creek_at_Graterford": {
+   "huc4": "0204",
+   "level_change": 3.08,
+   "site": "01473000",
+   "state": "PA"
+  },
+  "PA_Pine_Creek_at_Grant_Avenue_at_Etna": {
+   "huc4": "0501",
+   "level_change": 3.06,
+   "site": "03049807",
+   "state": "PA"
+  },
+  "PA_Schuylkill_River_at_Conshohocken": {
+   "huc4": "0204",
+   "level_change": 3.71,
+   "site": "01473730",
+   "state": "PA"
+  },
+  "PA_Susquehanna_River_at_Towanda": {
+   "huc4": "0205",
+   "level_change": 8.56,
+   "site": "01531500",
+   "state": "PA"
+  },
+  "PA_Vivotek_Schuylkill_River_at_Philadelphia": {
+   "huc4": "0204",
+   "level_change": 2.23,
+   "site": "01474500",
+   "state": "PA"
+  },
+  "PA_West_Branch_Susquehanna_River_at_Lewisburg": {
+   "huc4": "0205",
+   "level_change": 8.83,
+   "site": "01553500",
+   "state": "PA"
+  },
+  "PA_Youghiogheny_River_at_Youghiogheny_River_Dam": {
+   "huc4": "0502",
+   "level_change": 2.92,
+   "site": "03077500",
+   "state": "PA"
+  },
+  "RI_QUONOPAUG_BK_AT_RT_116_NR_NORTH_SCITUATE": {
+   "huc4": "0109",
+   "level_change": 1.6,
+   "site": "01115183",
+   "state": "RI"
+  },
+  "SC_CROOKED_CREEK_BELOW_N_MARLBORO_ST_AT_BENNETTSVILLE": {
+   "huc4": "0304",
+   "level_change": 2.6,
+   "site": "021305805",
+   "state": "SC"
+  },
+  "SC_Congaree_River_at_US_HWY_601_near_Fort_Motte": {
+   "huc4": "0305",
+   "level_change": 10.39,
+   "site": "02169750",
+   "state": "SC"
+  },
+  "SC_Lake_Moultrie_Tailrace_Canal_at_Moncks_Corner": {
+   "huc4": "0305",
+   "level_change": 5.75,
+   "site": "02172002",
+   "state": "SC"
+  },
+  "SC_Little_Pee_Dee_River_at_Galivants_Ferry": {
+   "huc4": "0304",
+   "level_change": 6.58,
+   "site": "02135000",
+   "state": "SC"
+  },
+  "SC_Pee_Dee_River_at_Georgetown": {
+   "huc4": "0304",
+   "level_change": 5.39,
+   "site": "02136350",
+   "state": "SC"
+  },
+  "SC_Rocky_Branch_at_Whaley_Street_Columbia": {
+   "huc4": "0305",
+   "level_change": 0.64,
+   "site": "02169506",
+   "state": "SC"
+  },
+  "SC_Waccamaw_River_at_SC_22_below_Longs": {
+   "huc4": "0304",
+   "level_change": 12.57,
+   "site": "02110525",
+   "state": "SC"
+  },
+  "SC_Wando_River_above_Mt_Pleasant": {
+   "huc4": "0305",
+   "level_change": 8.39,
+   "site": "021720698",
+   "state": "SC"
+  },
+  "SD_Antelope_Cr_near_Mission": {
+   "huc4": "1015",
+   "level_change": 2.29,
+   "site": "06463900",
+   "state": "SD"
+  },
+  "SD_Black_Pipe_Creek_near_Belvidere": {
+   "huc4": "1014",
+   "level_change": 4.39,
+   "site": "06447230",
+   "state": "SD"
+  },
+  "SD_Cheyenne_River_at_Red_Shirt": {
+   "huc4": "1012",
+   "level_change": 2.02,
+   "site": "06403700",
+   "state": "SD"
+  },
+  "SD_Cheyenne_River_near_Wasta": {
+   "huc4": "1012",
+   "level_change": 1.82,
+   "site": "06423500",
+   "state": "SD"
+  },
+  "SD_James_River_at_Columbia": {
+   "huc4": "1016",
+   "level_change": 11.2,
+   "site": "06471000",
+   "state": "SD"
+  },
+  "SD_James_River_at_Huron": {
+   "huc4": "1016",
+   "level_change": 2.25,
+   "site": "06476000",
+   "state": "SD"
+  },
+  "SD_James_River_near_Forestburg": {
+   "huc4": "1016",
+   "level_change": 7.72,
+   "site": "06477000",
+   "state": "SD"
+  },
+  "SD_Keya_Paha_River_near_Keyapaha_SD": {
+   "huc4": "1015",
+   "level_change": 1.33,
+   "site": "06464100",
+   "state": "SD"
+  },
+  "SD_Rapid_Creek_above_Canyon_Lake_near_Rapid_City": {
+   "huc4": "1012",
+   "level_change": 1.26,
+   "site": "06412500",
+   "state": "SD"
+  },
+  "SD_Rapid_Creek_at_Rapid_City": {
+   "huc4": "1012",
+   "level_change": 0.68,
+   "site": "06414000",
+   "state": "SD"
+  },
+  "SD_Spearfish_Creek_at_Spearfish": {
+   "huc4": "1012",
+   "level_change": 0.63,
+   "site": "06431500",
+   "state": "SD"
+  },
+  "SD_Stagebarn_Canyon_CR_abv_Elk_CR_nr_Summerset": {
+   "huc4": "1012",
+   "level_change": 0.48,
+   "site": "06425050",
+   "state": "SD"
+  },
+  "SD_White_River_near_White_River": {
+   "huc4": "1014",
+   "level_change": 7.64,
+   "site": "06447450",
+   "state": "SD"
+  },
+  "TX_Blanco_River_at_Crabapple_Road_near_Blanco": {
+   "huc4": "1210",
+   "level_change": 0.68,
+   "site": "08170800",
+   "state": "TX"
+  },
+  "TX_Blanco_River_at_Fischer_Store_Road_near_Fischer": {
+   "huc4": "1210",
+   "level_change": 0.98,
+   "site": "08170950",
+   "state": "TX"
+  },
+  "TX_Blanco_River_at_Wimberley": {
+   "huc4": "1210",
+   "level_change": 1.81,
+   "site": "08171000",
+   "state": "TX"
+  },
+  "TX_Buffalo_Bayou_at_State_HWY_6_near_Addicks": {
+   "huc4": "1204",
+   "level_change": 3.96,
+   "site": "08072600",
+   "state": "TX"
+  },
+  "TX_Canadian_Rv_nr_Amarillo": {
+   "huc4": "1109",
+   "level_change": 3.87,
+   "site": "07227500",
+   "state": "TX"
+  },
+  "TX_Clear_Fk_Trinity_Rv_at_Ft_Worth": {
+   "huc4": "1203",
+   "level_change": 4.68,
+   "site": "08047500",
+   "state": "TX"
+  },
+  "TX_Clear_Fk_Trinity_Rv_nr_Benbrook": {
+   "huc4": "1203",
+   "level_change": 0.99,
+   "site": "08047000",
+   "state": "TX"
+  },
+  "TX_Cottonwood_Ck_at_E_Beltline_Rd_nr_Wilmer": {
+   "huc4": "1203",
+   "level_change": 5.02,
+   "site": "08057468",
+   "state": "TX"
+  },
+  "TX_E_Fk_Trinity_Rv_nr_Crandall": {
+   "huc4": "1203",
+   "level_change": 11.8,
+   "site": "08062000",
+   "state": "TX"
+  },
+  "TX_Elm_Fk_Trinity_Rv_nr_Lewisville": {
+   "huc4": "1203",
+   "level_change": 13.98,
+   "site": "08053000",
+   "state": "TX"
+  },
+  "TX_Langham_Creek_at_Addicks_Reservoir_Outflow_near_Addicks": {
+   "huc4": "1204",
+   "level_change": 5.39,
+   "site": "08073100",
+   "state": "TX"
+  },
+  "TX_Lk_Houston_nr_Sheldon": {
+   "huc4": "1204",
+   "level_change": 2.29,
+   "site": "08072000",
+   "state": "TX"
+  },
+  "TX_Manadas_Creek_Tributary_at_Bristol_Road_near_Laredo": {
+   "huc4": "1308",
+   "level_change": 6.11,
+   "site": "08458980",
+   "state": "TX"
+  },
+  "TX_San_Antonio_River_at_Mitchell_St_San_Antonio": {
+   "huc4": "1210",
+   "level_change": 2.59,
+   "site": "08178050",
+   "state": "TX"
+  },
+  "TX_San_Antonio_Rv_at_Loop_410": {
+   "huc4": "1210",
+   "level_change": 7.12,
+   "site": "08178565",
+   "state": "TX"
+  },
+  "TX_Tenmile_Ck_at_Parkinson_Rd_nr_Ferris": {
+   "huc4": "1203",
+   "level_change": 8.59,
+   "site": "08057466",
+   "state": "TX"
+  },
+  "TX_Trinity_Rv_at_Dallas": {
+   "huc4": "1203",
+   "level_change": 18.51,
+   "site": "08057000",
+   "state": "TX"
+  },
+  "TX_Trinity_Rv_nr_Rosser": {
+   "huc4": "1203",
+   "level_change": 16.19,
+   "site": "08062500",
+   "state": "TX"
+  },
+  "TX_Turtle_Ck_at_Dallas": {
+   "huc4": "1203",
+   "level_change": 1.52,
+   "site": "08056500",
+   "state": "TX"
+  },
+  "TX_W_Fk_San_Jacinto_Rv_nr_Humble": {
+   "huc4": "1204",
+   "level_change": 4.3,
+   "site": "08069500",
+   "state": "TX"
+  },
+  "TX_White_Rk_Ck_at_Greenville_Ave_Dallas": {
+   "huc4": "1203",
+   "level_change": 16.08,
+   "site": "08057200",
+   "state": "TX"
+  },
+  "UT_Bear_R_Bay_Outflow_at_Causeway_Brg_nr_Warren": {
+   "huc4": "1602",
+   "level_change": 2.44,
+   "site": "10010060",
+   "state": "UT"
+  },
+  "UT_North_Fork_Virgin_River_near_Springdale": {
+   "huc4": "1501",
+   "level_change": 5.16,
+   "site": "09405500",
+   "state": "UT"
+  },
+  "UT_UTWSC_RDC": {
+   "huc4": "1501",
+   "level_change": 5.32,
+   "site": "09408400",
+   "state": "UT"
+  },
+  "UT_Weber_River_at_Gateway_UTAH": {
+   "huc4": "1602",
+   "level_change": 1.82,
+   "site": "10136500",
+   "state": "UT"
+  },
+  "VA_ACCOTINK_CREEK_AT_KEENE_MILL_RD_AT_SPRINGFIELD": {
+   "huc4": "0207",
+   "level_change": 5.2,
+   "site": "01654670",
+   "state": "VA"
+  },
+  "VA_Conveyance_Channel_at_Ramsgate_Lane_near_Great_Bridge": {
+   "huc4": "0301",
+   "level_change": 0.52,
+   "site": "0204309906",
+   "state": "VA"
+  },
+  "VA_DEAD_RUN_AT_WHANN_AVENUE_NEAR_MCLEAN": {
+   "huc4": "0207",
+   "level_change": 2.41,
+   "site": "01646305",
+   "state": "VA"
+  },
+  "VA_DIFFICULT_RUN_ABOVE_FOX_LAKE_NEAR_FAIRFAX": {
+   "huc4": "0207",
+   "level_change": 1.01,
+   "site": "01645704",
+   "state": "VA"
+  },
+  "VA_FLATLICK_BRANCH_ABOVE_FROG_BRANCH_AT_CHANTILLY": {
+   "huc4": "0207",
+   "level_change": 2.06,
+   "site": "01656903",
+   "state": "VA"
+  },
+  "VA_James_River_at_Buchanan": {
+   "huc4": "0208",
+   "level_change": 5.44,
+   "site": "02019500",
+   "state": "VA"
+  },
+  "VA_Long_Branch_at_Olley_Lane_near_Fairfax": {
+   "huc4": "0207",
+   "level_change": 0.62,
+   "site": "01654107",
+   "state": "VA"
+  },
+  "VA_Long_Branch_near_Annadale_STREAM": {
+   "huc4": "0207",
+   "level_change": 1.27,
+   "site": "01654500",
+   "state": "VA"
+  },
+  "VA_New_River_near_Galax": {
+   "huc4": "0505",
+   "level_change": 5.56,
+   "site": "03164000",
+   "state": "VA"
+  },
+  "VA_North_Fork_Shenandoah_River_near_Strasburg": {
+   "huc4": "0207",
+   "level_change": 6.05,
+   "site": "01634000",
+   "state": "VA"
+  },
+  "VA_S_F_LITTLE_DIFFICULT_RUN_ABOVE_MOUTH_NR_VIENNA": {
+   "huc4": "0207",
+   "level_change": 0.4,
+   "site": "01645762",
+   "state": "VA"
+  },
+  "VA_Snakeden_Branch_above_Audubon_at_Reston": {
+   "huc4": "0207",
+   "level_change": 0.74,
+   "site": "0164578734",
+   "state": "VA"
+  },
+  "VA_The_Glade_near_Howland_Drive_at_Reston": {
+   "huc4": "0207",
+   "level_change": 0.89,
+   "site": "0164579522",
+   "state": "VA"
+  },
+  "WA_FLETT_CREEK_AT_TACOMA": {
+   "huc4": "1711",
+   "level_change": 1.13,
+   "site": "12091100",
+   "state": "WA"
+  },
+  "WA_LEACH_CR_AT_MEADOW_PARK_GC_AT_UNIVERSITY_PLACE": {
+   "huc4": "1711",
+   "level_change": 0.69,
+   "site": "12091290",
+   "state": "WA"
+  },
+  "WA_Okanogan_River_at_Zosel_Millpond_at_Oroville": {
+   "huc4": "1702",
+   "level_change": 3.54,
+   "site": "12439500",
+   "state": "WA"
+  },
+  "WA_Pend_Oreille_River_at_Newport": {
+   "huc4": "1701",
+   "level_change": 10.57,
+   "site": "12395500",
+   "state": "WA"
+  },
+  "WI_APPLE_RIVER_ABOVE_05341499_AT_PARK_IN_SOMERSET": {
+   "huc4": "0703",
+   "level_change": 2.66,
+   "site": "05341498",
+   "state": "WI"
+  },
+  "WI_Ashwaubenon_Creek_at_Grant_Street_near_West_De_Pere": {
+   "huc4": "0403",
+   "level_change": 9.03,
+   "site": "040850684",
+   "state": "WI"
+  },
+  "WI_Ashwaubenon_Creek_near_Little_Rapids": {
+   "huc4": "0403",
+   "level_change": 6.77,
+   "site": "04085068",
+   "state": "WI"
+  },
+  "WI_Bad_River_at_Odanah": {
+   "huc4": "0401",
+   "level_change": 4.38,
+   "site": "04027595",
+   "state": "WI"
+  },
+  "WI_Badfish_Creek_nr_Cooksville": {
+   "huc4": "0709",
+   "level_change": 1.84,
+   "site": "05430150",
+   "state": "WI"
+  },
+  "WI_Bark_River_near_Rome": {
+   "huc4": "0709",
+   "level_change": 1.93,
+   "site": "05426250",
+   "state": "WI"
+  },
+  "WI_Big_Eau_Pleine_River_at_Stratford": {
+   "huc4": "0707",
+   "level_change": 10.56,
+   "site": "05399500",
+   "state": "WI"
+  },
+  "WI_Big_Rib_River_at_Rib_Falls": {
+   "huc4": "0707",
+   "level_change": 7.63,
+   "site": "05396000",
+   "state": "WI"
+  },
+  "WI_Big_Roche_A_Cri_Creek_at_HWY_G_near_Leola": {
+   "huc4": "0707",
+   "level_change": 1.77,
+   "site": "05401514",
+   "state": "WI"
+  },
+  "WI_Black_Earth_Creek_near_Park_St_Bridge_at_Black_Earth": {
+   "huc4": "0707",
+   "level_change": 2.07,
+   "site": "05406503",
+   "state": "WI"
+  },
+  "WI_Black_River_at_Neillsville": {
+   "huc4": "0704",
+   "level_change": 7.96,
+   "site": "05381000",
+   "state": "WI"
+  },
+  "WI_Black_River_near_Galesville": {
+   "huc4": "0704",
+   "level_change": 8.68,
+   "site": "05382000",
+   "state": "WI"
+  },
+  "WI_Bois_Brule_River_at_Brule": {
+   "huc4": "0401",
+   "level_change": 2.57,
+   "site": "04025500",
+   "state": "WI"
+  },
+  "WI_Cedar_Creek_near_Cedarburg": {
+   "huc4": "0404",
+   "level_change": 5.82,
+   "site": "04086500",
+   "state": "WI"
+  },
+  "WI_Chaffe_Creek_at_HWY_39_near_Coloma": {
+   "huc4": "0403",
+   "level_change": 0.23,
+   "site": "04073240",
+   "state": "WI"
+  },
+  "WI_Chippewa_River_at_Bishops_Bridge_near_Winter": {
+   "huc4": "0705",
+   "level_change": 2.24,
+   "site": "05356000",
+   "state": "WI"
+  },
+  "WI_Chippewa_River_at_Chippewa_Falls": {
+   "huc4": "0705",
+   "level_change": 11.52,
+   "site": "05365500",
+   "state": "WI"
+  },
+  "WI_Chippewa_River_at_Durand": {
+   "huc4": "0705",
+   "level_change": 10.01,
+   "site": "05369500",
+   "state": "WI"
+  },
+  "WI_Chippewa_River_at_Grand_Ave_at_Eau_Claire": {
+   "huc4": "0705",
+   "level_change": 9.01,
+   "site": "05366800",
+   "state": "WI"
+  },
+  "WI_Chippewa_River_below_Dells_Dam_at_Eau_Claire": {
+   "huc4": "0705",
+   "level_change": 11.64,
+   "site": "05365550",
+   "state": "WI"
+  },
+  "WI_Chippewa_River_near_Bruce": {
+   "huc4": "0705",
+   "level_change": 6.67,
+   "site": "05356500",
+   "state": "WI"
+  },
+  "WI_Discovery_Farms_Bioreactor_INLET_near_Kewaunee_AGRIDRAIN": {
+   "huc4": "0403",
+   "level_change": 2.24,
+   "site": "442006087385601",
+   "state": "WI"
+  },
+  "WI_Discovery_Farms_Bioreactor_Outlet_near_Kewaunee_OUTLET_FLUME": {
+   "huc4": "0403",
+   "level_change": 2.44,
+   "site": "442006087385602",
+   "state": "WI"
+  },
+  "WI_Dorn_Creek_at_HWY_M_nr_Waunakee": {
+   "huc4": "0709",
+   "level_change": 2.06,
+   "site": "05427930",
+   "state": "WI"
+  },
+  "WI_Dorn_Creek_at_HWY_Q_near_Waunakee": {
+   "huc4": "0709",
+   "level_change": 2.38,
+   "site": "05427927",
+   "state": "WI"
+  },
+  "WI_Duck_Creek_near_Howard_DOWNSTREAM": {
+   "huc4": "0403",
+   "level_change": 8.06,
+   "site": "04072150",
+   "state": "WI"
+  },
+  "WI_Dutchman_Creek_at_Cyrus_Street_near_Ashwaubenon": {
+   "huc4": "0403",
+   "level_change": 5.19,
+   "site": "04085074",
+   "state": "WI"
+  },
+  "WI_Dutchman_Creek_at_Hansen_Road_at_Ashwaubenon": {
+   "huc4": "0403",
+   "level_change": 5.25,
+   "site": "04085078",
+   "state": "WI"
+  },
+  "WI_East_Branch_Pecatonica_River_near_Blanchardville": {
+   "huc4": "0709",
+   "level_change": 4.72,
+   "site": "05433000",
+   "state": "WI"
+  },
+  "WI_East_River_at_HWY_ZZ_near_Greenleaf": {
+   "huc4": "0403",
+   "level_change": 9.72,
+   "site": "04085108",
+   "state": "WI"
+  },
+  "WI_East_River_at_N_Baird_Street_at_Green_Bay": {
+   "huc4": "0403",
+   "level_change": 3.9,
+   "site": "04085138",
+   "state": "WI"
+  },
+  "WI_Eau_Claire_River_at_Kelly": {
+   "huc4": "0707",
+   "level_change": 7.21,
+   "site": "05397500",
+   "state": "WI"
+  },
+  "WI_Eau_Galle_River_at_Spring_Green": {
+   "huc4": "0705",
+   "level_change": 3.33,
+   "site": "05370000",
+   "state": "WI"
+  },
+  "WI_Flambeau_River_near_Bruce": {
+   "huc4": "0705",
+   "level_change": 7.27,
+   "site": "05360500",
+   "state": "WI"
+  },
+  "WI_Fox_River_at_Berlin": {
+   "huc4": "0403",
+   "level_change": 5.08,
+   "site": "04073500",
+   "state": "WI"
+  },
+  "WI_Fox_River_at_Princeton": {
+   "huc4": "0403",
+   "level_change": 6.03,
+   "site": "04073365",
+   "state": "WI"
+  },
+  "WI_Fox_River_near_New_Munster_NORMAL_LENS": {
+   "huc4": "0712",
+   "level_change": 9.86,
+   "site": "05545750",
+   "state": "WI"
+  },
+  "WI_GLRI_Bioreactor_inlet_near_Duvall_INLET_ARGIDRAIN": {
+   "huc4": "0403",
+   "level_change": 3.52,
+   "site": "444049087424302",
+   "state": "WI"
+  },
+  "WI_GLRI_Bioreactor_outlet_near_Duvall_DITCH": {
+   "huc4": "0403",
+   "level_change": 2.15,
+   "site": "444049087424303",
+   "state": "WI"
+  },
+  "WI_GLRI_East_River_Waterway_SW3_FIELD": {
+   "huc4": "0403",
+   "level_change": 0.24,
+   "site": "441520088045001",
+   "state": "WI"
+  },
+  "WI_GLRI_Phos_Reduction_Agridrain_Inlet_nr_Duvall": {
+   "huc4": "0403",
+   "level_change": 3.51,
+   "site": "444049087424304",
+   "state": "WI"
+  },
+  "WI_Glri_Waterway_Number_6_nr_Morrison": {
+   "huc4": "0403",
+   "level_change": 0.01,
+   "site": "441453087575701",
+   "state": "WI"
+  },
+  "WI_Green_Bay_Oil_Depot": {
+   "huc4": "0403",
+   "level_change": 3.39,
+   "site": "040851385",
+   "state": "WI"
+  },
+  "WI_Green_Lake_Inlet_at_HWY_A_near_Green_Lake_WETLAND": {
+   "huc4": "0403",
+   "level_change": 0.89,
+   "site": "04073468",
+   "state": "WI"
+  },
+  "WI_Hay_River_at_Wheeler": {
+   "huc4": "0705",
+   "level_change": 4.06,
+   "site": "05368000",
+   "state": "WI"
+  },
+  "WI_Honey_Creek_at_Wauwatosa": {
+   "huc4": "0404",
+   "level_change": 2.94,
+   "site": "04087119",
+   "state": "WI"
+  },
+  "WI_JUMP_RIVER_AT_SHELDON": {
+   "huc4": "0705",
+   "level_change": 6.09,
+   "site": "05362000",
+   "state": "WI"
+  },
+  "WI_KD1_FIELD": {
+   "huc4": "0403",
+   "level_change": 0.17,
+   "site": "442405087414401",
+   "state": "WI"
+  },
+  "WI_KD2_FIELD": {
+   "huc4": "0403",
+   "level_change": 0.0,
+   "site": "442155087330001",
+   "state": "WI"
+  },
+  "WI_KK11th": {
+   "huc4": "0404",
+   "level_change": 4.46,
+   "site": "04087159",
+   "state": "WI"
+  },
+  "WI_Kickapoo_River_at_HWY_131_at_Ontario": {
+   "huc4": "0707",
+   "level_change": 6.41,
+   "site": "05407468",
+   "state": "WI"
+  },
+  "WI_Kinnickinnic_River_near_River_Falls_RIVER": {
+   "huc4": "0703",
+   "level_change": 1.43,
+   "site": "05342000",
+   "state": "WI"
+  },
+  "WI_La_Crosse_River_at_HWY_BB_near_Tomah": {
+   "huc4": "0704",
+   "level_change": 3.07,
+   "site": "05382267",
+   "state": "WI"
+  },
+  "WI_La_Crosse_River_at_Sparta": {
+   "huc4": "0704",
+   "level_change": 4.17,
+   "site": "05382325",
+   "state": "WI"
+  },
+  "WI_Lemonweir_River_at_New_Lisbon": {
+   "huc4": "0707",
+   "level_change": 9.86,
+   "site": "05403500",
+   "state": "WI"
+  },
+  "WI_Little_Menomonee_River_near_Freistadt": {
+   "huc4": "0404",
+   "level_change": 5.56,
+   "site": "04087050",
+   "state": "WI"
+  },
+  "WI_Little_Plover_River_near_Plover": {
+   "huc4": "0707",
+   "level_change": 2.32,
+   "site": "05400625",
+   "state": "WI"
+  },
+  "WI_MARENGO_RIVER_AT_REIMER_ROAD_NR_MARENGO": {
+   "huc4": "0401",
+   "level_change": 5.04,
+   "site": "040265981",
+   "state": "WI"
+  },
+  "WI_MT1_FIELD": {
+   "huc4": "0707",
+   "level_change": 0.41,
+   "site": "450157090060701",
+   "state": "WI"
+  },
+  "WI_MT3_STAFF": {
+   "huc4": "0707",
+   "level_change": 0.36,
+   "site": "445557090090601",
+   "state": "WI"
+  },
+  "WI_Manitowoc_River_at_Manitowoc": {
+   "huc4": "0403",
+   "level_change": 5.77,
+   "site": "04085427",
+   "state": "WI"
+  },
+  "WI_Marengo_River_at_Four_Corners_Rd_nr_Mason": {
+   "huc4": "0401",
+   "level_change": 4.11,
+   "site": "040265935",
+   "state": "WI"
+  },
+  "WI_Menomonee_River_at_Wauwatosa": {
+   "huc4": "0404",
+   "level_change": 5.7,
+   "site": "04087120",
+   "state": "WI"
+  },
+  "WI_Milwaukee_River_at_mouth_at_Milwaukee_DOWNSTREAM": {
+   "huc4": "0404",
+   "level_change": 3.46,
+   "site": "04087170",
+   "state": "WI"
+  },
+  "WI_Milwaukee_River_near_Cedarburg": {
+   "huc4": "0404",
+   "level_change": 6.28,
+   "site": "04086600",
+   "state": "WI"
+  },
+  "WI_Nemadji_River_near_South_Superior": {
+   "huc4": "0401",
+   "level_change": 9.86,
+   "site": "04024430",
+   "state": "WI"
+  },
+  "WI_Oak_Creek_at_South_Milwaukee": {
+   "huc4": "0404",
+   "level_change": 5.61,
+   "site": "04087204",
+   "state": "WI"
+  },
+  "WI_Pecatonica_River_at_Martintown": {
+   "huc4": "0709",
+   "level_change": 8.32,
+   "site": "05434500",
+   "state": "WI"
+  },
+  "WI_Peshtigo_River_at_Peshtigo": {
+   "huc4": "0403",
+   "level_change": 9.17,
+   "site": "04069500",
+   "state": "WI"
+  },
+  "WI_Peshtigo_River_at_Porterfield": {
+   "huc4": "0403",
+   "level_change": 3.43,
+   "site": "04069416",
+   "state": "WI"
+  },
+  "WI_Peshtigo_River_near_Wabeno": {
+   "huc4": "0403",
+   "level_change": 4.32,
+   "site": "04067958",
+   "state": "WI"
+  },
+  "WI_Pheasant_Branch_at_Airport_Road_near_Middleton": {
+   "huc4": "0709",
+   "level_change": 0.85,
+   "site": "05427943",
+   "state": "WI"
+  },
+  "WI_Pine_River_below_Pine_River_Powerplant_near_Florence": {
+   "huc4": "0403",
+   "level_change": 6.78,
+   "site": "04064500",
+   "state": "WI"
+  },
+  "WI_Platte_River_near_Rockville": {
+   "huc4": "0706",
+   "level_change": 3.66,
+   "site": "05414000",
+   "state": "WI"
+  },
+  "WI_Potato_River_at_Gurney": {
+   "huc4": "0401",
+   "level_change": 3.91,
+   "site": "04026900",
+   "state": "WI"
+  },
+  "WI_Prairie_River_near_Merrill": {
+   "huc4": "0707",
+   "level_change": 2.3,
+   "site": "05394500",
+   "state": "WI"
+  },
+  "WI_Puchyan_River_Downstream_of_North_Lawson_Driver_near_Green_Lake": {
+   "huc4": "0403",
+   "level_change": 2.31,
+   "site": "04073473",
+   "state": "WI"
+  },
+  "WI_RED_RIVER_AT_MORGAN_ROAD_NEAR_MORGAN": {
+   "huc4": "0403",
+   "level_change": 1.84,
+   "site": "04077630",
+   "state": "WI"
+  },
+  "WI_Red_Cedar_River_near_Colfax": {
+   "huc4": "0705",
+   "level_change": 2.88,
+   "site": "05367500",
+   "state": "WI"
+  },
+  "WI_Rock_River_at_Horicon": {
+   "huc4": "0709",
+   "level_change": 1.36,
+   "site": "05424057",
+   "state": "WI"
+  },
+  "WI_Rock_River_at_Hustisford_WI": {
+   "huc4": "0709",
+   "level_change": 0.65,
+   "site": "05424081",
+   "state": "WI"
+  },
+  "WI_Rock_River_near_Lebanon": {
+   "huc4": "0709",
+   "level_change": 8.1,
+   "site": "05424157",
+   "state": "WI"
+  },
+  "WI_Root_River_Canal_near_Franklin": {
+   "huc4": "0404",
+   "level_change": 7.68,
+   "site": "04087233",
+   "state": "WI"
+  },
+  "WI_Root_River_near_Franklin": {
+   "huc4": "0404",
+   "level_change": 5.57,
+   "site": "04087220",
+   "state": "WI"
+  },
+  "WI_Roy_Creek_at_Roy_Creek_Road_near_Green_Lake": {
+   "huc4": "0403",
+   "level_change": 1.35,
+   "site": "04073458",
+   "state": "WI"
+  },
+  "WI_Sheboygan_River_at_Sheboygan": {
+   "huc4": "0403",
+   "level_change": 6.68,
+   "site": "04086000",
+   "state": "WI"
+  },
+  "WI_Silver_Creek_at_Spaulding_Road_near_Green_Lake": {
+   "huc4": "0403",
+   "level_change": 1.39,
+   "site": "04073466",
+   "state": "WI"
+  },
+  "WI_Silver_Creek_at_State_Highway_21_near_Angelo": {
+   "huc4": "0704",
+   "level_change": 2.8,
+   "site": "05382284",
+   "state": "WI"
+  },
+  "WI_Sixmile_Creek_at_HWY_19_near_Waunakee": {
+   "huc4": "0709",
+   "level_change": 2.66,
+   "site": "05427880",
+   "state": "WI"
+  },
+  "WI_Sixmile_Creek_at_HWY_M_near_Waunakee": {
+   "huc4": "0709",
+   "level_change": 1.88,
+   "site": "05427910",
+   "state": "WI"
+  },
+  "WI_South_Branch_Tenmile_Creek_near_Bancroft": {
+   "huc4": "0707",
+   "level_change": 1.39,
+   "site": "05401034",
+   "state": "WI"
+  },
+  "WI_South_Fork_Pheasant_Branch_at_Deming_Way_at_Middleton": {
+   "huc4": "0709",
+   "level_change": 2.24,
+   "site": "054279465",
+   "state": "WI"
+  },
+  "WI_Spring_Harbor_Storm_Sewer_STAFF_at_Madison": {
+   "huc4": "0709",
+   "level_change": 1.45,
+   "site": "05427965",
+   "state": "WI"
+  },
+  "WI_St_Croix_River_at_Prescott": {
+   "huc4": "0703",
+   "level_change": 5.98,
+   "site": "05344490",
+   "state": "MN"
+  },
+  "WI_St_Croix_River_near_Danbury": {
+   "huc4": "0703",
+   "level_change": 3.85,
+   "site": "05333500",
+   "state": "WI"
+  },
+  "WI_Sugar_River_near_Brodhead": {
+   "huc4": "0709",
+   "level_change": 2.58,
+   "site": "05436500",
+   "state": "WI"
+  },
+  "WI_Swan_Creek_at_Lalor_Road_near_Fitchburg": {
+   "huc4": "0709",
+   "level_change": 3.9,
+   "site": "05429369",
+   "state": "WI"
+  },
+  "WI_Tenmile_Creek_near_Nekoosa": {
+   "huc4": "0707",
+   "level_change": 1.68,
+   "site": "05401050",
+   "state": "WI"
+  },
+  "WI_Trempealeau_River_at_Arcadia": {
+   "huc4": "0704",
+   "level_change": 4.04,
+   "site": "05379400",
+   "state": "WI"
+  },
+  "WI_Underwood_Creek_at_Wauwatosa_ABOVE_WATER_FISH_CAMERA": {
+   "huc4": "0404",
+   "level_change": 3.68,
+   "site": "04087088",
+   "state": "WI"
+  },
+  "WI_Unk_Trib_to_SB_Little_Wolf_River_nr_Ogdensburg": {
+   "huc4": "0403",
+   "level_change": 0.79,
+   "site": "0407991001",
+   "state": "WI"
+  },
+  "WI_White_Creek_at_Spring_Grove_Road_near_Green_Lake": {
+   "huc4": "0403",
+   "level_change": 0.89,
+   "site": "04073462",
+   "state": "WI"
+  },
+  "WI_Wisconsin_River_at_Muscoda": {
+   "huc4": "0707",
+   "level_change": 8.91,
+   "site": "05407000",
+   "state": "WI"
+  },
+  "WI_Wisconsin_River_at_Rainbow_Lake_nr_Lake_Tomahawk": {
+   "huc4": "0707",
+   "level_change": 4.54,
+   "site": "05391000",
+   "state": "WI"
+  },
+  "WI_Wisconsin_River_at_Wisconsin_Rapids": {
+   "huc4": "0707",
+   "level_change": 10.45,
+   "site": "05400760",
+   "state": "WI"
+  },
+  "WI_Wolf_River_at_Langlade": {
+   "huc4": "0403",
+   "level_change": 2.7,
+   "site": "04074950",
+   "state": "WI"
+  },
+  "WI_Wolf_River_at_New_London": {
+   "huc4": "0403",
+   "level_change": 10.56,
+   "site": "04079000",
+   "state": "WI"
+  },
+  "WI_Yahara_River_at_East_Main_St_at_Madison": {
+   "huc4": "0709",
+   "level_change": 3.32,
+   "site": "05428500",
+   "state": "WI"
+  },
+  "WI_Yahara_River_at_Forton_Street_Bridge_at_Stoughton": {
+   "huc4": "0709",
+   "level_change": 0.93,
+   "site": "05429700",
+   "state": "WI"
+  },
+  "WI_Yahara_River_at_Windsor": {
+   "huc4": "0709",
+   "level_change": 2.87,
+   "site": "05427718",
+   "state": "WI"
+  },
+  "WI_Yahara_River_near_Fulton": {
+   "huc4": "0709",
+   "level_change": 3.72,
+   "site": "05430175",
+   "state": "WI"
+  },
+  "WI_Yellow_River_at_Babcock": {
+   "huc4": "0707",
+   "level_change": 12.5,
+   "site": "05402000",
+   "state": "WI"
+  }
+ },
+ "dropped": [
+  "CO_Eagle_River_near_Minturn",
+  "MD_Deer_Creek_at_Eden_Mill_Dam_near_Pylesville",
+  "NJ_Wanaque_River_at_Wanaque",
+  "NY_East_Meadow_Brook_at_Freeport",
+  "NY_Swan_River_at_East_Patchogue",
+  "NY_Valley_Stream_at_Valley_Stream",
+  "NY_West_Branch_Croton_River_near_Carmel",
+  "WI_MT1_FIELD",
+  "WI_MT3_STAFF",
+  "WI_Pheasant_Branch_at_Airport_Road_near_Middleton",
+  "WI_Rock_River_at_Hustisford_WI",
+  "WI_Yahara_River_at_Forton_Street_Bridge_at_Stoughton"
+ ],
+ "final": [
+  "CA_Arroyo_DE_LA_Laguna_A_Corte_Madrid_nr_Pleasanton",
+  "CA_Eel_River_at_Fernbridge",
+  "CA_GUADALUPE_R_ABV_HWY_101_A_SAN_JOSE_CA",
+  "CA_SALINAS_R_NR_BRADLEY_CA",
+  "CA_San_Francisquito_C_A_Stanford_University",
+  "CO_Gunnison_River_at_Cnty_Rd_32_below_Gunnison",
+  "CO_White_River_below_Boise_Creek_near_Rangely",
+  "CO_Yampa_River_at_Steamboat_Springs",
+  "CT_Connecticut_River_at_Thompsonville",
+  "GA_Savannah_River_at_USACE_Dock_at_Savannah",
+  "IA_Big_Sioux_River_at_Akron",
+  "ID_Boise_River_at_Glenwood_Bridge_near_Boise",
+  "ID_Clearwater_River_at_Spalding",
+  "ID_Portneuf_River_at_Pocatello",
+  "ID_Weiser_River_near_Cambridge",
+  "KY_ELKHORN_CREEK_AT_FREEDOM_LANE_AT_JENKINS",
+  "ME_Kennebec_River_at_Calumet_Bridge_at_Augusta",
+  "MI_KALAMAZOO_RIVER_NEAR_ALLEGAN",
+  "MI_Kawkawlin_River_at_State_Park_Dr_at_Bay_City",
+  "MI_Pine_River_at_Pine_River_Road_near_Standish",
+  "MI_Sebewaing_River_at_Center_Street_at_Sebewaing",
+  "MI_St_Marys_River_at_Sault_Ste_Marie",
+  "MN_Kettle_River_below_Sandstone",
+  "MN_Knife_River_Near_Two_Harbors",
+  "MN_Pigeon_River_at_Middle_Falls_nr_Grand_Portage",
+  "MN_RAPID_RIVER_NEAR_BAUDETTE",
+  "MN_Rainy_River_at_Boat_Landing_below_International_Falls",
+  "MN_Snake_River_near_Pine_City",
+  "MN_St_Croix_River_at_Stillwater",
+  "MO_Missouri_River_at_Hermann",
+  "ND_East_Branch_Short_Creek_Reservoir_near_Columbus",
+  "ND_Souris_River_near_Sherwood",
+  "ND_Souris_River_near_Westhope",
+  "NE_Elkhorn_River_at_Waterloo",
+  "NE_Missouri_River_at_Decatur",
+  "NM_Sapello_River_above_Sapello",
+  "NV_Lv_Wash_Blw_Lake_Las_Vegas_nr_Boulder_City",
+  "NV_Steamboat_Ck_at_Steamboat",
+  "NY_East_Branch_Ausable_River_at_Au_Sable_Forks",
+  "NY_Genesee_River_at_Avon_Staff_Gage",
+  "NY_Oneida_River_Near_Euclid_NY",
+  "NY_Owasco_Inlet_below_Aurora_Street_at_Moravia_Staff",
+  "NY_Owasco_Outlet_at_Genesee_St_Auburn",
+  "OH_Black_Fork_Mohican_River_at_Shelby",
+  "OH_Hocking_River_at_Athens",
+  "OH_Touby_Run_at_W_6th_St_at_Mansfield_OH",
+  "OK_Illinois_River_near_Moodys",
+  "OR_Bear_Creek_below_Ashland_Creek_at_Ashland",
+  "OR_Breitenbush_River_above_French_Creek_near_Detroit",
+  "OR_McKenzie_River_near_Vida",
+  "OR_North_Santiam_River_Detroit_Dam_Tailwater",
+  "OR_North_Santiam_River_Upstream",
+  "OR_Willamette_River_at_Harrisburg",
+  "PA_Youghiogheny_River_at_Youghiogheny_River_Dam",
+  "RI_QUONOPAUG_BK_AT_RT_116_NR_NORTH_SCITUATE",
+  "SD_Antelope_Cr_near_Mission",
+  "SD_Keya_Paha_River_near_Keyapaha_SD",
+  "TX_Buffalo_Bayou_at_State_HWY_6_near_Addicks",
+  "TX_Canadian_Rv_nr_Amarillo",
+  "TX_Langham_Creek_at_Addicks_Reservoir_Outflow_near_Addicks",
+  "TX_Lk_Houston_nr_Sheldon",
+  "TX_Manadas_Creek_Tributary_at_Bristol_Road_near_Laredo",
+  "TX_W_Fk_San_Jacinto_Rv_nr_Humble",
+  "UT_North_Fork_Virgin_River_near_Springdale",
+  "UT_UTWSC_RDC",
+  "WA_Pend_Oreille_River_at_Newport",
+  "WI_APPLE_RIVER_ABOVE_05341499_AT_PARK_IN_SOMERSET",
+  "WI_Bad_River_at_Odanah",
+  "WI_Badfish_Creek_nr_Cooksville",
+  "WI_Bark_River_near_Rome",
+  "WI_Bois_Brule_River_at_Brule",
+  "WI_Chippewa_River_at_Bishops_Bridge_near_Winter",
+  "WI_Chippewa_River_at_Chippewa_Falls",
+  "WI_Chippewa_River_at_Durand",
+  "WI_Chippewa_River_at_Grand_Ave_at_Eau_Claire",
+  "WI_Chippewa_River_below_Dells_Dam_at_Eau_Claire",
+  "WI_Chippewa_River_near_Bruce",
+  "WI_Dorn_Creek_at_HWY_M_nr_Waunakee",
+  "WI_Dorn_Creek_at_HWY_Q_near_Waunakee",
+  "WI_East_Branch_Pecatonica_River_near_Blanchardville",
+  "WI_Eau_Galle_River_at_Spring_Green",
+  "WI_Flambeau_River_near_Bruce",
+  "WI_Hay_River_at_Wheeler",
+  "WI_JUMP_RIVER_AT_SHELDON",
+  "WI_Kinnickinnic_River_near_River_Falls_RIVER",
+  "WI_MARENGO_RIVER_AT_REIMER_ROAD_NR_MARENGO",
+  "WI_Marengo_River_at_Four_Corners_Rd_nr_Mason",
+  "WI_Nemadji_River_near_South_Superior",
+  "WI_Pecatonica_River_at_Martintown",
+  "WI_Platte_River_near_Rockville",
+  "WI_Potato_River_at_Gurney",
+  "WI_Red_Cedar_River_near_Colfax",
+  "WI_Rock_River_at_Horicon",
+  "WI_Rock_River_near_Lebanon",
+  "WI_Sixmile_Creek_at_HWY_19_near_Waunakee",
+  "WI_Sixmile_Creek_at_HWY_M_near_Waunakee",
+  "WI_South_Fork_Pheasant_Branch_at_Deming_Way_at_Middleton",
+  "WI_Spring_Harbor_Storm_Sewer_STAFF_at_Madison",
+  "WI_St_Croix_River_at_Prescott",
+  "WI_St_Croix_River_near_Danbury",
+  "WI_Sugar_River_near_Brodhead",
+  "WI_Swan_Creek_at_Lalor_Road_near_Fitchburg",
+  "WI_Yahara_River_at_East_Main_St_at_Madison",
+  "WI_Yahara_River_at_Windsor",
+  "WI_Yahara_River_near_Fulton"
+ ],
+ "left_out": [],
+ "looked_up_basins": {
+  "021695075": "0305",
+  "05355024": "0704"
+ },
+ "practice": [
+  "CO_Colorado_River_above_Roaring_Fork_River_at_Glenwood_Springs",
+  "CO_Colorado_River_at_Windy_Gap_near_Granby",
+  "CO_Colorado_River_below_Baker_Gulch_nr_Grand_Lake",
+  "CO_Colorado_River_near_Cameo",
+  "CO_Roaring_Fork_River_at_Glenwood_Springs",
+  "GA_Withlacoochee_River_at_Skipper_Bridge_Road_near_Bemiss",
+  "IL_Illinois_River_at_Florence",
+  "IL_Illinois_River_at_Henry",
+  "IL_Vermilion_River_near_Danville",
+  "IN_WABASH_RIVER_AT_NEW_HARMONY",
+  "IN_White_River_at_Michigan_Street_at_Indianapolis",
+  "LA_Black_River_at_Jonesville",
+  "LA_Red_River_at_Alexandria",
+  "MD_SWAN_CREEK_AT_SWAN_CREEK",
+  "MD_West_Branch_Herring_Run_at_Idlewylde",
+  "MD_Whitemarsh_Run_at_White_Marsh",
+  "NJ_Big_Brook_near_Marlboro",
+  "NJ_Elizabeth_River_at_Ursino_Lake_at_Elizabeth",
+  "NJ_Hackensack_River_at_New_Milford",
+  "NJ_Hohokus_Brook_at_HoHoKus",
+  "NJ_Lawrence_Brook_at_Westons_Mills",
+  "NJ_Middle_Brook_at_Burnt_Mills",
+  "NJ_Millstone_River_at_Blackwells_Mills",
+  "NJ_North_Branch_Raritan_River_near_Raritan",
+  "NJ_Pascack_Brook_at_Woodcliff_Lake_Outlet_at_Hillsdale",
+  "NJ_Passaic_River_abv_Beatties_Dam_at_Little_Falls",
+  "NJ_Passaic_River_near_Chatham",
+  "NJ_Peckman_River_at_Ozone_Ave_at_Verona",
+  "NJ_Pequannock_River_at_Macopin_Intake_Dam",
+  "NJ_Pompton_River_at_Mountain_View",
+  "NJ_Pompton_River_at_Pompton_Plains",
+  "NJ_Rahway_River_at_Rahway",
+  "NJ_Ramapo_River_above_dam_at_Pompton_Lakes",
+  "NJ_Ramapo_River_at_Dawes_Highway_at_Pompton",
+  "NJ_Ramapo_River_at_Pompton_Lakes",
+  "NJ_Ramapo_River_at_West_Oakland_Avenue_at_Oakland",
+  "NJ_Raritan_River_at_Manville",
+  "NJ_Rockaway_River_at_Main_Street_at_Boonton",
+  "NJ_Rockaway_River_at_Warren_Street_at_Dover",
+  "NJ_Second_River_at_Belleville",
+  "NJ_Stony_Brook_at_Princeton",
+  "NJ_Whippany_River_at_Morristown",
+  "NJ_Whippany_River_near_Morristown",
+  "NY_Bronx_River_at_NY_Botanical_Garden_at_Bronx",
+  "NY_Carlls_River_at_Babylon",
+  "NY_Chenango_River_at_Oxford",
+  "NY_Titicus_River_below_June_Road_at_Salem_Center",
+  "OK_Lake_Hefner_at_Oklahoma_City",
+  "PA_Codorus_Creek_at_Spring_Grove",
+  "PA_Susquehanna_River_at_Towanda",
+  "PA_West_Branch_Susquehanna_River_at_Lewisburg",
+  "SD_Black_Pipe_Creek_near_Belvidere",
+  "SD_White_River_near_White_River",
+  "UT_Bear_R_Bay_Outflow_at_Causeway_Brg_nr_Warren",
+  "UT_Weber_River_at_Gateway_UTAH",
+  "WI_Big_Eau_Pleine_River_at_Stratford",
+  "WI_Big_Rib_River_at_Rib_Falls",
+  "WI_Big_Roche_A_Cri_Creek_at_HWY_G_near_Leola",
+  "WI_Black_Earth_Creek_near_Park_St_Bridge_at_Black_Earth",
+  "WI_Eau_Claire_River_at_Kelly",
+  "WI_Kickapoo_River_at_HWY_131_at_Ontario",
+  "WI_Lemonweir_River_at_New_Lisbon",
+  "WI_Little_Plover_River_near_Plover",
+  "WI_Prairie_River_near_Merrill",
+  "WI_South_Branch_Tenmile_Creek_near_Bancroft",
+  "WI_Tenmile_Creek_near_Nekoosa",
+  "WI_Wisconsin_River_at_Muscoda",
+  "WI_Wisconsin_River_at_Rainbow_Lake_nr_Lake_Tomahawk",
+  "WI_Wisconsin_River_at_Wisconsin_Rapids",
+  "WI_Yellow_River_at_Babcock"
+ ],
+ "refused_sites": {},
+ "train": [
+  "AK_Anchor_River_near_Anchor_Point",
+  "AK_Bradly_River_near_Tidewater_near_Homer",
+  "AK_Glacier_Creek_at_Alyeska_Highway_at_Girdwood",
+  "AK_Kashwitna_River_near_Willow",
+  "AK_Kasilof_River_near_Kasilof",
+  "AK_LOWE_R_AT_RUDLESTON_FALLS_NR_VALDEZ_AK",
+  "AK_Matanuska_River_at_Palmer",
+  "AK_Red_Cloud_River_at_Anton_Larsen_Bay_near_Kodiak",
+  "AK_SHERIDAN_R_NR_CORDOVA_AK",
+  "AK_Salcha_River_near_Salchaket",
+  "AK_TAZLINA_R_NR_GLENNALLEN_AK",
+  "AK_Tanana_River_at_Nenana",
+  "AK_WILLOW_C_NR_WILLOW_AK",
+  "CA_Dutch_Slough_below_Jersey_Island_Road_at_Jersey_Island",
+  "CA_Georgiana_Slough_Salmonid_Migratory_Barrier",
+  "CA_Green_Slough_nr_Courtland",
+  "CA_Merced_River_at_Happy_Isles_Bridge_Yosemite",
+  "CA_Middle_River_at_Middle_River",
+  "CA_Nemeth_Slough_nr_Courtland",
+  "CA_Old_R_A_Bacon_Island",
+  "CO_Big_Thompson_bl_Moraine_Park_nr_Estes_Park",
+  "CO_Clear_Creek_at_Golden",
+  "CO_Plum_Creek_near_Sedalia",
+  "CO_Sand_Creek_at_Mouth_nr_Commerce_City",
+  "DC_ANACOSTIA_RIVER_AT_KENILWORTH_AT_WASHINGTON",
+  "DC_Hickey_Run_at_National_Arboretum_at_Washington",
+  "DC_Rock_Creek_at_Joyce_Rd_Washington",
+  "DC_Watts_Branch_at_Washington",
+  "DE_Brandywine_Creek_at_Wilmington",
+  "DE_Red_Clay_Creek_at_Wooddale",
+  "GA_Chattahoochee_River_at_14th_Street_at_Columbus",
+  "GA_Chattahoochee_River_at_Helen",
+  "GA_Flint_River_at_Albany",
+  "GA_Peachtree_Creek_at_Atlanta",
+  "GA_Sweetwater_Creek_at_Austell",
+  "GA_Yellow_River_near_Snellville",
+  "IL_Salt_Creek_at_Wood_Dale",
+  "IN_Black_Creek_at_Brush_College_Road_near_Harlan_Upstream",
+  "IN_Black_Creek_at_Darling_road_near_Harlan",
+  "IN_Black_Creek_near_Harlan",
+  "IN_Blue_Creek_near_Pleasant_Mills",
+  "IN_Drain_Tile_East_of_Bull_Rapids_Road_near_Harlan_TILE",
+  "IN_KANKAKEE_RIVER_BELOW_USHWY_30_NEAR_HANNA",
+  "IN_Kankakee_River_at_Shelby",
+  "IN_Overland_Flow_East_of_Bull_Rapids_Road_near_Harlan_FIELD",
+  "IN_Spillway_Downstream_of_Dunns_Bridge",
+  "IN_St_Joseph_River_near_Newville",
+  "IN_St_Marys_River_near_Fort_Wayne",
+  "KS_Big_Blue_River_near_Manhattan",
+  "KS_Kansas_River_at_De_Soto",
+  "KS_Kansas_River_at_Wamego",
+  "KY_OHIO_R_US_OF_MCALPINE_DAM_AT_RRB_AT_LOUISVILLE",
+  "KY_S_Fk_Beargrass_Creek_at_E_Oak_St_at_Louisville",
+  "MD_Anacostia_River_Nr_Buzzard_Point_at_Washington_DC",
+  "MD_Beaverdam_Creek_near_Cheverly",
+  "MD_Mattawoman_Creek_near_Pomonkey",
+  "MD_Northeast_Branch_Anacostia_River_at_Riverdale",
+  "MD_Sams_Creek_at_Mckinstrys_Mill",
+  "MD_Sligo_Creek_Near_Takoma_Park",
+  "MI_Clinton_River_at_Moravian_Drive_at_Mount_Clemens_STANDPIPE",
+  "MI_Detroit_River_at_Fort_Wayne_at_Detroit",
+  "MI_East_Branch_St_Joseph_River_at_Territorial_Road_near_Waldron",
+  "MI_Lower_River_Rouge_at_Dearborn",
+  "MI_River_Rouge_at_Detroit_STANDPIPE",
+  "MN_Blue_Earth_River_nr_Rapidan",
+  "MN_Bois_De_Sioux_River_near_Doran",
+  "MN_Bois_de_Sioux_River_near_White_Rock",
+  "MN_Buffalo_River_near_Dilworth",
+  "MN_CLEARWATER_RIVER_AT_RED_LAKE_FALLS_MN",
+  "MN_Cannon_River_at_9th_St_Bridge_in_Cannon_Falls",
+  "MN_Cannon_River_at_Welch_MN",
+  "MN_Cottonwood_River_near_New_Ulm",
+  "MN_Crow_River_at_Rockford_MN",
+  "MN_Des_Moines_River_above_Windom",
+  "MN_Des_Moines_River_at_Jackson",
+  "MN_Elk_River_near_Big_Lake",
+  "MN_High_Island_Creek_near_Henderson",
+  "MN_LITTLE_MINNESOTA_RIVER_NEAR_PEEVER_SD",
+  "MN_Lake_Traverse_Outlet_at_Reservation_Dam_near_Wheaton",
+  "MN_Lake_Traverse_at_Reservation_Dam_near_Wheaton",
+  "MN_Mille_Lacs_Lake_at_Cove_Bay_near_Onamia",
+  "MN_Minnehaha_Creek_at_Hiawatha_Ave_in_Minneapolis",
+  "MN_Minnehaha_Creek_below_Grays_Bay_Dam_in_Minnetonka",
+  "MN_Minnesota_River_at_Mankato",
+  "MN_Minnesota_River_at_Morton",
+  "MN_Minnesota_River_near_Jordan_UPSTREAM",
+  "MN_Mississippi_River_Abv_37th_Ave_NE_in_Fridley",
+  "MN_Mississippi_River_at_HWY_610_in_Brooklyn_Park",
+  "MN_Mississippi_River_at_Red_Wing",
+  "MN_Mississippi_River_at_St_Paul",
+  "MN_Mississippi_River_below_Lock_and_Dam_2_at_Hastings",
+  "MN_Mud_Lake_above_White_Rock_Dam_near_White_Rock",
+  "MN_OTTER_TAIL_RIVER_NEAR_ELIZABETH_MN",
+  "MN_Otter_Tail_River_below_Orwell_Dam_nr_Fergus_Falls",
+  "MN_Pomme_de_Terre_River_at_Appleton",
+  "MN_Prairie_River_near_Taconite",
+  "MN_ROSEAU_RIVER_BELOW_SOUTH_FORK_NEAR_MALUNG_MN",
+  "MN_RUM_RIVER_NEAR_ST_FRANCIS_MN",
+  "MN_Redwood_River_near_Marshall",
+  "MN_Redwood_River_near_Redwood_Falls",
+  "MN_Rice_Creek_below_Old_HWY_8_in_Mounds_View",
+  "MN_Roseau_River_below_State_Ditch_51_near_Caribou",
+  "MN_S_BR_WILD_RICE_RIVER_AT_CO_RD_27_NR_FELTON_MN",
+  "MN_Sauk_River_St_Cloud_UPSTREAM",
+  "MN_Shingle_Creek_at_Queen_Ave_in_Minneapolis",
+  "MN_Snake_River_above_Warren",
+  "MN_Sprague_Creek_near_Sprague_Manitoba_Canada",
+  "MN_Thief_River_near_Thief_River_Falls",
+  "MN_WHETSTONE_RIVER_NEAR_BIG_STONE_CITY_SD",
+  "MN_YELLOW_BANK_RIVER_NEAR_ODESSA_MN",
+  "MT_Yellowstone_River_at_Miles_City",
+  "NC_Briar_Creek_at_Providence_Road_at_Charlotte",
+  "NC_Briar_Creek_near_Charlotte",
+  "NC_French_Broad_River_at_Asheville",
+  "NC_Little_Hope_Creek_at_Seneca_Place_at_Charlotte",
+  "NC_Little_Sugar_Creek_at_Medical_Center_Dr_at_Charlotte",
+  "NC_McMullen_Creek_at_Lincrest_Place_at_Charlotte",
+  "NC_Oconaluftee_River_at_Birdtown",
+  "NC_South_Buffalo_Creek_near_Pomona",
+  "NC_Walnut_Creek_at_South_State_Street_at_Raleigh",
+  "ND_Cherry_Creek_on_State_Highway_23_near_Schafer",
+  "ND_Crooked_Creek_near_Emerson",
+  "ND_Little_Missouri_River_at_Marmarth",
+  "ND_Little_Missouri_River_near_Watford_City",
+  "ND_Missouri_River_at_Bismarck",
+  "ND_Missouri_River_below_Mandan",
+  "ND_Red_River_of_the_North_at_Fargo",
+  "ND_White_Earth_River_above_Mouth_near_Manitou",
+  "NE_Platte_River_at_Louisville",
+  "NE_Platte_River_at_North_Bend",
+  "NE_Platte_River_near_Ashland",
+  "NE_Platte_River_near_Duncan",
+  "NE_Platte_River_near_Fremont",
+  "NE_Platte_River_near_Grand_Island",
+  "NE_Platte_River_near_Leshara",
+  "NE_Platte_River_near_Overton",
+  "NE_Platte_River_near_Schuyler",
+  "NJ_Assunpink_Creek_near_Clarksville",
+  "NJ_Delaware_River_at_Belvidere",
+  "NJ_Delaware_River_at_Lambertville_NJ",
+  "NJ_Delaware_River_at_Montague",
+  "NJ_Delaware_River_at_Trenton",
+  "NJ_Great_Egg_Harbor_River_at_Folsom",
+  "NJ_Lake_Hopatcong_at_Landing",
+  "NJ_Manasquan_River_near_Allenwood",
+  "NJ_North_Branch_Rancocas_Creek_at_Pemberton",
+  "NJ_Oswego_River_at_Harrisville",
+  "NJ_Paulins_Kill_at_Blairstown",
+  "NJ_Pequest_River_at_Pequest",
+  "NJ_Salem_River_at_Woodstown",
+  "NJ_Shabakunk_C_at_Sylva_Lake_Dam_at_Ewingville",
+  "NM_Pecos_River_near_Acme",
+  "NM_RIO_RUIDOSO_AT_RUIDOSO",
+  "NM_Rio_Ruidoso_at_Hollywood",
+  "NM_Storrie_Lake_Diversion_near_Montezuma",
+  "NY_Beaver_Kill_Cooks_Falls",
+  "NY_Beaver_Kill_at_Mount_Tremper",
+  "NY_Canajoharie_Creek_near_Canajoharie",
+  "NY_Chestnut_Creek_at_Grahamsville",
+  "NY_Chestnut_Creek_at_Mouth_at_Grahamsville",
+  "NY_Cobleskill_Creek_at_South_Grand_Street_at_Cobleskill",
+  "NY_Delaware_River_at_Callicoon",
+  "NY_Delaware_River_at_Port_Jervis",
+  "NY_Dry_Brook_at_Arkville",
+  "NY_East_Branch_Delaware_River_at_Margaretville",
+  "NY_Gumaer_Brook_near_Wurtsboro",
+  "NY_Hudson_River_at_Fort_Edward",
+  "NY_Hudson_River_near_Newcomb",
+  "NY_Little_Schoharie_Creek_near_Middleburgh",
+  "NY_MOHAWK_RIVER_AT_COHOES_NY",
+  "NY_MOHAWK_RIVER_AT_LOCK_9_AT_ROTTERDAM_JUNCTION_HOME_VIEW",
+  "NY_Mine_Kill_near_North_Blenheim",
+  "NY_Mohawk_River_at_Freemans_Bridge_at_Schenectady",
+  "NY_Mohawk_River_at_Lock_8_near_Schenectady",
+  "NY_Mohawk_River_at_Rexford",
+  "NY_Mohawk_River_at_Vischer_Ferry_Dam",
+  "NY_Mongaup_River_at_Mongaup_Valley",
+  "NY_Neversink_River_at_Godeffroy",
+  "NY_Neversink_River_at_Neversink",
+  "NY_Neversink_River_near_Claryville_THERMAL",
+  "NY_Normans_Kill_at_Albany",
+  "NY_Rondout_Creek_at_Rondout",
+  "NY_Rondout_Creek_near_Lowes_Corners",
+  "NY_Schoharie_Creek_at_Prattsville_Upstream_View",
+  "NY_Schoharie_Creek_near_Lexington",
+  "NY_Sheldrake_Stream_at_Thompsonville",
+  "NY_Town_Brook_southeast_of_Hobart",
+  "NY_Willowemoc_Creek_near_Livingston_Manor",
+  "OH_Auglaize_River_near_Defiance",
+  "OH_Auglaize_River_near_Fort_Jennings",
+  "OH_Bean_Creek_at_Powers",
+  "OH_Big_Creek_near_Brooklyn",
+  "OH_Blanchard_River_near_Dupont",
+  "OH_Chagrin_River_at_Willoughby",
+  "OH_Chippewa_Ck_in_Chippewa_Met_Pk_near_Brecksville",
+  "OH_Clover_Groff_Ditch_below_Alton",
+  "OH_Cuyahoga_River_at_Jaite",
+  "OH_Cuyahoga_River_at_Rivergate_Park_at_Cleveland",
+  "OH_Doan_Brook_at_Mlk_Jr_Dr_at_Cleveland",
+  "OH_Eagle_Creek_above_Findlay",
+  "OH_Euclid_Creek_at_Cleveland",
+  "OH_Little_Auglaize_River_at_Melrose",
+  "OH_Little_Flatrock_Creek_near_Junction",
+  "OH_Little_Miami_River_at_Milford",
+  "OH_Maumee_River_at_Antwerp",
+  "OH_Maumee_River_at_Waterville",
+  "OH_Maumee_River_near_Defiance",
+  "OH_Ottawa_River_near_Kalida",
+  "OH_Outflow_tile_to_bioreactor_near_Mark_Center_STREAM",
+  "OH_Platter_Creek_near_Sherwood",
+  "OH_Rocky_River_near_Berea",
+  "OH_St_Marys_River_at_Walcot_Street_at_Willshire",
+  "OH_Tiffin_River_near_Evansport",
+  "OH_Unnamed_Tributary_above_wetland_near_Winn_Road_near_Defiance_CULVERT",
+  "OH_West_Branch_St_Joseph_River_near_Nettle_Lake",
+  "PA_Allegheny_River_at_Franklin",
+  "PA_Brandywine_Creek_at_Chadds_Ford",
+  "PA_East_Branch_Brandywine_Creek_below_Downingtown",
+  "PA_Oil_Creek_at_Rouseville",
+  "PA_Perkiomen_Creek_at_Graterford",
+  "PA_Pine_Creek_at_Grant_Avenue_at_Etna",
+  "PA_Schuylkill_River_at_Conshohocken",
+  "PA_Vivotek_Schuylkill_River_at_Philadelphia",
+  "SC_CROOKED_CREEK_BELOW_N_MARLBORO_ST_AT_BENNETTSVILLE",
+  "SC_Congaree_River_at_US_HWY_601_near_Fort_Motte",
+  "SC_Lake_Moultrie_Tailrace_Canal_at_Moncks_Corner",
+  "SC_Little_Pee_Dee_River_at_Galivants_Ferry",
+  "SC_Pee_Dee_River_at_Georgetown",
+  "SC_Rocky_Branch_at_Whaley_Street_Columbia",
+  "SC_Waccamaw_River_at_SC_22_below_Longs",
+  "SC_Wando_River_above_Mt_Pleasant",
+  "SD_Cheyenne_River_at_Red_Shirt",
+  "SD_Cheyenne_River_near_Wasta",
+  "SD_James_River_at_Columbia",
+  "SD_James_River_at_Huron",
+  "SD_James_River_near_Forestburg",
+  "SD_Rapid_Creek_above_Canyon_Lake_near_Rapid_City",
+  "SD_Rapid_Creek_at_Rapid_City",
+  "SD_Spearfish_Creek_at_Spearfish",
+  "SD_Stagebarn_Canyon_CR_abv_Elk_CR_nr_Summerset",
+  "TX_Blanco_River_at_Crabapple_Road_near_Blanco",
+  "TX_Blanco_River_at_Fischer_Store_Road_near_Fischer",
+  "TX_Blanco_River_at_Wimberley",
+  "TX_Clear_Fk_Trinity_Rv_at_Ft_Worth",
+  "TX_Clear_Fk_Trinity_Rv_nr_Benbrook",
+  "TX_Cottonwood_Ck_at_E_Beltline_Rd_nr_Wilmer",
+  "TX_E_Fk_Trinity_Rv_nr_Crandall",
+  "TX_Elm_Fk_Trinity_Rv_nr_Lewisville",
+  "TX_San_Antonio_River_at_Mitchell_St_San_Antonio",
+  "TX_San_Antonio_Rv_at_Loop_410",
+  "TX_Tenmile_Ck_at_Parkinson_Rd_nr_Ferris",
+  "TX_Trinity_Rv_at_Dallas",
+  "TX_Trinity_Rv_nr_Rosser",
+  "TX_Turtle_Ck_at_Dallas",
+  "TX_White_Rk_Ck_at_Greenville_Ave_Dallas",
+  "VA_ACCOTINK_CREEK_AT_KEENE_MILL_RD_AT_SPRINGFIELD",
+  "VA_Conveyance_Channel_at_Ramsgate_Lane_near_Great_Bridge",
+  "VA_DEAD_RUN_AT_WHANN_AVENUE_NEAR_MCLEAN",
+  "VA_DIFFICULT_RUN_ABOVE_FOX_LAKE_NEAR_FAIRFAX",
+  "VA_FLATLICK_BRANCH_ABOVE_FROG_BRANCH_AT_CHANTILLY",
+  "VA_James_River_at_Buchanan",
+  "VA_Long_Branch_at_Olley_Lane_near_Fairfax",
+  "VA_Long_Branch_near_Annadale_STREAM",
+  "VA_New_River_near_Galax",
+  "VA_North_Fork_Shenandoah_River_near_Strasburg",
+  "VA_S_F_LITTLE_DIFFICULT_RUN_ABOVE_MOUTH_NR_VIENNA",
+  "VA_Snakeden_Branch_above_Audubon_at_Reston",
+  "VA_The_Glade_near_Howland_Drive_at_Reston",
+  "WA_FLETT_CREEK_AT_TACOMA",
+  "WA_LEACH_CR_AT_MEADOW_PARK_GC_AT_UNIVERSITY_PLACE",
+  "WA_Okanogan_River_at_Zosel_Millpond_at_Oroville",
+  "WI_Ashwaubenon_Creek_at_Grant_Street_near_West_De_Pere",
+  "WI_Ashwaubenon_Creek_near_Little_Rapids",
+  "WI_Black_River_at_Neillsville",
+  "WI_Black_River_near_Galesville",
+  "WI_Cedar_Creek_near_Cedarburg",
+  "WI_Chaffe_Creek_at_HWY_39_near_Coloma",
+  "WI_Discovery_Farms_Bioreactor_INLET_near_Kewaunee_AGRIDRAIN",
+  "WI_Discovery_Farms_Bioreactor_Outlet_near_Kewaunee_OUTLET_FLUME",
+  "WI_Duck_Creek_near_Howard_DOWNSTREAM",
+  "WI_Dutchman_Creek_at_Cyrus_Street_near_Ashwaubenon",
+  "WI_Dutchman_Creek_at_Hansen_Road_at_Ashwaubenon",
+  "WI_East_River_at_HWY_ZZ_near_Greenleaf",
+  "WI_East_River_at_N_Baird_Street_at_Green_Bay",
+  "WI_Fox_River_at_Berlin",
+  "WI_Fox_River_at_Princeton",
+  "WI_Fox_River_near_New_Munster_NORMAL_LENS",
+  "WI_GLRI_Bioreactor_inlet_near_Duvall_INLET_ARGIDRAIN",
+  "WI_GLRI_Bioreactor_outlet_near_Duvall_DITCH",
+  "WI_GLRI_East_River_Waterway_SW3_FIELD",
+  "WI_GLRI_Phos_Reduction_Agridrain_Inlet_nr_Duvall",
+  "WI_Glri_Waterway_Number_6_nr_Morrison",
+  "WI_Green_Bay_Oil_Depot",
+  "WI_Green_Lake_Inlet_at_HWY_A_near_Green_Lake_WETLAND",
+  "WI_Honey_Creek_at_Wauwatosa",
+  "WI_KD1_FIELD",
+  "WI_KD2_FIELD",
+  "WI_KK11th",
+  "WI_La_Crosse_River_at_HWY_BB_near_Tomah",
+  "WI_La_Crosse_River_at_Sparta",
+  "WI_Little_Menomonee_River_near_Freistadt",
+  "WI_Manitowoc_River_at_Manitowoc",
+  "WI_Menomonee_River_at_Wauwatosa",
+  "WI_Milwaukee_River_at_mouth_at_Milwaukee_DOWNSTREAM",
+  "WI_Milwaukee_River_near_Cedarburg",
+  "WI_Oak_Creek_at_South_Milwaukee",
+  "WI_Peshtigo_River_at_Peshtigo",
+  "WI_Peshtigo_River_at_Porterfield",
+  "WI_Peshtigo_River_near_Wabeno",
+  "WI_Pine_River_below_Pine_River_Powerplant_near_Florence",
+  "WI_Puchyan_River_Downstream_of_North_Lawson_Driver_near_Green_Lake",
+  "WI_RED_RIVER_AT_MORGAN_ROAD_NEAR_MORGAN",
+  "WI_Root_River_Canal_near_Franklin",
+  "WI_Root_River_near_Franklin",
+  "WI_Roy_Creek_at_Roy_Creek_Road_near_Green_Lake",
+  "WI_Sheboygan_River_at_Sheboygan",
+  "WI_Silver_Creek_at_Spaulding_Road_near_Green_Lake",
+  "WI_Silver_Creek_at_State_Highway_21_near_Angelo",
+  "WI_Trempealeau_River_at_Arcadia",
+  "WI_Underwood_Creek_at_Wauwatosa_ABOVE_WATER_FISH_CAMERA",
+  "WI_Unk_Trib_to_SB_Little_Wolf_River_nr_Ogdensburg",
+  "WI_White_Creek_at_Spring_Grove_Road_near_Green_Lake",
+  "WI_Wolf_River_at_Langlade",
+  "WI_Wolf_River_at_New_London"
+ ]
+}
