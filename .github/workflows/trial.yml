@@ -2,7 +2,10 @@ name: Trial of the daily check
 
 on:
   schedule:
-    - cron: "30 19 * * *" # late morning in Alaska, early afternoon in Maine
+    # 4:47 PM on the West Coast in winter. Midday is over at every camera, and the
+    # gauges' readings, which arrive about an hour late, are in. The date by the sun
+    # is still the same at every camera for more than three hours, if GitHub is late.
+    - cron: "47 0 * * *"
   workflow_dispatch:
 
 permissions:
