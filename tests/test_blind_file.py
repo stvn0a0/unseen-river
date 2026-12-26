@@ -1,4 +1,4 @@
-"""The file Steven plays before anyone has seen the answers."""
+"""The file I play once, before I see any answer."""
 
 import base64
 import importlib.util

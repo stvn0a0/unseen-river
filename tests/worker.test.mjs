@@ -84,7 +84,7 @@ test("the totals can be read, and are kept for a minute", async () => {
   assert.deepEqual(await reply.json(), { [ID]: { a: 0, b: 1, unsure: 0 } });
 });
 
-test("the day's guesses stop well before the account's shared limit of 100,000 written rows", async () => {
+test("the day's guesses stop well before the database's daily limit", async () => {
   assert.ok(DAILY * 2 <= 50_000); // each guess writes two rows
   const env = setup();
   await post(env, { pair: ID, choice: "A" });
