@@ -28,7 +28,7 @@ def made_up(count=12):
                           model="BA"[n % 2] if wrong else higher, confidence=0.55 if wrong else 0.93, sure=not wrong,
                           steven=higher))
     return dict(opening="pair5", played=count, removed={}, steven=dict(right=count, wrong=0, unsure=0),
-                model=dict(right=8, wrong=4), pairs=pairs)
+                model=dict(right=8, wrong=4, right_where_i_answered=8), pairs=pairs)
 
 
 def photo(path, words, color, size=(720, 405)):

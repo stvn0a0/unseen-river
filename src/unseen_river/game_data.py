@@ -123,7 +123,8 @@ def build(pairs: list[dict], answers: dict, remove: dict, scores: dict, judge, p
         opening=max(shown, key=lambda item: item["gap_ft"])["id"], played=len(pairs),
         removed=dict(sorted(collections.Counter(remove.values()).items())),
         steven={key: mine[key] for key in ("right", "wrong", "unsure")},
-        model=dict(right=right, wrong=len(shown) - right), pairs=shown)
+        model=dict(right=right, wrong=len(shown) - right, right_where_i_answered=sum(
+            item["model"] == item["higher"] for item in shown if item["steven"] != "?")), pairs=shown)
 
 
 def worst_answers(cams: list, scores: dict[str, list[float]], close: dict[str, float], judge, count: int = 5) -> list[dict]:

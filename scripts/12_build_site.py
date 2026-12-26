@@ -123,6 +123,8 @@ def build(result: dict, split: dict, game: dict, failures: list[dict]) -> str:
         practice_right=f"{100 * sure['practice']['accuracy']:.0f}", captions=f"{abs(captions):.3f}",
         failures=figures(failures), kept=sum(game["steven"].values()), steven_right=game["steven"]["right"],
         steven_unsure=game["steven"]["unsure"], model_right=game["model"]["right"],
+        steven_answered=game["steven"]["right"] + game["steven"]["wrong"],
+        model_answered=game["model"]["right_where_i_answered"],
         played=game["played"], removed=removals(game["removed"], game["played"])))
 
 

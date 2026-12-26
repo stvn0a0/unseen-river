@@ -58,10 +58,10 @@ def test_the_gauge_says_which_is_higher_and_by_how_much(judge):
 def test_my_score_and_the_models_count_the_same_pairs(judge):
     data = build(judge)
     assert data["steven"] == dict(right=2, wrong=1, unsure=1)
-    assert data["model"] == dict(right=3, wrong=1)
+    assert data["model"] == dict(right=3, wrong=1, right_where_i_answered=2)  # not on the one I passed on
     data = build(judge, remove={"pair3": "face"})
     assert data["steven"] == dict(right=2, wrong=0, unsure=1)
-    assert data["model"] == dict(right=2, wrong=1)
+    assert data["model"] == dict(right=2, wrong=1, right_where_i_answered=1)
 
 
 def test_removed_pairs_are_gone_and_counted(judge):

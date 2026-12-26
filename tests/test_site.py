@@ -16,7 +16,7 @@ _SPEC.loader.exec_module(script)
 RESULT = json.loads((ROOT / "results" / "final" / "result.json").read_bytes())
 SPLIT = json.loads((ROOT / "rules" / "split.json").read_bytes())
 GAME = dict(opening="p1", played=70, removed=dict(face=1, view=2), steven=dict(right=41, wrong=20, unsure=6),
-            model=dict(right=52, wrong=15), pairs=[dict(id="p1")])
+            model=dict(right=52, wrong=15, right_where_i_answered=47), pairs=[dict(id="p1")])
 FAILURE = dict(cam_id="WI_Bad_River", river="Bad River", state="Wisconsin", right_of_100=51, model="B", higher="A",
                confidence=0.93, gap_ft=2.14, date_a="2026-03-01", date_b="2026-03-10", photo_a="fail-1-a.webp",
                photo_b="fail-1-b.webp")
@@ -75,7 +75,8 @@ def test_nothing_is_left_to_fill_in():
 def test_my_score_and_the_removed_pairs_are_told():
     text = words(build())
     assert "I played all 70 pairs once, before I had seen any answer. Of the 67 that stayed, I got 41 right" in text
-    assert "The model got 52" in text
+    assert "The model has to answer every pair, and got 52" in text
+    assert "On the 61 I answered, it got 47 to my 41." in text
     assert "I removed 3 of the 70 afterward: 1 for a face, 2 for a view nobody could judge." in text
 
 
@@ -139,3 +140,14 @@ def test_the_footer_says_what_this_is_not():
 def test_the_browser_is_told_to_load_nothing_else():
     headers = (ROOT / "site" / "_headers").read_text(encoding="utf-8")
     assert "default-src 'self'" in headers and "unsafe" not in headers and "frame-ancestors 'none'" in headers
+
+
+def test_the_saved_page_is_that_of_the_saved_data():
+    site = ROOT / "site"
+    game, failures = (json.loads((site / "data" / name).read_bytes()) for name in ("game.json", "failures.json"))
+    assert (site / "index.html").read_text(encoding="utf-8") == build(game=game, failures=failures)
+    ids = [pair["id"] for pair in game["pairs"]]
+    assert (ROOT / "worker" / "pairs.js").read_text(encoding="utf-8") == f"export default {json.dumps(ids)};\n"
+    wanted = {f"{pair}-{side}{kind}.webp" for pair in ids for side in "ab" for kind in ("", "-original")}
+    wanted |= {item[f"photo_{side}"] for item in failures for side in "ab"}
+    assert {path.name for path in (site / "photos").iterdir()} == wanted
