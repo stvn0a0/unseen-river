@@ -4,10 +4,23 @@
 one shows higher water. I trained it on 324 US river cameras, then tested it once on 105 cameras in river basins it
 had never seen. The government's own gauges were the judge.
 
-**[Play against the model: river.stvn0a0.dev](https://river.stvn0a0.dev)**
+**[Play against the model: river.stvn0a0.dev](https://river.stvn0a0.dev)** ·
+**[Read the case study](https://stvn0a0.dev/work/unseen-river/)**
 
 **The answer: it can, more often than not.** When both photos are from about the same time of year, it puts 74 of
-100 pairs in the right order. Guessing gets 50, and going by the time of year gets 56.
+100 pairs in the right order on the middle camera (95% range 72 to 76). Guessing gets 50, and going by the time of
+year gets 56. On 15 of the 105 cameras it barely beats guessing.
+
+**The hard part is not being fooled.** Many rivers are high in spring, so a model could score well just by noticing
+green leaves. That's why the main score only compares photos from
+[about the same time of year](#why-the-same-time-of-year-matters).
+
+**What I built:** the code that collects the photos and gauge readings, the split that keeps whole river basins apart,
+the training on pairs of photos, a one-time test with rules locked beforehand, and the game. **Off the shelf:** the
+DINOv2 vision model I started from, the text detector that finds the dates on photos (RapidOCR), the model that
+measures the amount of water (BEiT), and the photos and gauge readings themselves.
+
+**To check it:** play the game, or [work out the 74 from the saved results](#check-the-numbers) with plain Python.
 
 ![Pairs in the right order, out of 100, on cameras the model never saw. Trained model 74, small trained layer 68, amount of water in the picture 59, time of year with nearby cameras 56, time of year 54, brightness and color 50.](docs/images/result.svg)
 
@@ -45,13 +58,14 @@ barely helps.
 
 - **Some rivers fool it.** On 15 of the 105 cameras it is barely better than guessing: fewer than 60 of 100 pairs
   right.
-- **Cameras that moved are harder.** On the 11 whose view shifted during the period, it gets about 65 of 100.
+- **Cameras that moved are harder.** On the 11 whose view shifted during the period, it gets about 65 of 100,
+  against 75 on the 83 that didn't move. With only 11 cameras that is uncertain (95% range 61 to 78).
 - **It gives an order, not a level.** It can't say how many feet the water rose, and it isn't a flood warning.
-- **It is slightly too sure of itself on new rivers.** It can say "cannot tell". It then answers 76 of 100 pairs and
-  gets 77 of 100 of those right. On the practice cameras that was 80.
+- **It is slightly too sure of itself on new cameras.** It can say "cannot tell". It then answers 76 of 100 pairs and
+  gets 77 of 100 of those right. The cutoff was set on the practice cameras to get 80 right there.
 - **Daytime only.** All photos are from about 10 AM to 3 PM, from June 2025 to December 2026.
-- **The painting isn't perfect.** About 1 of 100 photos I checked still had a faint date, mostly from the same few
-  cameras.
+- **The painting isn't perfect.** About 1 of 100 photos checked by eye still had a faint date, mostly from the same
+  few cameras.
 
 ## How it works
 
@@ -77,7 +91,22 @@ The [design](docs/design.md) has every decision, and [earlier work](docs/prior-w
 
 Photos and gauge readings are from the US Geological Survey. The core idea, one network tested on cameras it never
 saw, was published by Vandaele and others in 2023 and tested on 4 cameras. RiverSight reads levels in feet on many of
-these US cameras by fitting each one to its own history. What is new here is the size of the test on unseen cameras.
+these US cameras by fitting each one to its own history. What is new here, as far as I could find, is the size of
+the test on unseen cameras ([my search](docs/prior-work.md)).
+
+## Check the numbers
+
+This needs only a copy of the repo and Python 3. It takes the model's saved score on each camera and works out the 74:
+
+```sh
+python -c "import json, statistics as s; r = json.load(open('results/final/result.json')); print(50 + 50 * s.median(x['close_date'] for x in r['scores'] if x['method'] == 'finetuned'))"
+```
+
+It prints `74.41585329784087`. `python scripts/08_chart.py` draws the chart above again from the same file, and
+`git status` should then show no change.
+
+This checks only the last step. The scores themselves can't be worked out again from the repo alone, because the
+photos, the gauge readings and the trained model aren't in it.
 
 ## Install
 
@@ -96,18 +125,30 @@ should print `2.14.1+cu130 13.0`, the PyTorch version and its CUDA version:
 .venv/Scripts/python -c "import torch; print(torch.__version__, torch.version.cuda)"
 ```
 
+I have only installed it on Windows. PyTorch is a 2 GB download, and the finished `.venv` takes about 4 GB.
+
 To refresh the pins, install into a new `.venv` without `-c constraints.txt`, run the tests, and put what
 `.venv/Scripts/python -m pip freeze --exclude-editable` prints in place of the list. With other versions, scores can
 differ slightly from the ones in `results/`.
 
 The steps are the numbered files in `scripts/`, in order. Each says at the top what it does and what it needs. The
-photos (about 11 GB) and the trained models are not in this repo.
+photos (about 11 GB, and 18 GB more for the covered copies), the gauge readings and the trained models are not in this
+repo.
+
+Repeating the training needs an NVIDIA graphics card with 12 GB free. I used an RTX 4080 SUPER, where all the
+fine-tuning was estimated at 24 hours at most ([timing](results/practice/timing.md)). Collecting the gauge readings
+was estimated at one to three nights ([design](docs/design.md)).
 
 ## Test
 
 ```sh
 .venv/Scripts/python -m pytest
 ```
+
+Allow 15 minutes. The tests need no graphics card, photos or model downloads. On December 27, 2026 all passed: 924, and
+5 more were skipped because they only check the live page. The page's tests need Microsoft Edge and Node, and are
+skipped without them. `.venv/Scripts/python -m pytest tests/test_score.py tests/test_split.py` is a quick start: it
+checks only the scoring and the split.
 
 ## License
 
