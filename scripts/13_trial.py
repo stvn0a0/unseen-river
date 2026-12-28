@@ -2,8 +2,8 @@
 
     python scripts/13_trial.py [--now 2026-12-28T19:30]
 
-A trial for the live record. It asks for every final camera's photo of the day
-and the gauge reading next to it, and prints one line. It downloads no photo,
+A trial for the live record. It asks for every final camera's photo of the last
+finished day and the gauge reading next to it, and prints one line. It downloads no photo,
 runs no model and saves nothing. It needs only Python.
 """
 
@@ -11,7 +11,7 @@ import argparse
 import json
 import sys
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +29,7 @@ def look(client: usgs.Client, cameras: list[dict], now: datetime) -> dict:
     photos, trouble = {}, 0
     for camera in cameras:
         try:
-            names = client.photo_names(camera["cam_id"], now - timedelta(hours=12), now)
+            names = client.photo_names(camera["cam_id"], now - daily.LOOK_BACK, now)
         except usgs.RateLimited:
             raise
         except Exception as error:  # one camera's trouble is counted, and the others go on
@@ -39,7 +39,7 @@ def look(client: usgs.Client, cameras: list[dict], now: datetime) -> dict:
         if photo := daily.photo_of_the_day(names, camera["lon"], now):
             photos[camera["site"]] = photo[0]
     levels = daily.readings_of(client, {camera["site"]: camera["series_id"] for camera in cameras},
-                               now - timedelta(hours=12), now + daily.NEAREST)
+                               now - daily.LOOK_BACK, now)
     both = sum(daily.level_at(time, levels[site]) is not None for site, time in photos.items())
     return dict(cameras=len(cameras), photos=len(photos), both=both, trouble=trouble)
 

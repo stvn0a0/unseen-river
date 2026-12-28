@@ -5,11 +5,13 @@ All times are UTC without a zone.
 """
 
 import math
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from unseen_river import usgs
 
 MIDDAY_HOURS = range(10, 15)  # by the sun at the camera, as in training
+SETTLED = timedelta(hours=17)  # by the sun: midday ends at 15, and readings arrive up to an hour and a half late
+LOOK_BACK = timedelta(hours=32)  # from any moment, this reaches the start of the last finished midday
 NEAREST = timedelta(minutes=30)  # between a photo and its reading, at most
 AT_ONCE = 60  # gauges asked for in one request
 
@@ -22,11 +24,19 @@ def taken_at(name: str) -> datetime | None:
         return None
 
 
+def finished_day(lon: float, now: datetime) -> date:
+    """The last day whose midday is over at the camera, by the sun, with its readings in.
+
+    It stays the same for 24 hours, so a run that starts hours late looks at the same day.
+    """
+    return (now + timedelta(hours=lon / 15) - SETTLED).date()
+
+
 def photo_of_the_day(names: list[str], lon: float, now: datetime) -> tuple[datetime, str] | None:
-    """The newest photo taken around midday today, by the sun at the camera."""
-    sun = timedelta(hours=lon / 15)
-    fits = [(time, name) for name in names if (time := taken_at(name)) and time <= now
-            and (time + sun).date() == (now + sun).date() and (time + sun).hour in MIDDAY_HOURS]
+    """The newest midday photo of the last finished day, by the sun at the camera."""
+    sun, day = timedelta(hours=lon / 15), finished_day(lon, now)
+    fits = [(time, name) for name in names if (time := taken_at(name))
+            and (time + sun).date() == day and (time + sun).hour in MIDDAY_HOURS]
     return max(fits, default=None)
 
 

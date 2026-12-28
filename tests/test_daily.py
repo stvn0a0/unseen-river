@@ -15,19 +15,38 @@ def named(*times):
     return [f"cam___{time:%Y-%m-%dT%H-%M-%SZ}.jpg" for time in times]
 
 
-def test_the_newest_photo_of_today_around_midday_is_taken():
-    names = named(NOW - timedelta(hours=26), NOW - timedelta(hours=3), NOW - timedelta(minutes=20), NOW - timedelta(minutes=5))
-    assert daily.photo_of_the_day(names + ["odd.jpg"], -90.0, NOW) == (NOW - timedelta(minutes=5), names[3])
+EVENING = datetime(2026, 12, 29, 2, 17)  # UTC, when the check should start: December 28 at every camera
+
+
+def test_the_newest_midday_photo_is_taken():
+    names = named(NOW - timedelta(hours=26), NOW - timedelta(hours=3), NOW - timedelta(minutes=20), NOW,
+                  NOW + timedelta(hours=3))
+    assert daily.photo_of_the_day(names + ["odd.jpg"], -90.0, EVENING) == (NOW, names[3])
 
 
 @pytest.mark.parametrize("time, lon", [
     (datetime(2026, 12, 28, 15, 59), -90.0),  # 9:59 by the sun
     (datetime(2026, 12, 28, 19, 10), -60.0),  # 15:10
-    (datetime(2026, 12, 27, 19, 0), -90.0),  # yesterday
-    (datetime(2026, 12, 28, 19, 31), -90.0),  # in the future: a camera with a wrong clock
+    (datetime(2026, 12, 27, 19, 0), -90.0),  # the day before
 ])
 def test_no_photo_from_another_time_of_day_or_another_day(time, lon):
-    assert daily.photo_of_the_day(named(time), lon, NOW) is None
+    assert daily.photo_of_the_day(named(time), lon, EVENING) is None
+
+
+@pytest.mark.parametrize("late", [0, 3, 6, 9, 14, 19])
+@pytest.mark.parametrize("lon", [-68.0, -90.0, -124.2])
+def test_a_late_start_still_finds_the_same_day(late, lon):
+    """GitHub starts scheduled runs hours late. On December 27 it was almost six."""
+    noon = datetime(2026, 12, 28, 12) - timedelta(hours=lon / 15)
+    names = named(noon - timedelta(days=1), noon, noon + timedelta(days=1))
+    assert daily.photo_of_the_day(names, lon, EVENING + timedelta(hours=late)) == (noon, names[1])
+
+
+def test_a_day_counts_once_its_readings_are_in():
+    """Readings arrive up to an hour and a half after they are taken, so a midday isn't over at 3 PM."""
+    sun_time = lambda hour, minute: datetime(2026, 12, 28, hour, minute) + timedelta(hours=6)  # at 90 degrees west
+    assert f"{daily.finished_day(-90.0, sun_time(16, 59))}" == "2026-12-27"
+    assert f"{daily.finished_day(-90.0, sun_time(17, 0))}" == "2026-12-28"
 
 
 def test_the_reading_next_to_the_photo_is_at_most_30_minutes_away():
