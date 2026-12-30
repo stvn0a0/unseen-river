@@ -11,7 +11,7 @@ export function liveWords(record, cameras, now) {
   const share = (part) => Math.round(100 * part);
   const numbers = pairs === 0 ? "It has begun, but there are no pairs to compare yet."
     : `Since ${dateWords(began)}: ${days} ${days === 1 ? "day" : "days"} and ${pairs.toLocaleString("en-US")} pairs. `
-      + `On the average camera, the model puts ${share(model)} of 100 in the right order. Going by the time of year gets ${share(season)}.`
+      + `As an average over the cameras, the model puts ${share(model)} of 100 in the right order. Going by the time of year gets ${share(season)}.`
       + (days < EARLY ? " That is early: a few days say little." : "");
   const reasons = Object.entries(missing);
   const gone = reasons.reduce((sum, [, count]) => sum + count, 0);

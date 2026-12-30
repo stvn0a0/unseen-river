@@ -413,7 +413,7 @@ def test_other_visitors_are_told_of_after_the_guess(open_page, service):
 def test_the_live_record_is_told(open_page, service):
     page = open_page()
     page.locator("#live").wait_for()
-    assert "On the average camera, the model puts 70 of 100 in the right order." in page.locator("#live").inner_text()
+    assert "As an average over the cameras, the model puts 70 of 100 in the right order." in page.locator("#live").inner_text()
     assert "6 had no photo" in page.locator("#live-day").inner_text()
 
 

@@ -8,7 +8,7 @@ const on = (day) => new Date(`${day}T20:00:00Z`);
 
 test("the running numbers are told", () => {
   const words = liveWords(record, 105, on("2027-01-13"));
-  assert.equal(words.numbers, "Since December 30, 2026: 14 days and 31,204 pairs. On the average camera, the model puts 72 of 100 in the "
+  assert.equal(words.numbers, "Since December 30, 2026: 14 days and 31,204 pairs. As an average over the cameras, the model puts 72 of 100 in the "
     + "right order. Going by the time of year gets 55.");
   assert.equal(words.day, "Last day checked: January 12, 2027. 13 of the 105 cameras are missing from it: 8 had no photo, 5 had no reading.");
 });
