@@ -54,6 +54,14 @@ barely helps.
 - **Shortcuts were checked.** The date and time printed on the photos are painted over. Leaving them in changes the
   score by 0.002. Leaving out the snowy photos raises it slightly.
 
+## Tested again every day
+
+Once a day, the frozen model scores one new midday photo from each of the 105 test cameras. Each is compared with the
+same camera's photos from the 30 days before, and the gauge has the answer. Every day is saved on the branch
+[`record`](https://github.com/stvn0a0/unseen-river/tree/record) and never changed. The running numbers are on
+[the page](https://river.stvn0a0.dev/#live). They are averages over the cameras, and counted that way the final test
+gave 72, and 55 for the time of year.
+
 ## Where it fails
 
 - **Some rivers fool it.** On 15 of the 105 cameras it is barely better than guessing: fewer than 60 of 100 pairs
@@ -78,12 +86,13 @@ The small trained layer keeps the vision model as it is and trains only the last
 trained model beat it by 0.09 on the final cameras (95% range 0.05 to 0.10, on a scale where 0 is guessing and 1 is
 perfect).
 
-Four short lessons explain the ideas from the start:
+Five short lessons explain the ideas from the start:
 
 1. [The score and the split](docs/lessons/01-rank-score-and-split.md)
 2. [Learning from pairs](docs/lessons/02-pairwise-loss.md)
 3. [Saying "cannot tell"](docs/lessons/03-cannot-tell.md)
 4. [Picking fair pairs for the game](docs/lessons/04-the-game.md)
+5. [Testing it again every day](docs/lessons/05-the-live-record.md)
 
 The [design](docs/design.md) has every decision, and [earlier work](docs/prior-work.md) says who did what before.
 
@@ -106,7 +115,8 @@ It prints `74.41585329784087`. `python scripts/08_chart.py` draws the chart abov
 `git status` should then show no change.
 
 This checks only the last step. The scores themselves can't be worked out again from the repo alone, because the
-photos, the gauge readings and the trained model aren't in it.
+photos and the gauge readings aren't in it. The trained model is
+[a release](https://github.com/stvn0a0/unseen-river/releases/tag/model-v1).
 
 ## Install
 
@@ -132,8 +142,8 @@ To refresh the pins, install into a new `.venv` without `-c constraints.txt`, ru
 differ slightly from the ones in `results/`.
 
 The steps are the numbered files in `scripts/`, in order. Each says at the top what it does and what it needs. The
-photos (about 11 GB, and 18 GB more for the covered copies), the gauge readings and the trained models are not in this
-repo.
+photos (about 11 GB, and 18 GB more for the covered copies) and the gauge readings are not in this repo. Of the trained
+models, only the final one is public, as [a release](https://github.com/stvn0a0/unseen-river/releases/tag/model-v1).
 
 Repeating the training needs an NVIDIA graphics card with 12 GB free. I used an RTX 4080 SUPER, where all the
 fine-tuning was estimated at 24 hours at most ([timing](results/practice/timing.md)). Collecting the gauge readings

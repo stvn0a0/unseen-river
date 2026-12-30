@@ -41,6 +41,7 @@ def build() -> str:
     inside = (f"<script>window.PHOTOS = {json.dumps({k: v for k, v in photos.items() if not k.startswith('fail')})};\n"
               f"const GAME = {game};\nwindow.fetch = async (address) => address === 'data/game.json' ? Response.json(GAME) "
               ": new Response(null, { status: 503 });</script>\n")
+    page = swap(page, '<script type="module" src="live.js"></script>\n', "")  # the live record needs the internet
     return swap(page, '<script type="module" src="game.js"></script>',
                 f"{inside}<script type=\"module\">\n{code}\n</script>")
 

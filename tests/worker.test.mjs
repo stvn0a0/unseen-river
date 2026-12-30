@@ -69,7 +69,7 @@ test("nothing about the visitor is stored", async () => {
   const env = setup();
   await post(env, { pair: ID, choice: "A", name: "Ann" }, { "user-agent": "Secret/1.0", cookie: "id=7" });
   const tables = env.DB.sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name);
-  assert.deepEqual(tables.sort(), ["days", "totals"]);
+  assert.deepEqual(tables.sort(), ["copies", "days", "totals"]); // copies has the live record, from GitHub
   assert.deepEqual(rows(env), [{ pair: ID, a: 1, b: 0, unsure: 0 }]);
   const [day] = env.DB.sqlite.prepare("SELECT * FROM days").all();
   assert.deepEqual({ ...day }, { day: new Date().toISOString().slice(0, 10), guesses: 1 });

@@ -110,12 +110,17 @@ def build(result: dict, split: dict, game: dict, failures: list[dict]) -> str:
     def pairs(score: float) -> str:
         return f"{chart.right_of_100(score):.0f}"
 
+    def average(method: str) -> str:
+        return pairs(statistics.mean(score["close_date"] for score in result["scores"]
+                                     if score["method"] == method and score["close_date"] is not None))
+
     return fill(TEMPLATE.read_text(encoding="utf-8"), dict(
         cameras=len(model), basins=len({score["huc4"] for score in model}),
         photos=f"{sum(camera['photos'] for camera in result['cameras']):,}",
         train=len(split["train"]), practice=len(split["practice"]),
         model_close=pairs(summary["close_date"]["finetuned"]["median"]),
         season_close=pairs(max(summary["close_date"][name]["median"] for name in ("season", "season_near"))),
+        model_average=average(result["ships"]), season_average=average("season_near"),  # as the live record counts
         axis=axis(), methods=method_rows(summary),
         weak=sum(score["close_date"] is not None and score["close_date"] < WEAK for score in model),
         moved_cameras=len(moved), moved=pairs(statistics.median(moved)),

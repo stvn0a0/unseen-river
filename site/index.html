@@ -10,6 +10,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="game.js"></script>
+<script type="module" src="live.js"></script>
 </head>
 <body>
 <main>
@@ -78,6 +79,18 @@
     </tbody>
   </table>
   <p>The small trained layer keeps the vision model as it is and trains only the last step. It was the score to beat.</p>
+</section>
+
+<section id="live" data-cameras="105" aria-labelledby="every-day" hidden>
+  <h2 id="every-day">Every day, it is tested again</h2>
+  <p>The model has been frozen since December 25, 2026. Once a day, a program takes one new midday photo from each of the
+    105 test cameras and compares it with the same camera's photos from the 30 days before. The gauge has the answer.
+    Nobody picks the photos, and <a href="https://github.com/stvn0a0/unseen-river/tree/record">every day is saved in
+    public</a>.</p>
+  <p id="live-numbers" class="live"></p>
+  <p class="quiet">To compare: counted as an average too, the final test gave 72 and
+    55. The 74 and 56 above are for the middle camera.</p>
+  <p id="live-day" class="quiet"></p>
 </section>
 
 <section aria-labelledby="season">

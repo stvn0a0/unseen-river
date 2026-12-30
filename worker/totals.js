@@ -3,6 +3,8 @@
 // POST /api/guess {"pair": id, "choice": "A" | "B" | "?"}   answers 204
 // GET  /api/totals                                          answers {id: {a, b, unsure}}
 
+import { readRecord } from "./record.js";
+
 const COLUMNS = new Map([["A", "a"], ["B", "b"], ["?", "unsure"]]);
 const LARGEST = 200; // bytes of a guess
 /** Guesses counted per day, so that a flood can't use up the database's daily limit. A guess writes two rows. */
@@ -67,6 +69,7 @@ export function totals(ids) {
       try {
         if (pathname === "/api/guess") return await count(request, env, pairs);
         if (pathname === "/api/totals") return await read(request, env);
+        if (pathname === "/api/record") return await readRecord(request, env);
         return refuse(404);
       } catch (error) {
         console.error(error);

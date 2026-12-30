@@ -61,6 +61,16 @@ def test_every_number_on_the_page_comes_from_the_result():
         assert not re.search(rf"\b{old}\b", text), old
 
 
+def test_the_live_number_stands_next_to_the_final_tests_average():
+    """The live numbers are averages over cameras, and the 74 and 56 are the middle camera."""
+    live = words(re.search(r'<section id="live".*?</section>', build(), re.S)[0])
+    assert "the final test gave 72 and 55" in live and "74 and 56" in live
+    other = copy.deepcopy(RESULT)
+    for scored in other["scores"]:
+        scored["close_date"] = None if scored["cam_id"] == RESULT["scores"][0]["cam_id"] else 0.2
+    assert "the final test gave 60 and 60" in words(build(other))
+
+
 def test_a_rehearsal_never_becomes_the_page():
     with pytest.raises(ValueError, match="rehearsal"):
         build(RESULT | dict(rehearsal=True))
