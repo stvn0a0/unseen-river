@@ -1,0 +1,671 @@
+{
+ "day": "2026-12-26",
+ "background": true,
+ "shots": {
+  "CA_Arroyo_DE_LA_Laguna_A_Corte_Madrid_nr_Pleasanton": {
+   "time": "2026-12-26T23:00:02",
+   "name": "CA_Arroyo_DE_LA_Laguna_A_Corte_Madrid_nr_Pleasanton___2026-12-26T23-00-02Z.jpg",
+   "level": 12.58,
+   "score": 18.9723,
+   "season": 0.29002
+  },
+  "CA_Eel_River_at_Fernbridge": {
+   "time": "2026-12-26T23:15:03",
+   "name": "CA_Eel_River_at_Fernbridge___2026-12-26T23-15-03Z.jpg",
+   "level": 7.69,
+   "score": 5.9065,
+   "season": 0.28566
+  },
+  "CA_GUADALUPE_R_ABV_HWY_101_A_SAN_JOSE_CA": {
+   "time": "2026-12-26T23:00:11",
+   "name": "CA_GUADALUPE_R_ABV_HWY_101_A_SAN_JOSE_CA___2026-12-26T23-00-11Z.jpg",
+   "level": 8.04,
+   "score": -0.5319,
+   "season": 0.29073
+  },
+  "CA_SALINAS_R_NR_BRADLEY_CA": {
+   "time": "2026-12-26T23:00:31",
+   "name": "CA_SALINAS_R_NR_BRADLEY_CA___2026-12-26T23-00-31Z.jpg",
+   "level": 2.55,
+   "score": -24.2414,
+   "season": 0.28654
+  },
+  "CA_San_Francisquito_C_A_Stanford_University": {
+   "time": "2026-12-26T23:00:03",
+   "name": "CA_San_Francisquito_C_A_Stanford_University___2026-12-26T23-00-03Z.jpg",
+   "level": 2.66,
+   "score": 21.6536,
+   "season": 0.29186
+  },
+  "CO_Gunnison_River_at_Cnty_Rd_32_below_Gunnison": {
+   "time": "2026-12-26T22:00:00",
+   "name": "CO_Gunnison_River_at_Cnty_Rd_32_below_Gunnison___2026-12-26T22-00-00Z.jpg",
+   "level": 4.7,
+   "score": 2.8378,
+   "season": -0.02486
+  },
+  "CT_Connecticut_River_at_Thompsonville": {
+   "time": "2026-12-26T19:00:07",
+   "name": "CT_Connecticut_River_at_Thompsonville___2026-12-26T19-00-07Z.jpg",
+   "level": 14.73,
+   "score": 27.3479,
+   "season": 0.02283
+  },
+  "GA_Savannah_River_at_USACE_Dock_at_Savannah": {
+   "time": "2026-12-26T20:15:02",
+   "name": "GA_Savannah_River_at_USACE_Dock_at_Savannah___2026-12-26T20-15-02Z.jpg",
+   "level": -3.71,
+   "score": -8.7314,
+   "season": 0.04315
+  },
+  "IA_Big_Sioux_River_at_Akron": {
+   "time": "2026-12-26T21:00:07",
+   "name": "IA_Big_Sioux_River_at_Akron___2026-12-26T21-00-07Z.jpg",
+   "level": 6.08,
+   "score": -10.7605,
+   "season": -0.05645
+  },
+  "ID_Boise_River_at_Glenwood_Bridge_near_Boise": {
+   "time": "2026-12-26T22:00:04",
+   "name": "ID_Boise_River_at_Glenwood_Bridge_near_Boise___2026-12-26T22-00-04Z.jpg",
+   "level": 3.25,
+   "score": 8.5973,
+   "season": 0.12565
+  },
+  "ID_Clearwater_River_at_Spalding": {
+   "time": "2026-12-26T22:00:12",
+   "name": "ID_Clearwater_River_at_Spalding___2026-12-26T22-00-12Z.jpg",
+   "level": 3.93,
+   "score": -12.9283,
+   "season": 0.08649
+  },
+  "ID_Portneuf_River_at_Pocatello": {
+   "time": "2026-12-26T22:00:31",
+   "name": "ID_Portneuf_River_at_Pocatello___2026-12-26T22-00-31Z.jpg",
+   "level": 5.64,
+   "score": -8.035,
+   "season": 0.03462
+  },
+  "ID_Weiser_River_near_Cambridge": {
+   "time": "2026-12-26T22:00:03",
+   "name": "ID_Weiser_River_near_Cambridge___2026-12-26T22-00-03Z.jpg",
+   "level": 3.43,
+   "score": -3.0242,
+   "season": 0.11748
+  },
+  "MI_Kawkawlin_River_at_State_Park_Dr_at_Bay_City": {
+   "time": "2026-12-26T20:00:11",
+   "name": "MI_Kawkawlin_River_at_State_Park_Dr_at_Bay_City___2026-12-26T20-00-11Z.jpg",
+   "level": 11.25,
+   "score": 2.1613,
+   "season": -0.06465
+  },
+  "MI_Pine_River_at_Pine_River_Road_near_Standish": {
+   "time": "2026-12-26T20:00:12",
+   "name": "MI_Pine_River_at_Pine_River_Road_near_Standish___2026-12-26T20-00-12Z.jpg",
+   "level": 6.5,
+   "score": -0.0269,
+   "season": -0.06643
+  },
+  "MI_Sebewaing_River_at_Center_Street_at_Sebewaing": {
+   "time": "2026-12-26T20:00:20",
+   "name": "MI_Sebewaing_River_at_Center_Street_at_Sebewaing___2026-12-26T20-00-20Z.jpg",
+   "level": 10.57,
+   "score": 3.4822,
+   "season": -0.06115
+  },
+  "MI_St_Marys_River_at_Sault_Ste_Marie": {
+   "time": "2026-12-26T19:00:07",
+   "name": "MI_St_Marys_River_at_Sault_Ste_Marie___2026-12-26T19-00-07Z.jpg",
+   "level": 579.23,
+   "score": 3.2532,
+   "season": -0.08317
+  },
+  "MN_Kettle_River_below_Sandstone": {
+   "time": "2026-12-26T21:00:07",
+   "name": "MN_Kettle_River_below_Sandstone___2026-12-26T21-00-07Z.jpg",
+   "level": 4.34,
+   "score": -0.7151,
+   "season": -0.09028
+  },
+  "MN_RAPID_RIVER_NEAR_BAUDETTE": {
+   "time": "2026-12-26T21:00:07",
+   "name": "MN_RAPID_RIVER_NEAR_BAUDETTE___2026-12-26T21-00-07Z.jpg",
+   "level": 2.91,
+   "score": -11.1565,
+   "season": -0.08229
+  },
+  "MN_Snake_River_near_Pine_City": {
+   "time": "2026-12-26T21:00:07",
+   "name": "MN_Snake_River_near_Pine_City___2026-12-26T21-00-07Z.jpg",
+   "level": 2.99,
+   "score": -4.1448,
+   "season": -0.08961
+  },
+  "MN_St_Croix_River_at_Stillwater": {
+   "time": "2026-12-26T21:00:07",
+   "name": "MN_St_Croix_River_at_Stillwater___2026-12-26T21-00-07Z.jpg",
+   "level": 675.42,
+   "score": 4.5717,
+   "season": -0.08897
+  },
+  "MO_Missouri_River_at_Hermann": {
+   "time": "2026-12-26T21:00:07",
+   "name": "MO_Missouri_River_at_Hermann___2026-12-26T21-00-07Z.jpg",
+   "level": 8.07,
+   "score": -5.7778,
+   "season": -0.06496
+  },
+  "ND_East_Branch_Short_Creek_Reservoir_near_Columbus": {
+   "time": "2026-12-26T21:00:07",
+   "name": "ND_East_Branch_Short_Creek_Reservoir_near_Columbus___2026-12-26T21-00-07Z.jpg",
+   "level": 27.73,
+   "score": 0.6131,
+   "season": -0.01444
+  },
+  "ND_Souris_River_near_Sherwood": {
+   "time": "2026-12-26T21:00:30",
+   "name": "ND_Souris_River_near_Sherwood___2026-12-26T21-00-30Z.jpg",
+   "level": 2.57,
+   "score": -15.2915,
+   "season": -0.02183
+  },
+  "ND_Souris_River_near_Westhope": {
+   "time": "2026-12-26T21:00:07",
+   "name": "ND_Souris_River_near_Westhope___2026-12-26T21-00-07Z.jpg",
+   "level": 7.45,
+   "score": 2.9875,
+   "season": -0.03086
+  },
+  "NE_Elkhorn_River_at_Waterloo": {
+   "time": "2026-12-26T21:16:17",
+   "name": "NE_Elkhorn_River_at_Waterloo___2026-12-26T21-16-17Z.jpg",
+   "level": 2.09,
+   "score": 1.159,
+   "season": -0.05137
+  },
+  "NE_Missouri_River_at_Decatur": {
+   "time": "2026-12-26T21:15:31",
+   "name": "NE_Missouri_River_at_Decatur___2026-12-26T21-15-31Z.jpg",
+   "level": 14.51,
+   "score": -7.2271,
+   "season": -0.05547
+  },
+  "NM_Sapello_River_above_Sapello": {
+   "time": "2026-12-26T22:00:12",
+   "name": "NM_Sapello_River_above_Sapello___2026-12-26T22-00-12Z.jpg",
+   "level": 6.29,
+   "score": -9.8191,
+   "season": -0.0247
+  },
+  "NV_Lv_Wash_Blw_Lake_Las_Vegas_nr_Boulder_City": {
+   "time": "2026-12-26T22:00:06",
+   "name": "NV_Lv_Wash_Blw_Lake_Las_Vegas_nr_Boulder_City___2026-12-26T22-00-06Z.jpg",
+   "level": 4.73,
+   "score": 0.3093,
+   "season": 0.15408
+  },
+  "NV_Steamboat_Ck_at_Steamboat": {
+   "time": "2026-12-26T22:32:21",
+   "name": "NV_Steamboat_Ck_at_Steamboat___2026-12-26T22-32-21Z.jpg",
+   "level": 1.62,
+   "score": -1.506,
+   "season": 0.26602
+  },
+  "NY_East_Branch_Ausable_River_at_Au_Sable_Forks": {
+   "time": "2026-12-26T19:45:04",
+   "name": "NY_East_Branch_Ausable_River_at_Au_Sable_Forks___2026-12-26T19-45-04Z.jpg",
+   "level": 3.49,
+   "score": 11.3031,
+   "season": 0.01128
+  },
+  "NY_Genesee_River_at_Avon_Staff_Gage": {
+   "time": "2026-12-26T20:00:20",
+   "name": "NY_Genesee_River_at_Avon_Staff_Gage___2026-12-26T20-00-20Z.jpg",
+   "level": 20.19,
+   "score": 2.8916,
+   "season": -0.00266
+  },
+  "NY_Oneida_River_Near_Euclid_NY": {
+   "time": "2026-12-26T20:00:03",
+   "name": "NY_Oneida_River_Near_Euclid_NY___2026-12-26T20-00-03Z.jpg",
+   "level": 3.29,
+   "score": 4.2992,
+   "season": 0.00568
+  },
+  "NY_Owasco_Inlet_below_Aurora_Street_at_Moravia_Staff": {
+   "time": "2026-12-26T20:00:15",
+   "name": "NY_Owasco_Inlet_below_Aurora_Street_at_Moravia_Staff___2026-12-26T20-00-15Z.jpg",
+   "level": 4.95,
+   "score": 13.2475,
+   "season": 0.00702
+  },
+  "NY_Owasco_Outlet_at_Genesee_St_Auburn": {
+   "time": "2026-12-26T20:00:08",
+   "name": "NY_Owasco_Outlet_at_Genesee_St_Auburn___2026-12-26T20-00-08Z.jpg",
+   "level": 2.57,
+   "score": 2.0014,
+   "season": 0.00512
+  },
+  "OH_Black_Fork_Mohican_River_at_Shelby": {
+   "time": "2026-12-26T20:00:15",
+   "name": "OH_Black_Fork_Mohican_River_at_Shelby___2026-12-26T20-00-15Z.jpg",
+   "level": 6.2,
+   "score": 5.7661,
+   "season": -0.03232
+  },
+  "OH_Hocking_River_at_Athens": {
+   "time": "2026-12-26T20:00:20",
+   "name": "OH_Hocking_River_at_Athens___2026-12-26T20-00-20Z.jpg",
+   "level": 4.73,
+   "score": 10.659,
+   "season": -0.01366
+  },
+  "OH_Touby_Run_at_W_6th_St_at_Mansfield_OH": {
+   "time": "2026-12-26T20:00:11",
+   "name": "OH_Touby_Run_at_W_6th_St_at_Mansfield_OH___2026-12-26T20-00-11Z.jpg",
+   "level": 5.0,
+   "score": -25.06,
+   "season": -0.02996
+  },
+  "OR_Bear_Creek_below_Ashland_Creek_at_Ashland": {
+   "time": "2026-12-26T23:00:03",
+   "name": "OR_Bear_Creek_below_Ashland_Creek_at_Ashland___2026-12-26T23-00-03Z.jpg",
+   "level": 1.28,
+   "score": 8.0952,
+   "season": 0.26089
+  },
+  "OR_Breitenbush_River_above_French_Creek_near_Detroit": {
+   "time": "2026-12-26T23:00:00",
+   "name": "OR_Breitenbush_River_above_French_Creek_near_Detroit___2026-12-26T23-00-00Z.jpg",
+   "level": 4.21,
+   "score": 14.9268,
+   "season": 0.20129
+  },
+  "OR_McKenzie_River_near_Vida": {
+   "time": "2026-12-26T23:00:03",
+   "name": "OR_McKenzie_River_near_Vida___2026-12-26T23-00-03Z.jpg",
+   "level": 2.57,
+   "score": 16.4232,
+   "season": 0.22047
+  },
+  "OR_Willamette_River_at_Harrisburg": {
+   "time": "2026-12-26T23:00:03",
+   "name": "OR_Willamette_River_at_Harrisburg___2026-12-26T23-00-03Z.jpg",
+   "level": 4.86,
+   "score": 21.0436,
+   "season": 0.22164
+  },
+  "PA_Youghiogheny_River_at_Youghiogheny_River_Dam": {
+   "time": "2026-12-26T20:15:02",
+   "name": "PA_Youghiogheny_River_at_Youghiogheny_River_Dam___2026-12-26T20-15-02Z.jpg",
+   "level": 4.07,
+   "score": 6.4595,
+   "season": 0.00561
+  },
+  "RI_QUONOPAUG_BK_AT_RT_116_NR_NORTH_SCITUATE": {
+   "time": "2026-12-26T17:44:17",
+   "name": "RI_QUONOPAUG_BK_AT_RT_116_NR_NORTH_SCITUATE___2026-12-26T17-44-17Z.jpg",
+   "level": 1.85,
+   "score": 8.0041,
+   "season": 0.02458
+  },
+  "SD_Antelope_Cr_near_Mission": {
+   "time": "2026-12-26T21:00:03",
+   "name": "SD_Antelope_Cr_near_Mission___2026-12-26T21-00-03Z.jpg",
+   "level": 1.43,
+   "score": -2.12,
+   "season": -0.02257
+  },
+  "SD_Keya_Paha_River_near_Keyapaha_SD": {
+   "time": "2026-12-26T21:10:01",
+   "name": "SD_Keya_Paha_River_near_Keyapaha_SD___2026-12-26T21-10-01Z.jpg",
+   "level": 5.17,
+   "score": 4.0314,
+   "season": -0.02661
+  },
+  "TX_Buffalo_Bayou_at_State_HWY_6_near_Addicks": {
+   "time": "2026-12-26T21:15:01",
+   "name": "TX_Buffalo_Bayou_at_State_HWY_6_near_Addicks___2026-12-26T21-15-01Z.jpg",
+   "level": 57.78,
+   "score": 11.0597,
+   "season": 0.0324
+  },
+  "TX_Canadian_Rv_nr_Amarillo": {
+   "time": "2026-12-26T21:00:07",
+   "name": "TX_Canadian_Rv_nr_Amarillo___2026-12-26T21-00-07Z.jpg",
+   "level": 1.11,
+   "score": 3.4302,
+   "season": 0.00098
+  },
+  "TX_Langham_Creek_at_Addicks_Reservoir_Outflow_near_Addicks": {
+   "time": "2026-12-26T21:15:11",
+   "name": "TX_Langham_Creek_at_Addicks_Reservoir_Outflow_near_Addicks___2026-12-26T21-15-11Z.jpg",
+   "level": 58.69,
+   "score": 9.2014,
+   "season": 0.03234
+  },
+  "TX_Lk_Houston_nr_Sheldon": {
+   "time": "2026-12-26T21:15:01",
+   "name": "TX_Lk_Houston_nr_Sheldon___2026-12-26T21-15-01Z.jpg",
+   "level": 42.59,
+   "score": -15.3742,
+   "season": 0.03184
+  },
+  "TX_W_Fk_San_Jacinto_Rv_nr_Humble": {
+   "time": "2026-12-26T21:15:02",
+   "name": "TX_W_Fk_San_Jacinto_Rv_nr_Humble___2026-12-26T21-15-02Z.jpg",
+   "level": 42.97,
+   "score": 6.6507,
+   "season": 0.0315
+  },
+  "UT_North_Fork_Virgin_River_near_Springdale": {
+   "time": "2026-12-26T22:30:03",
+   "name": "UT_North_Fork_Virgin_River_near_Springdale___2026-12-26T22-30-03Z.jpg",
+   "level": 7.52,
+   "score": -12.9239,
+   "season": 0.05949
+  },
+  "UT_UTWSC_RDC": {
+   "time": "2026-12-26T22:30:24",
+   "name": "UT_UTWSC_RDC___2026-12-26T22-30-24Z.jpg",
+   "level": 2.0,
+   "score": -26.612,
+   "season": 0.08248
+  },
+  "WA_Pend_Oreille_River_at_Newport": {
+   "time": "2026-12-26T22:00:04",
+   "name": "WA_Pend_Oreille_River_at_Newport___2026-12-26T22-00-04Z.jpg",
+   "level": 31.67,
+   "score": -16.7351,
+   "season": 0.06344
+  },
+  "WI_APPLE_RIVER_ABOVE_05341499_AT_PARK_IN_SOMERSET": {
+   "time": "2026-12-26T21:00:03",
+   "name": "WI_APPLE_RIVER_ABOVE_05341499_AT_PARK_IN_SOMERSET___2026-12-26T21-00-03Z.jpg",
+   "level": 3.01,
+   "score": 6.1529,
+   "season": -0.0897
+  },
+  "WI_Bad_River_at_Odanah": {
+   "time": "2026-12-26T21:01:37",
+   "name": "WI_Bad_River_at_Odanah___2026-12-26T21-01-37Z.jpg",
+   "level": 1.57,
+   "score": 0.2262,
+   "season": -0.09828
+  },
+  "WI_Badfish_Creek_nr_Cooksville": {
+   "time": "2026-12-26T20:00:03",
+   "name": "WI_Badfish_Creek_nr_Cooksville___2026-12-26T20-00-03Z.jpg",
+   "level": 4.91,
+   "score": -16.8375,
+   "season": -0.08944
+  },
+  "WI_Bark_River_near_Rome": {
+   "time": "2026-12-26T18:00:02",
+   "name": "WI_Bark_River_near_Rome___2026-12-26T18-00-02Z.jpg",
+   "level": 1.97,
+   "score": 7.2218,
+   "season": -0.08899
+  },
+  "WI_Bois_Brule_River_at_Brule": {
+   "time": "2026-12-26T21:00:07",
+   "name": "WI_Bois_Brule_River_at_Brule___2026-12-26T21-00-07Z.jpg",
+   "level": 2.31,
+   "score": 0.8791,
+   "season": -0.09579
+  },
+  "WI_Chippewa_River_at_Bishops_Bridge_near_Winter": {
+   "time": "2026-12-26T18:00:02",
+   "name": "WI_Chippewa_River_at_Bishops_Bridge_near_Winter___2026-12-26T18-00-02Z.jpg",
+   "level": 4.17,
+   "score": -7.4815,
+   "season": -0.0964
+  },
+  "WI_Chippewa_River_at_Chippewa_Falls": {
+   "time": "2026-12-26T21:00:30",
+   "name": "WI_Chippewa_River_at_Chippewa_Falls___2026-12-26T21-00-30Z.jpg",
+   "level": 2.8,
+   "score": -6.4676,
+   "season": -0.09395
+  },
+  "WI_Chippewa_River_at_Durand": {
+   "time": "2026-12-26T21:00:07",
+   "name": "WI_Chippewa_River_at_Durand___2026-12-26T21-00-07Z.jpg",
+   "level": 2.44,
+   "score": 7.7301,
+   "season": -0.09157
+  },
+  "WI_Chippewa_River_at_Grand_Ave_at_Eau_Claire": {
+   "time": "2026-12-26T21:00:02",
+   "name": "WI_Chippewa_River_at_Grand_Ave_at_Eau_Claire___2026-12-26T21-00-02Z.jpg",
+   "level": 3.75,
+   "score": -12.0889,
+   "season": -0.09345
+  },
+  "WI_Chippewa_River_below_Dells_Dam_at_Eau_Claire": {
+   "time": "2026-12-26T18:00:13",
+   "name": "WI_Chippewa_River_below_Dells_Dam_at_Eau_Claire___2026-12-26T18-00-13Z.jpg",
+   "level": 4.19,
+   "score": -8.8169,
+   "season": -0.09346
+  },
+  "WI_Chippewa_River_near_Bruce": {
+   "time": "2026-12-26T21:00:02",
+   "name": "WI_Chippewa_River_near_Bruce___2026-12-26T21-00-02Z.jpg",
+   "level": 2.82,
+   "score": 11.5206,
+   "season": -0.09532
+  },
+  "WI_Dorn_Creek_at_HWY_M_nr_Waunakee": {
+   "time": "2026-12-26T20:00:12",
+   "name": "WI_Dorn_Creek_at_HWY_M_nr_Waunakee___2026-12-26T20-00-12Z.jpg",
+   "level": 9.95,
+   "score": -8.6749,
+   "season": -0.09095
+  },
+  "WI_Dorn_Creek_at_HWY_Q_near_Waunakee": {
+   "time": "2026-12-26T20:00:40",
+   "name": "WI_Dorn_Creek_at_HWY_Q_near_Waunakee___2026-12-26T20-00-40Z.jpg",
+   "level": 0.29,
+   "score": -8.6823,
+   "season": -0.09099
+  },
+  "WI_East_Branch_Pecatonica_River_near_Blanchardville": {
+   "time": "2026-12-26T20:00:03",
+   "name": "WI_East_Branch_Pecatonica_River_near_Blanchardville___2026-12-26T20-00-03Z.jpg",
+   "level": 4.79,
+   "score": -11.6419,
+   "season": -0.08982
+  },
+  "WI_Eau_Galle_River_at_Spring_Green": {
+   "time": "2026-12-26T21:00:15",
+   "name": "WI_Eau_Galle_River_at_Spring_Green___2026-12-26T21-00-15Z.jpg",
+   "level": 12.09,
+   "score": -23.8368,
+   "season": -0.09103
+  },
+  "WI_Flambeau_River_near_Bruce": {
+   "time": "2026-12-26T21:00:30",
+   "name": "WI_Flambeau_River_near_Bruce___2026-12-26T21-00-30Z.jpg",
+   "level": 4.82,
+   "score": -11.7595,
+   "season": -0.09535
+  },
+  "WI_Hay_River_at_Wheeler": {
+   "time": "2026-12-26T18:00:12",
+   "name": "WI_Hay_River_at_Wheeler___2026-12-26T18-00-12Z.jpg",
+   "level": 4.05,
+   "score": -8.8196,
+   "season": -0.09261
+  },
+  "WI_JUMP_RIVER_AT_SHELDON": {
+   "time": "2026-12-26T18:00:22",
+   "name": "WI_JUMP_RIVER_AT_SHELDON___2026-12-26T18-00-22Z.jpg",
+   "level": 3.93,
+   "score": -12.9683,
+   "season": -0.0958
+  },
+  "WI_Kinnickinnic_River_near_River_Falls_RIVER": {
+   "time": "2026-12-26T21:00:07",
+   "name": "WI_Kinnickinnic_River_near_River_Falls_RIVER___2026-12-26T21-00-07Z.jpg",
+   "level": 8.19,
+   "score": -14.1485,
+   "season": -0.08887
+  },
+  "WI_MARENGO_RIVER_AT_REIMER_ROAD_NR_MARENGO": {
+   "time": "2026-12-26T21:00:07",
+   "name": "WI_MARENGO_RIVER_AT_REIMER_ROAD_NR_MARENGO___2026-12-26T21-00-07Z.jpg",
+   "level": 6.48,
+   "score": -10.9398,
+   "season": -0.09774
+  },
+  "WI_Marengo_River_at_Four_Corners_Rd_nr_Mason": {
+   "time": "2026-12-26T21:00:03",
+   "name": "WI_Marengo_River_at_Four_Corners_Rd_nr_Mason___2026-12-26T21-00-03Z.jpg",
+   "level": 2.31,
+   "score": -10.8847,
+   "season": -0.09747
+  },
+  "WI_Nemadji_River_near_South_Superior": {
+   "time": "2026-12-26T18:00:12",
+   "name": "WI_Nemadji_River_near_South_Superior___2026-12-26T18-00-12Z.jpg",
+   "level": 4.79,
+   "score": -19.6001,
+   "season": -0.09413
+  },
+  "WI_Pecatonica_River_at_Martintown": {
+   "time": "2026-12-26T20:00:12",
+   "name": "WI_Pecatonica_River_at_Martintown___2026-12-26T20-00-12Z.jpg",
+   "level": 5.72,
+   "score": -9.653,
+   "season": -0.08868
+  },
+  "WI_Platte_River_near_Rockville": {
+   "time": "2026-12-26T21:00:07",
+   "name": "WI_Platte_River_near_Rockville___2026-12-26T21-00-07Z.jpg",
+   "level": 4.38,
+   "score": -18.1923,
+   "season": -0.08928
+  },
+  "WI_Potato_River_at_Gurney": {
+   "time": "2026-12-26T21:01:17",
+   "name": "WI_Potato_River_at_Gurney___2026-12-26T21-01-17Z.jpg",
+   "level": 8.68,
+   "score": -9.0542,
+   "season": -0.09845
+  },
+  "WI_Red_Cedar_River_near_Colfax": {
+   "time": "2026-12-26T21:00:02",
+   "name": "WI_Red_Cedar_River_near_Colfax___2026-12-26T21-00-02Z.jpg",
+   "level": 4.83,
+   "score": 17.3866,
+   "season": -0.09329
+  },
+  "WI_Rock_River_at_Horicon": {
+   "time": "2026-12-26T20:00:01",
+   "name": "WI_Rock_River_at_Horicon___2026-12-26T20-00-01Z.jpg",
+   "level": 6.96,
+   "score": 3.966,
+   "season": -0.09092
+  },
+  "WI_Rock_River_near_Lebanon": {
+   "time": "2026-12-26T20:00:40",
+   "name": "WI_Rock_River_near_Lebanon___2026-12-26T20-00-40Z.jpg",
+   "level": 5.75,
+   "score": -5.4301,
+   "season": -0.09003
+  },
+  "WI_Sixmile_Creek_at_HWY_19_near_Waunakee": {
+   "time": "2026-12-26T20:00:11",
+   "name": "WI_Sixmile_Creek_at_HWY_19_near_Waunakee___2026-12-26T20-00-11Z.jpg",
+   "level": 2.42,
+   "score": -1.2717,
+   "season": -0.09117
+  },
+  "WI_Sixmile_Creek_at_HWY_M_near_Waunakee": {
+   "time": "2026-12-26T20:00:02",
+   "name": "WI_Sixmile_Creek_at_HWY_M_near_Waunakee___2026-12-26T20-00-02Z.jpg",
+   "level": 9.34,
+   "score": -14.6664,
+   "season": -0.09097
+  },
+  "WI_South_Fork_Pheasant_Branch_at_Deming_Way_at_Middleton": {
+   "time": "2026-12-26T20:00:03",
+   "name": "WI_South_Fork_Pheasant_Branch_at_Deming_Way_at_Middleton___2026-12-26T20-00-03Z.jpg",
+   "level": 2.23,
+   "score": -7.186,
+   "season": -0.09085
+  },
+  "WI_Spring_Harbor_Storm_Sewer_STAFF_at_Madison": {
+   "time": "2026-12-26T20:00:20",
+   "name": "WI_Spring_Harbor_Storm_Sewer_STAFF_at_Madison___2026-12-26T20-00-20Z.jpg",
+   "level": 0.43,
+   "score": -5.1231,
+   "season": -0.09074
+  },
+  "WI_St_Croix_River_at_Prescott": {
+   "time": "2026-12-26T21:00:22",
+   "name": "WI_St_Croix_River_at_Prescott___2026-12-26T21-00-22Z.jpg",
+   "level": 25.09,
+   "score": -5.7494,
+   "season": -0.08838
+  },
+  "WI_St_Croix_River_near_Danbury": {
+   "time": "2026-12-26T21:00:07",
+   "name": "WI_St_Croix_River_near_Danbury___2026-12-26T21-00-07Z.jpg",
+   "level": 2.83,
+   "score": 6.5142,
+   "season": -0.09294
+  },
+  "WI_Sugar_River_near_Brodhead": {
+   "time": "2026-12-26T20:00:12",
+   "name": "WI_Sugar_River_near_Brodhead___2026-12-26T20-00-12Z.jpg",
+   "level": 1.11,
+   "score": -1.0422,
+   "season": -0.08877
+  },
+  "WI_Swan_Creek_at_Lalor_Road_near_Fitchburg": {
+   "time": "2026-12-26T20:00:03",
+   "name": "WI_Swan_Creek_at_Lalor_Road_near_Fitchburg___2026-12-26T20-00-03Z.jpg",
+   "level": 5.64,
+   "score": -9.4663,
+   "season": -0.09032
+  },
+  "WI_Yahara_River_at_East_Main_St_at_Madison": {
+   "time": "2026-12-26T20:00:12",
+   "name": "WI_Yahara_River_at_East_Main_St_at_Madison___2026-12-26T20-00-12Z.jpg",
+   "level": 3.98,
+   "score": -13.6794,
+   "season": -0.09067
+  },
+  "WI_Yahara_River_at_Windsor": {
+   "time": "2026-12-26T20:00:12",
+   "name": "WI_Yahara_River_at_Windsor___2026-12-26T20-00-12Z.jpg",
+   "level": 0.99,
+   "score": -11.6359,
+   "season": -0.09112
+  },
+  "WI_Yahara_River_near_Fulton": {
+   "time": "2026-12-26T20:00:12",
+   "name": "WI_Yahara_River_near_Fulton___2026-12-26T20-00-12Z.jpg",
+   "level": 3.87,
+   "score": -1.0922,
+   "season": -0.08938
+  }
+ },
+ "missing": {
+  "CO_White_River_below_Boise_Creek_near_Rangely": "no photo",
+  "CO_Yampa_River_at_Steamboat_Springs": "no reading",
+  "KY_ELKHORN_CREEK_AT_FREEDOM_LANE_AT_JENKINS": "no reading",
+  "ME_Kennebec_River_at_Calumet_Bridge_at_Augusta": "no photo",
+  "MI_KALAMAZOO_RIVER_NEAR_ALLEGAN": "no photo",
+  "MN_Knife_River_Near_Two_Harbors": "no reading",
+  "MN_Pigeon_River_at_Middle_Falls_nr_Grand_Portage": "no reading",
+  "MN_Rainy_River_at_Boat_Landing_below_International_Falls": "no photo",
+  "OK_Illinois_River_near_Moodys": "no reading",
+  "OR_North_Santiam_River_Detroit_Dam_Tailwater": "no photo",
+  "OR_North_Santiam_River_Upstream": "no photo",
+  "TX_Manadas_Creek_Tributary_at_Bristol_Road_near_Laredo": "no reading"
+ }
+}
