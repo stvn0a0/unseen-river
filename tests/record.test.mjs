@@ -7,7 +7,7 @@ import { totals } from "../worker/totals.js";
 
 const HOME = "https://river.stvn0a0.dev";
 const worker = totals(["p"]);
-const good = { began: "2026-12-30", day: "2027-01-02", days: 4, cameras: 95, pairs: 9000, model: 0.72, season: 0.55,
+const good = { began: "2026-12-30", day: "2027-01-02", days: 4, cameras: 95, pairs: 9000, model: 0.72, season: 0.55, lost: 0,
   today: { cameras: 92, pairs: 2300, model: 0.7, season: 0.5 }, missing: { "no photo": 8, "no reading": 5 } };
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -52,6 +52,17 @@ test("without any copy there is a plain 503", async () => {
   assert.equal(await reply.text(), "");
 });
 
+test("a broken database doesn't hide the record that GitHub gives", async () => {
+  const env = setup();
+  env.DB.prepare = () => { throw new Error("no such table: copies"); };
+  github(() => Response.json(good));
+  const reply = await ask(env);
+  assert.equal(reply.status, 200);
+  assert.deepEqual(await reply.json(), good);
+  github(() => { throw new Error("no answer"); });
+  assert.equal((await ask(env)).status, 503);
+});
+
 test("the copy is written only when it changes", async () => {
   const env = setup();
   let writes = 0;
@@ -73,6 +84,6 @@ test("only a real record is one", () => {
   assert.ok(isRecord(good));
   assert.ok(isRecord({ ...good, pairs: 0, model: null, season: null }));
   for (const change of [{ day: "yesterday" }, { began: 5 }, { days: "4" }, { model: 1.2 }, { model: null }, { missing: [] },
-    { missing: { "<b>": "x" } }, { cameras: -1 }]) assert.equal(isRecord({ ...good, ...change }), false, JSON.stringify(change));
+    { missing: { "<b>": "x" } }, { cameras: -1 }, { lost: undefined }, { lost: -2 }, { day: "2027-02-30" }, { began: "2026-13-01" }]) assert.equal(isRecord({ ...good, ...change }), false, JSON.stringify(change));
   for (const other of [null, 7, [], "x", {}]) assert.equal(isRecord(other), false);
 });

@@ -71,6 +71,19 @@ def test_a_missed_day_leaves_a_gap_but_no_mistake():
     assert daily.summary(days)["days"] == 2 and daily.summary(days)["pairs"] == 1
 
 
+@pytest.mark.parametrize("background, counted, lost", [
+    ((-2, -1), (0, 1, 2), 0),
+    ((-2, -1), (0, 3), 2),
+    ((-2, -1), (2, 3), 2),  # the first days after the background
+    ((-5, -1), (0,), 0),  # a hole in the background isn't a lost day
+    ((), (0, 1), 0),
+    ((), (0, 4), 3),
+])
+def test_lost_days_are_counted(background, counted, lost):
+    days = [day(n, dict(a=shot(1.0, 1.0)), background=True) for n in background] + [day(n, dict(a=shot(2.0, 2.0))) for n in counted]
+    assert daily.summary(days)["lost"] == lost
+
+
 @pytest.mark.parametrize("last, newest, expected", [
     (date(2026, 12, 30), date(2026, 12, 31), [date(2026, 12, 31)]),
     (date(2026, 12, 28), date(2026, 12, 31), [date(2026, 12, 29), date(2026, 12, 30), date(2026, 12, 31)]),

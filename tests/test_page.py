@@ -65,7 +65,7 @@ def service():
 
 class Service:
     totals, guesses, broken = {}, [], False
-    record = dict(began="2026-12-30", day="2026-12-30", days=1, cameras=90, pairs=2300, model=0.7, season=0.52,
+    record = dict(began="2026-12-30", day="2026-12-30", days=1, cameras=90, pairs=2300, model=0.7, season=0.52, lost=0,
                   today={}, missing={"no photo": 6})
 
 

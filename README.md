@@ -59,7 +59,8 @@ barely helps.
 Once a day, the frozen model scores one new midday photo from each of the 105 test cameras. Each is compared with the
 same camera's photos from the 30 days before, and the gauge has the answer. Every day is saved on the branch
 [`record`](https://github.com/stvn0a0/unseen-river/tree/record) and never changed. The running numbers are on
-[the page](https://river.stvn0a0.dev/#live).
+[the page](https://river.stvn0a0.dev/#live). They are averages over the cameras, and counted that way the final test
+gave 72, and 55 for the time of year.
 
 ## Where it fails
 
@@ -114,7 +115,8 @@ It prints `74.41585329784087`. `python scripts/08_chart.py` draws the chart abov
 `git status` should then show no change.
 
 This checks only the last step. The scores themselves can't be worked out again from the repo alone, because the
-photos, the gauge readings and the trained model aren't in it.
+photos and the gauge readings aren't in it. The trained model is
+[a release](https://github.com/stvn0a0/unseen-river/releases/tag/model-v1).
 
 ## Install
 
@@ -140,8 +142,8 @@ To refresh the pins, install into a new `.venv` without `-c constraints.txt`, ru
 differ slightly from the ones in `results/`.
 
 The steps are the numbered files in `scripts/`, in order. Each says at the top what it does and what it needs. The
-photos (about 11 GB, and 18 GB more for the covered copies), the gauge readings and the trained models are not in this
-repo.
+photos (about 11 GB, and 18 GB more for the covered copies) and the gauge readings are not in this repo. Of the trained
+models, only the final one is public, as [a release](https://github.com/stvn0a0/unseen-river/releases/tag/model-v1).
 
 Repeating the training needs an NVIDIA graphics card with 12 GB free. I used an RTX 4080 SUPER, where all the
 fine-tuning was estimated at 24 hours at most ([timing](results/practice/timing.md)). Collecting the gauge readings

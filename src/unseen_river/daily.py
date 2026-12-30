@@ -121,8 +121,10 @@ def summary(days: list[dict]) -> dict | None:
             so_far = total.setdefault(cam_id, dict(pairs=0, model=0.0, season=0.0))
             for key in so_far:
                 so_far[key] += today[cam_id][key]
+    # from the last background day on, every day should be there
+    since = [date.fromisoformat(record["day"]) for record in [old for old in days if old["background"]][-1:] + counted]
     missing = {}
     for reason in counted[-1]["missing"].values():
         missing[reason] = missing.get(reason, 0) + 1
-    return dict(began=counted[0]["day"], day=counted[-1]["day"], days=len(counted), **_averages(total),
-                today=_averages(today), missing=dict(sorted(missing.items())))
+    return dict(began=counted[0]["day"], day=counted[-1]["day"], days=len(counted),
+                lost=(since[-1] - since[0]).days + 1 - len(since), **_averages(total), today=_averages(today), missing=dict(sorted(missing.items())))

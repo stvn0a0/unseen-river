@@ -53,7 +53,18 @@ The mistake was to ask "what is today?" at all. The better question is: **which 
 the last day that is over?** At each camera a day counts as over at 17:00 by the sun,
 two hours after midday ends. That answer stays the same for 24 hours, so a late start
 changes nothing. And if a run is missed altogether, the next one makes up for it, up
-to a week.
+to a week. A day that nobody made up for in time is lost, and the record says how many
+there are.
+
+One more trap: a run that starts on time while the photo service is down. It would
+find almost nothing, write that down, and the empty day would stay for good. So a day
+with fewer than 60 cameras is not saved yet. The next run tries it again, and only
+when the week is over is it recorded as it is.
+
+> **Pause.** Isn't that picking days? What if we threw back the ones we didn't like?
+>
+> It would be, if the rule looked at the result. It looks only at how many cameras
+> answered, which it knows without any score, and the same rule holds every day.
 
 A rule for any job that runs by itself: it will start late, start twice, and
 sometimes not start. Write it so that none of these matters.
@@ -70,6 +81,10 @@ average over cameras: (240/300 + 10/20) / 2      = 65 of 100
 
 Which is fair? We want to know how the model does on *a camera*, so each camera counts
 the same: 65. Otherwise the cameras that work best would speak for all.
+
+The final test's 74 was counted in yet another way: it is the *middle* camera, with
+half of them above it and half below. As an average, the final test gave 72. Compare
+the live number with that one.
 
 ## 5. Many pairs, little news
 
@@ -101,7 +116,10 @@ that recent ones are provisional.
 - Background days are compared with, never counted.
 - Ask for the last day that is over, not for today.
 - A job that runs by itself starts late, twice, or not at all. None of it may matter.
-- Average over cameras, so that each camera counts the same.
+- A day that few cameras answered waits and is tried again. The rule may look at how
+  many answered, never at the score.
+- Average over cameras, so that each camera counts the same. Compare an average with
+  an average (72), not with the middle camera (74).
 - Pairs that share a photo are right or wrong together. Many pairs aren't much news.
 - Write a day once. Write down what is missing, and why.
 

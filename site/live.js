@@ -7,7 +7,7 @@ const LATE = 3; // days since the last one checked. A day is checked up to a day
 
 /** The record in words, for a page read at `now`. */
 export function liveWords(record, cameras, now) {
-  const { began, day, days, pairs, model, season, missing } = record;
+  const { began, day, days, lost, pairs, model, season, missing } = record;
   const share = (part) => Math.round(100 * part);
   const numbers = pairs === 0 ? "It has begun, but there are no pairs to compare yet."
     : `Since ${dateWords(began)}: ${days} ${days === 1 ? "day" : "days"} and ${pairs.toLocaleString("en-US")} pairs. `
@@ -18,8 +18,10 @@ export function liveWords(record, cameras, now) {
   const left = gone === 0 ? `All ${cameras} cameras are in it.`
     : `${gone} of the ${cameras} cameras ${gone === 1 ? "is" : "are"} missing from it: `
       + `${reasons.map(([reason, count]) => `${count} had ${reason.startsWith("no ") ? reason : `a ${reason}`}`).join(", ")}.`;
+  const never = lost === 0 ? ""
+    : lost === 1 ? " 1 earlier day was never checked, so it is left out." : ` ${lost} earlier days were never checked, so they are left out.`;
   const stopped = now - new Date(`${day}T00:00:00Z`) >= LATE * 86_400_000;
-  return { numbers, day: `Last day checked: ${dateWords(day)}. ${stopped ? "The check hasn't run since. " : ""}${left}` };
+  return { numbers, day: `Last day checked: ${dateWords(day)}. ${stopped ? "No newer day has been saved. " : ""}${left}${never}` };
 }
 
 async function run() {

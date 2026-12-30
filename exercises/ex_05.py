@@ -38,6 +38,8 @@ def summary(days: list[dict]) -> dict | None:
     Returns a dictionary with
         began, day  the first and last day that isn't background
         days        how many there are
+        lost        how many are missing between the last background day and the last day
+                    (or between the first and the last day, if there is no background)
         cameras     how many cameras have at least one pair
         pairs       all pairs of all counted days
         model       the average over cameras of the share right, to 4 decimals

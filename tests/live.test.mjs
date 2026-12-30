@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { liveWords } from "../site/live.js";
 
-const record = { began: "2026-12-30", day: "2027-01-12", days: 14, cameras: 98, pairs: 31_204, model: 0.7249, season: 0.548,
+const record = { began: "2026-12-30", day: "2027-01-12", days: 14, cameras: 98, pairs: 31_204, model: 0.7249, season: 0.548, lost: 0,
   today: { cameras: 92, pairs: 2300, model: 0.7, season: 0.5 }, missing: { "no photo": 8, "no reading": 5 } };
 const on = (day) => new Date(`${day}T20:00:00Z`);
 
@@ -21,8 +21,14 @@ test("a few days are called a few days", () => {
 });
 
 test("the page shows the last good day, and says when the check has stopped", () => {
-  assert.doesNotMatch(liveWords(record, 105, on("2027-01-14")).day, /hasn't run/); // a day is checked up to a day and a half later
-  assert.match(liveWords(record, 105, on("2027-01-15")).day, /^Last day checked: January 12, 2027\. The check hasn't run since\./);
+  assert.doesNotMatch(liveWords(record, 105, on("2027-01-14")).day, /newer/); // a day is checked up to a day and a half later
+  assert.match(liveWords(record, 105, on("2027-01-15")).day, /^Last day checked: January 12, 2027\. No newer day has been saved\. 13 of/);
+});
+
+test("days that were lost are told", () => {
+  assert.doesNotMatch(liveWords(record, 105, on("2027-01-13")).day, /never checked/);
+  assert.match(liveWords({ ...record, lost: 1 }, 105, on("2027-01-13")).day, / 1 earlier day was never checked, so it is left out\.$/);
+  assert.match(liveWords({ ...record, lost: 3 }, 105, on("2027-01-13")).day, / 3 earlier days were never checked, so they are left out\.$/);
 });
 
 test("nothing is claimed before there are pairs", () => {

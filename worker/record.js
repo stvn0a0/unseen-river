@@ -7,13 +7,17 @@ const PATIENCE = 4000; // ms for GitHub to answer
 const LARGEST = 20_000; // characters
 
 const isCount = (value) => Number.isInteger(value) && value >= 0;
-const isDay = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+function isDay(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const midnight = new Date(`${value}T00:00:00Z`); // February 30 becomes March 2 or no date at all
+  return !Number.isNaN(midnight.getTime()) && midnight.toISOString().startsWith(value);
+}
 const isShare = (value) => Number.isFinite(value) && value >= 0 && value <= 1;
 
 export function isRecord(value) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
-  const { began, day, days, cameras, pairs, model, season, missing } = value;
-  return isDay(began) && isDay(day) && [days, cameras, pairs].every(isCount)
+  const { began, day, days, lost, cameras, pairs, model, season, missing } = value;
+  return isDay(began) && isDay(day) && [days, lost, cameras, pairs].every(isCount)
     && [model, season].every((share) => (pairs === 0 ? share === null : isShare(share)))
     && missing !== null && typeof missing === "object" && !Array.isArray(missing)
     && Object.entries(missing).every(([reason, count]) => /^[a-z ]{1,30}$/.test(reason) && isCount(count));
@@ -29,18 +33,27 @@ async function fromGitHub() {
   }
 }
 
+/** What to show: the new record, which is kept as the last good copy, or that copy. Null if there is neither. */
+async function newOrKept(fresh, env) {
+  try {
+    const { results: [copy] } = await env.DB.prepare("SELECT body FROM copies WHERE name = 'record'").all();
+    if (fresh && fresh !== copy?.body)
+      await env.DB.prepare("INSERT INTO copies (name, body) VALUES ('record', ?) ON CONFLICT (name) DO UPDATE SET body = excluded.body")
+        .bind(fresh).run();
+    return fresh ?? copy?.body ?? null;
+  } catch (error) { // the copy is only there for when GitHub fails
+    console.error(error);
+    return fresh;
+  }
+}
+
 export async function readRecord(request, env) {
   if (request.method !== "GET") return new Response(null, { status: 405 });
   const cache = globalThis.caches?.default;
   const key = new Request(new URL("/api/record", request.url));
   const kept = await cache?.match(key);
   if (kept) return kept;
-  const { results: [copy] } = await env.DB.prepare("SELECT body FROM copies WHERE name = 'record'").all();
-  const fresh = await fromGitHub();
-  if (fresh && fresh !== copy?.body)
-    await env.DB.prepare("INSERT INTO copies (name, body) VALUES ('record', ?) ON CONFLICT (name) DO UPDATE SET body = excluded.body")
-      .bind(fresh).run();
-  const body = fresh ?? copy?.body;
+  const body = await newOrKept(await fromGitHub(), env);
   if (!body) return new Response(null, { status: 503 });
   const reply = new Response(body, { headers: {
     "content-type": "application/json", "cache-control": "public, max-age=600", "x-content-type-options": "nosniff",
