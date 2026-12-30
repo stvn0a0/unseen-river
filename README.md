@@ -54,6 +54,13 @@ barely helps.
 - **Shortcuts were checked.** The date and time printed on the photos are painted over. Leaving them in changes the
   score by 0.002. Leaving out the snowy photos raises it slightly.
 
+## Tested again every day
+
+Once a day, the frozen model scores one new midday photo from each of the 105 test cameras. Each is compared with the
+same camera's photos from the 30 days before, and the gauge has the answer. Every day is saved on the branch
+[`record`](https://github.com/stvn0a0/unseen-river/tree/record) and never changed. The running numbers are on
+[the page](https://river.stvn0a0.dev/#live).
+
 ## Where it fails
 
 - **Some rivers fool it.** On 15 of the 105 cameras it is barely better than guessing: fewer than 60 of 100 pairs
@@ -78,12 +85,13 @@ The small trained layer keeps the vision model as it is and trains only the last
 trained model beat it by 0.09 on the final cameras (95% range 0.05 to 0.10, on a scale where 0 is guessing and 1 is
 perfect).
 
-Four short lessons explain the ideas from the start:
+Five short lessons explain the ideas from the start:
 
 1. [The score and the split](docs/lessons/01-rank-score-and-split.md)
 2. [Learning from pairs](docs/lessons/02-pairwise-loss.md)
 3. [Saying "cannot tell"](docs/lessons/03-cannot-tell.md)
 4. [Picking fair pairs for the game](docs/lessons/04-the-game.md)
+5. [Testing it again every day](docs/lessons/05-the-live-record.md)
 
 The [design](docs/design.md) has every decision, and [earlier work](docs/prior-work.md) says who did what before.
 

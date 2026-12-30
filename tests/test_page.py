@@ -65,6 +65,8 @@ def service():
 
 class Service:
     totals, guesses, broken = {}, [], False
+    record = dict(began="2026-12-30", day="2026-12-30", days=1, cameras=90, pairs=2300, model=0.7, season=0.52,
+                  today={}, missing={"no photo": 6})
 
 
 @pytest.fixture(scope="module")
@@ -88,9 +90,10 @@ def address(folder):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path != "/api/totals":
+            answers = {"/api/totals": Service.totals, "/api/record": Service.record}
+            if self.path not in answers:
                 return super().do_GET()
-            self.reply(503) if Service.broken else self.reply(200, json.dumps(Service.totals).encode())
+            self.reply(503) if Service.broken else self.reply(200, json.dumps(answers[self.path]).encode())
 
         def do_POST(self):
             Service.guesses.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
@@ -405,6 +408,21 @@ def test_other_visitors_are_told_of_after_the_guess(open_page, service):
     ready(page)
     click(page, "#b")
     assert not page.locator("#others").is_visible()  # nobody has played this one yet
+
+
+def test_the_live_record_is_told(open_page, service):
+    page = open_page()
+    page.locator("#live").wait_for()
+    assert "On the average camera, the model puts 70 of 100 in the right order." in page.locator("#live").inner_text()
+    assert "6 had no photo" in page.locator("#live-day").inner_text()
+
+
+def test_without_a_record_the_section_stays_away(open_page, service):
+    service.broken = True
+    page = open_page(expect=("Failed to load",))
+    ready(page)
+    page.wait_for_timeout(300)
+    assert not page.locator("#live").is_visible()
 
 
 def test_the_game_goes_on_when_the_service_fails(open_page, service):
