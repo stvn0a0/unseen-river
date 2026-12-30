@@ -32,12 +32,17 @@ def finished_day(lon: float, now: datetime) -> date:
     return (now + timedelta(hours=lon / 15) - SETTLED).date()
 
 
-def photo_of_the_day(names: list[str], lon: float, now: datetime) -> tuple[datetime, str] | None:
-    """The newest midday photo of the last finished day, by the sun at the camera."""
-    sun, day = timedelta(hours=lon / 15), finished_day(lon, now)
+def photo_on(day: date, names: list[str], lon: float) -> tuple[datetime, str] | None:
+    """The newest midday photo of a day, by the sun at the camera."""
+    sun = timedelta(hours=lon / 15)
     fits = [(time, name) for name in names if (time := taken_at(name))
             and (time + sun).date() == day and (time + sun).hour in MIDDAY_HOURS]
     return max(fits, default=None)
+
+
+def photo_of_the_day(names: list[str], lon: float, now: datetime) -> tuple[datetime, str] | None:
+    """The newest midday photo of the last finished day."""
+    return photo_on(finished_day(lon, now), names, lon)
 
 
 def level_at(time: datetime, readings: list[tuple[datetime, float]]) -> float | None:
@@ -64,3 +69,60 @@ def readings_of(client: usgs.Client, series: dict[str, str], start: datetime, en
             if math.isfinite(level) and level > usgs.MISSING_BELOW:
                 found[site].append((usgs._utc(item["time"]), level))
     return {site: sorted(levels) for site, levels in found.items()}
+
+
+# The live record. A day is dict(day, background, shots, missing): shots has, for each
+# camera, dict(time, name, level, score, season), and missing the reason for each camera
+# without one. The days before the record began are background: compared with, never counted.
+
+WITHIN = 30  # days between the two photos of a pair, at most
+CATCH_UP = 7  # days a run makes up for, at most
+
+
+def days_to_do(last: date, newest: date) -> list[date]:
+    """The finished days after the last recorded one, oldest first, and at most CATCH_UP of them."""
+    missed = (newest - last).days
+    return [newest - timedelta(days=back) for back in range(min(missed, CATCH_UP) - 1, -1, -1)]
+
+
+def _right(new: float, old: float, higher: bool) -> float:
+    """1 if the scores put the pair in the gauge's order, 0 if not. Equal scores are half right."""
+    return 0.5 if new == old else float((new > old) == higher)
+
+
+def compare(new: dict, earlier: list[dict]) -> dict:
+    """How many pairs a new photo makes with earlier ones, and how many of them each method gets right."""
+    pairs = [(new["level"] > old["level"], old) for old in earlier if new["level"] != old["level"]]
+    return dict(pairs=len(pairs), **{
+        method: sum(_right(new[key], old[key], higher) for higher, old in pairs)
+        for method, key in (("model", "score"), ("season", "season"))})
+
+
+def _averages(counts: dict[str, dict]) -> dict:
+    """The share right of each method, as the average over cameras, so that each camera counts the same."""
+    counts = [count for count in counts.values() if count["pairs"]]
+    return dict(cameras=len(counts), pairs=sum(count["pairs"] for count in counts), **{
+        method: round(sum(count[method] / count["pairs"] for count in counts) / len(counts), 4) if counts else None
+        for method in ("model", "season")})
+
+
+def summary(days: list[dict]) -> dict | None:
+    """The state of the record after its last day, worked out from all days. None if it hasn't begun."""
+    days = sorted(days, key=lambda record: record["day"])
+    counted = [record for record in days if not record["background"]]
+    if not counted:
+        return None
+    total, today = {}, {}
+    for record in counted:
+        now, today = date.fromisoformat(record["day"]), {}
+        before = [old for old in days if 1 <= (now - date.fromisoformat(old["day"])).days <= WITHIN]
+        for cam_id, shot in record["shots"].items():
+            today[cam_id] = compare(shot, [old["shots"][cam_id] for old in before if cam_id in old["shots"]])
+            so_far = total.setdefault(cam_id, dict(pairs=0, model=0.0, season=0.0))
+            for key in so_far:
+                so_far[key] += today[cam_id][key]
+    missing = {}
+    for reason in counted[-1]["missing"].values():
+        missing[reason] = missing.get(reason, 0) + 1
+    return dict(began=counted[0]["day"], day=counted[-1]["day"], days=len(counted), **_averages(total),
+                today=_averages(today), missing=dict(sorted(missing.items())))
