@@ -1,0 +1,20 @@
+{
+ "began": "2026-12-30",
+ "day": "2026-12-30",
+ "days": 1,
+ "lost": 0,
+ "cameras": 95,
+ "pairs": 2664,
+ "model": 0.6876,
+ "season": 0.4393,
+ "today": {
+  "cameras": 95,
+  "pairs": 2664,
+  "model": 0.6876,
+  "season": 0.4393
+ },
+ "missing": {
+  "no photo": 5,
+  "no reading": 5
+ }
+}
