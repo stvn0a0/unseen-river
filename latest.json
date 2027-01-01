@@ -1,17 +1,17 @@
 {
  "began": "2026-12-30",
- "day": "2026-12-30",
- "days": 1,
+ "day": "2026-12-31",
+ "days": 2,
  "lost": 0,
  "cameras": 95,
- "pairs": 2664,
- "model": 0.6876,
- "season": 0.4393,
+ "pairs": 5325,
+ "model": 0.6884,
+ "season": 0.4286,
  "today": {
   "cameras": 95,
-  "pairs": 2664,
-  "model": 0.6876,
-  "season": 0.4393
+  "pairs": 2661,
+  "model": 0.6893,
+  "season": 0.4173
  },
  "missing": {
   "no photo": 5,
